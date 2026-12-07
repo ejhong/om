@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Om is the bow, the soul the arrow, Brahman the mark. Muṇḍaka Upaniṣad 2.2.3–4, tr. Hume 1921.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The OM Project">
+<meta property="og:title" content="The Bow">
+<meta property="og:description" content="Om is the bow, the soul the arrow, Brahman the mark. Muṇḍaka Upaniṣad 2.2.3–4, tr. Hume 1921.">
+<meta property="og:image" content="https://ejhong.github.io/om/art/posters/02_the_bow.jpg">
+<meta property="og:url" content="https://ejhong.github.io/om/art/02_the_bow.html">
+<meta name="twitter:card" content="summary_large_image">
+<style>.om-back{position:fixed;z-index:4;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font:400 14px/1 'EB Garamond',Georgia,serif;letter-spacing:.02em;color:#8d8478;text-decoration:none}.om-back:hover{color:#28231e}body.playing .om-back,body.capture .om-back{opacity:0;pointer-events:none}</style>
+</head>
+<body>
+<a class="om-back" href="./">The OM Project · Art</a>
+<title>The Bow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Eczar:wght@500&family=Tiro+Devanagari+Sanskrit&display=block">
+<style>
+/* A bow, an arrow and a mark in ink on rice paper: a tall scroll that fits any frame.
+   One visual world on purpose (ink on paper), so there is no dark theme. */
+:root {
+  --paper: #f6f1e7;
+  --ink: #28231e;
+  --stone: #8d8478;
+  --bronze: #94703f;
+  --cinnabar: #b2452c;
+  --veil: rgba(246, 241, 231, .94);
+  --line: rgba(40, 35, 30, .22);
+  --deva: 'Eczar', 'Kohinoor Devanagari', 'Noto Serif Devanagari', serif;
+  --text: 'EB Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); overflow: hidden; }
+#ground, #grain, #vig, #stage { position: fixed; inset: 0; width: 100%; height: 100%; }
+#ground { background: var(--paper); }
+#grain, #vig { pointer-events: none; mix-blend-mode: multiply; }
+#vig { background: radial-gradient(130% 95% at 50% 40%, rgba(0, 0, 0, 0) 48%, rgba(70, 52, 34, .34) 100%); opacity: 0; }
+#stage { display: block; cursor: pointer; }
+.fg { fill: var(--ink); }
+.q { fill: var(--stone); }
+.cin { fill: var(--cinnabar); }
+.stk { stroke: var(--ink); }
+.deva { font-family: var(--deva); font-weight: 500; }
+.cap { font-family: var(--text); font-style: italic; font-size: 46px; }
+.cap .up, .foot .up { font-style: normal; }
+.sc { font-family: var(--text); font-variant-caps: all-small-caps; letter-spacing: .16em; font-size: 26px; }
+.head1 { font-family: var(--text); font-size: 50px; }
+.iast { font-family: var(--text); font-style: italic; font-size: 44px; }
+.foot { font-family: var(--text); font-style: italic; font-size: 37px; }
+.end1 { font-family: var(--text); font-size: 42px; }
+.end2 { font-family: var(--text); font-style: italic; font-size: 31px; }
+.brand { fill: var(--bronze); }
+
+#ui {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  padding-block: 0 calc(18px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  transition: opacity .5s;
+}
+body.playing #ui { opacity: 0; pointer-events: none; }
+body.rest #bar { opacity: 0; }
+body.capture #ui, body.capture #bar { display: none; }
+button {
+  font: 500 16px/1 var(--text); font-variant-caps: all-small-caps; letter-spacing: .14em;
+  color: var(--ink); background: var(--veil); border: 1px solid var(--line); border-radius: 999px;
+  padding: 10px 18px 11px; cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; }
+#play { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 7.5em; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 1; pointer-events: none; }
+#fill { display: block; height: 100%; width: 0; background: var(--bronze); opacity: .75; }
+
+#verses {
+  position: fixed; inset: 0; z-index: 3; overflow-y: auto; background: var(--paper);
+  padding-block: calc(28px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet { max-width: 38rem; margin: 0 auto; display: grid; gap: 22px; }
+.sheet header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.sheet h2 { margin: 0; font-weight: 400; font-size: 30px; text-wrap: balance; }
+.src { margin: 0; font-size: 16px; line-height: 1.5; color: var(--stone); }
+.src a { color: inherit; }
+.v { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 4px 12px; }
+.v b { font-weight: 400; color: var(--bronze); font-size: 18px; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.v p { margin: 0; grid-column: 2; }
+.v .sa { font-family: 'Tiro Devanagari Sanskrit', var(--deva); font-size: 21px; line-height: 1.75; }
+.v .en { font-size: 19px; line-height: 1.5; }
+.v.note .en { color: var(--stone); font-style: italic; }
+.v.note .en i { font-style: normal; }
+</style>
+
+<div id="ground"></div>
+<div id="grain"></div>
+<div id="vig"></div>
+
+<svg id="stage" viewBox="-20 40 1040 1480" role="img" aria-label="The Bow: the Muṇḍaka Upaniṣad's verses in which Om is the bow, the soul the arrow and Brahman the mark, drawn in ink">
+  <defs>
+    <filter id="inkB" x="-4%" y="-20%" width="108%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.4"/>
+    </filter>
+    <filter id="inkD" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.5"/>
+    </filter>
+    <filter id="inkA" x="-200%" y="-2%" width="500%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="1" seed="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="dry" x="-400%" y="-2%" width="900%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.6 0.012" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="soft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+    <linearGradient id="trailGrad" gradientUnits="userSpaceOnUse" x1="0" y1="1430" x2="0" y2="840">
+      <stop offset="0" stop-color="#28231e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#28231e" stop-opacity=".85"/>
+    </linearGradient>
+    <mask id="bowMask" maskUnits="userSpaceOnUse" x="100" y="1000" width="800" height="420">
+      <path id="reveal" d="M230,1300 Q500,1060 770,1300" fill="none" stroke="#fff" stroke-width="72" stroke-linecap="round"/>
+    </mask>
+  </defs>
+
+  <g id="head" text-anchor="middle" opacity="0">
+    <text class="head1 fg" x="500" y="150">Om is the bow</text>
+    <text class="sc q" x="500" y="198">Muṇḍaka Upaniṣad</text>
+  </g>
+
+  <g id="words" text-anchor="middle"></g>
+
+  <g id="coda" text-anchor="middle">
+    <text id="cdeva" class="deva fg" x="500" y="712" font-size="128" opacity="0">विद्धि</text>
+    <text id="ciast" class="iast q" x="500" y="790" opacity="0">viddhi</text>
+    <text id="cnote" class="foot fg" x="500" y="868" opacity="0"><tspan x="500">Besides being derivable from <tspan class="up">√vyadh</tspan>, ‘to penetrate,’</tspan><tspan x="500" dy="50"><tspan class="up">viddhi</tspan> means also ‘know.’</tspan></text>
+    <text id="cref" class="sc q" x="500" y="990" opacity="0">Hume’s note, 1921</text>
+  </g>
+
+  <g id="end" text-anchor="middle" opacity="0">
+    <text class="end1 fg" x="500" y="770">Muṇḍaka Upaniṣad 2.2.3–4</text>
+    <text class="end2 q" x="500" y="822">translated by Robert Ernest Hume, 1921</text>
+    <text class="sc brand" x="500" y="904">The OM Project</text>
+  </g>
+
+  <g id="trail" opacity="0" filter="url(#dry)">
+    <line id="tr1" x1="497" x2="497" y1="1430" y2="1430" stroke="url(#trailGrad)" stroke-width="3.2"/>
+    <line id="tr2" x1="501.5" x2="501.5" y1="1430" y2="1430" stroke="url(#trailGrad)" stroke-width="1.8"/>
+    <line id="tr3" x1="505" x2="505" y1="1430" y2="1430" stroke="url(#trailGrad)" stroke-width="1.1"/>
+  </g>
+
+  <g id="bow" opacity="0" mask="url(#bowMask)">
+    <path id="bowBody" d="" filter="url(#inkB)"/>
+    <path id="dry1" d="" fill="none" stroke="#f6f1e7" stroke-width="1.3" stroke-dasharray="62 9 36 14 84 6 50 11" opacity=".55"/>
+    <path id="dry2" d="" fill="none" stroke="#f6f1e7" stroke-width="1" stroke-dasharray="40 12 70 7 30 16" opacity=".45"/>
+  </g>
+  <path id="string" class="stk" d="" fill="none" stroke-width="2.2" stroke-linejoin="round" opacity=".85"/>
+
+  <g id="arrow" opacity="0" style="color: #28231e">
+    <g filter="url(#inkA)">
+      <line id="shaft" x1="0" y1="420" x2="0" y2="420" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      <path id="tip" d="M0,0 C4,9 8.5,20 8.5,30 L0,25.5 L-8.5,30 C-8.5,20 -4,9 0,0 Z" fill="currentColor" opacity="0"/>
+      <path id="fletch" d="M-2,300 L-13,322 L-13.5,404 L-2,396 Z M2,300 L13,322 L13.5,404 L2,396 Z" style="fill: var(--stone)" opacity="0"/>
+      <path id="barbs" d="M-3,312 L-12,330 M-3,328 L-12.5,346 M-3,344 L-13,362 M-3,360 L-13,378 M-3,376 L-13,394 M3,312 L12,330 M3,328 L12.5,346 M3,344 L13,362 M3,360 L13,378 M3,376 L13,394" stroke="#f6f1e7" stroke-width="1.1" opacity="0"/>
+      <path id="nock" d="M-5,431 L0,421 L5,431" fill="none" stroke="currentColor" stroke-width="2" opacity="0"/>
+    </g>
+  </g>
+
+  <g id="mark">
+    <circle id="halo" class="cin" cx="500" cy="420" r="44" opacity="0" filter="url(#soft)"/>
+    <circle id="ring" class="stk" cx="500" cy="420" r="58" fill="none" stroke-width="1.6" opacity="0" transform="rotate(-90 500 420)"/>
+    <g id="ripples" class="stk" fill="none" stroke-width="1.4">
+      <circle cx="500" cy="420" r="0" opacity="0"/><circle cx="500" cy="420" r="0" opacity="0"/><circle cx="500" cy="420" r="0" opacity="0"/>
+    </g>
+    <circle id="dot" class="cin" cx="500" cy="420" r="0" filter="url(#inkD)"/>
+  </g>
+</svg>
+
+<div id="ui">
+  <button id="play" type="button">Play</button>
+  <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  <button id="versesBtn" type="button">Verses</button>
+</div>
+<div id="bar"><i id="fill"></i></div>
+
+<section id="verses" hidden aria-label="The verses">
+  <div class="sheet">
+    <header><h2>The verses</h2><button id="close" type="button">Close</button></header>
+    <p class="src">Muṇḍaka Upaniṣad 2.2.3–4. Sanskrit from <a href="https://sanskritdocuments.org/doc_upanishhat/mundaka.html" target="_blank" rel="noopener">sanskritdocuments.org</a>; English from Robert Ernest Hume, <a href="https://archive.org/details/thirteenprincipa00hume" target="_blank" rel="noopener"><i>The Thirteen Principal Upanishads</i></a> (Oxford, 1921), p. 371, now in the public domain. Hume heads the passage “A target to be penetrated by meditation on ‘Om’”, and quotes it again in his introduction as expressing “the final exhortation of the Upanishads.”</p>
+    <div class="v"><b>3</b>
+      <p class="sa" lang="sa">धनुर्गृहीत्वौपनिषदं महास्त्रं शरं ह्युपासानिशितं संधयीत । आयम्य तद्भावगतेन चेतसा लक्ष्यं तदेवाक्षरं सोम्य विद्धि ॥ ३॥</p>
+      <p class="en">Taking as a bow the great weapon of the Upanishad,<br>One should put upon it an arrow sharpened by meditation.<br>Stretching it with a thought directed to the essence of That,<br>Penetrate that Imperishable as the mark, my friend.</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Hume’s note to “Penetrate”: “With a double meaning, doubtless, in accordance with the great thought of metaphysical knowledge which is here being expounded. Besides being derivable from <i>√vyadh</i>, ‘to penetrate,’ <i>viddhi</i> means also ‘know.’”</p></div>
+    <div class="v"><b>4</b>
+      <p class="sa" lang="sa">प्रणवो धनुः शरो ह्यात्मा ब्रह्म तल्लक्ष्यमुच्यते । अप्रमत्तेन वेद्धव्यं शरवत्तन्मयो भवेत् ॥ ४॥</p>
+      <p class="en">The mystic syllable Om (<i>praṇava</i>) is the bow. The arrow is the soul (<i>ātman</i>).<br>Brahma is said to be the mark (<i>lakṣya</i>).<br>By the undistracted man is It to be penetrated.<br>One should come to be in It, as the arrow [in the mark].</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Hume writes Brahma for <i>brahman</i>, the neuter absolute, keeping Brahmā for the god.</p></div>
+    <div class="v note"><b>M.</b>
+      <p class="en">Max Müller’s earlier reading of verse 4 (<a href="https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_15/Mundaka-upanishad" target="_blank" rel="noopener" style="color: inherit">Sacred Books of the East 15</a>, 1884): “Om is the bow, the Self is the arrow. Brahman is called its aim. It is to be hit by a man who is not thoughtless; and then, as the arrow (becomes one with the target), he will become one with Brahman.”</p></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const D = 53;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), body = document.body;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // timing in seconds: the brush, the draw, the release and the hit
+  const T = { bow: [0.5, 2.3], str: [2.4, 2.8], arrow: [5.8, 6.8], draw: [10.3, 13.6], mark: [15.0, 16.4], rel: 36.0, hit: 36.3, merge: [38.6, 41.2] };
+  const WORDS = [
+    { a: 1.0, b: 5.2, lines: ['Taking as a bow', 'the great weapon of the Upanishad,'] },
+    { a: 5.4, b: 9.6, lines: ['One should put upon it', 'an arrow sharpened by meditation.'] },
+    { a: 9.8, b: 14.4, lines: ['Stretching it with a thought', 'directed to the essence of That,'] },
+    { a: 14.6, b: 19.2, lines: ['Penetrate that Imperishable', 'as the mark, my friend.'] },
+    { a: 19.6, b: 23.6, lines: ['The mystic syllable Om ({praṇava})', 'is the bow.'] },
+    { a: 23.8, b: 27.6, lines: ['The arrow is the soul ({ātman}).'] },
+    { a: 27.8, b: 31.6, lines: ['Brahma is said to be', 'the mark ({lakṣya}).'] },
+    { a: 31.8, b: 35.2, lines: ['By the undistracted man', 'is It to be penetrated.'] },
+    { a: 37.4, b: 42.0, y: 958, lines: ['One should come to be in It,', 'as the arrow [in the mark].'] },
+  ];
+  const REFS = [
+    { a: 1.0, b: 19.2, text: 'Muṇḍaka Upaniṣad 2.2.3' },
+    { a: 19.6, b: 35.2, text: 'Muṇḍaka Upaniṣad 2.2.4' },
+    { a: 37.4, b: 42.0, y: 1066, text: 'Muṇḍaka Upaniṣad 2.2.4' },
+  ];
+  const INK = [40, 35, 30], BRONZE = [148, 112, 63];
+  const GRIP = 1180, TIPX = 230, TIPY = 1300, LEN = 420, HITY = 414;
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ss = x => x * x * (3 - 2 * x);
+  const ramp = (t, a, b) => ss(clamp((t - a) / (b - a)));
+  const win = (t, a, b, fi = .8, fo = .8) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const mix = (c1, c2, k) => c1.map((v, i) => v + (c2[i] - v) * k);
+  const rgb = c => `rgb(${c.map(Math.round).join(',')})`;
+  const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const f1 = v => v.toFixed(1);
+  const step = (t, a, b) => RM ? (t >= a ? 1 : 0) : easeIO(clamp((t - a) / (b - a)));
+
+  // the words, built once
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const wordsG = $('words');
+  for (const w of WORDS) {
+    w.g = mk('g', { opacity: 0 }, wordsG);
+    const cap = mk('text', { class: 'cap fg', x: 500, y: (w.y ?? 684) - 28 * (w.lines.length - 1) }, w.g);
+    w.lines.forEach((ln, i) => {
+      const line = mk('tspan', { x: 500, dy: i ? 56 : 0 }, cap);
+      ln.split(/(\{[^}]+\})/).filter(Boolean).forEach(part => {
+        const up = part.startsWith('{');
+        mk('tspan', up ? { class: 'up' } : {}, line).textContent = up ? part.slice(1, -1) : part;
+      });
+    });
+  }
+  for (const r of REFS) { r.g = mk('text', { class: 'sc q', x: 500, y: r.y ?? 792, opacity: 0 }, wordsG); r.g.textContent = r.text; }
+
+  // the bow: a brush stroke around a quadratic spine, thick at the grip and fine at the tips; drawing it pulls the tips back
+  const quad = (P, t) => { const u = 1 - t; return [u * u * P[0][0] + 2 * u * t * P[1][0] + t * t * P[2][0], u * u * P[0][1] + 2 * u * t * P[1][1] + t * t * P[2][1]]; };
+  const dquad = (P, t) => { const u = 1 - t; return [2 * u * (P[1][0] - P[0][0]) + 2 * t * (P[2][0] - P[1][0]), 2 * u * (P[1][1] - P[0][1]) + 2 * t * (P[2][1] - P[1][1])]; };
+  function bowShape(d) {
+    const ty = TIPY + 52 * d, lx = TIPX + 32 * d, P = [[lx, ty], [500, 2 * GRIP - ty], [1000 - lx, ty]];
+    const N = 64, up = [], dn = [], o1 = [], o2 = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, [x, y] = quad(P, t), [dx, dy] = dquad(P, t), l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
+      const w = 2.3 + 9.2 * Math.pow(Math.sin(Math.PI * t), .75);
+      up.push(`${f1(x + nx * w)},${f1(y + ny * w)}`); dn.push(`${f1(x - nx * w)},${f1(y - ny * w)}`);
+      if (t > .1 && t < .9) { o1.push(`${f1(x + nx * w * .38)},${f1(y + ny * w * .38)}`); o2.push(`${f1(x - nx * w * .42)},${f1(y - ny * w * .42)}`); }
+    }
+    return { body: `M${up.join('L')}L${dn.reverse().join('L')}Z`, d1: `M${o1.join('L')}`, d2: `M${o2.join('L')}`, P };
+  }
+  // how far the bow is drawn: slowly back, held with a faint tremor, then let go and ringing
+  function drawAt(t) {
+    if (t < T.draw[0]) return 0;
+    if (t < T.rel) return RM ? 1 : easeIO(clamp((t - T.draw[0]) / (T.draw[1] - T.draw[0]))) + .005 * Math.sin(t * 2 * Math.PI * 4.7) * ramp(t, T.draw[1], T.draw[1] + 1);
+    if (RM) return 0;
+    const s = t - T.rel; return Math.exp(-s / .07) * Math.cos(2 * Math.PI * 11 * s);
+  }
+
+  const reveal = $('reveal'), bowG = $('bow'), bowBody = $('bowBody'), dry1 = $('dry1'), dry2 = $('dry2'), str = $('string');
+  const arrow = $('arrow'), shaft = $('shaft'), tip = $('tip'), fletch = $('fletch'), barbs = $('barbs'), nock = $('nock');
+  const dot = $('dot'), ring = $('ring'), halo = $('halo'), ripples = [...$('ripples').children];
+  const trail = $('trail'), trs = [$('tr1'), $('tr2'), $('tr3')], vig = $('vig');
+  const head = $('head'), end = $('end'), fill = $('fill');
+  const cdeva = $('cdeva'), ciast = $('ciast'), cnote = $('cnote'), cref = $('cref');
+  const LB = reveal.getTotalLength();
+
+  function render(t) {
+    // the bow and its string
+    const d = drawAt(t), sh = bowShape(d), P = sh.P;
+    bowBody.setAttribute('d', sh.body); dry1.setAttribute('d', sh.d1); dry2.setAttribute('d', sh.d2);
+    const pb = step(t, ...T.bow);
+    bowG.setAttribute('opacity', t >= T.bow[0] ? 1 : 0);
+    if (pb < 1) { bowG.setAttribute('mask', 'url(#bowMask)'); reveal.style.strokeDasharray = `${LB} ${LB}`; reveal.style.strokeDashoffset = LB * (1 - pb); }
+    else bowG.removeAttribute('mask');
+    bowBody.style.fill = rgb(mix(INK, BRONZE, .85 * win(t, 19.8, 23.4, .7, .9)));
+    const ps = RM ? (t >= T.str[0] ? 1 : 0) : clamp((t - T.str[0]) / (T.str[1] - T.str[0]));
+    const nockY = TIPY + 130 * d;
+    if (ps <= 0) str.setAttribute('d', '');
+    else if (ps < 1) str.setAttribute('d', `M${f1(P[0][0])},${f1(P[0][1])}L${f1(lerp(P[0][0], P[2][0], ps))},${f1(P[2][1])}`);
+    else str.setAttribute('d', `M${f1(P[0][0])},${f1(P[0][1])}L500,${f1(nockY)}L${f1(P[2][0])},${f1(P[2][1])}`);
+
+    // the arrow: nocked, drawn, loosed, and taken into the mark
+    let tipY, rot = 0;
+    const y0 = TIPY + 130 - LEN;
+    if (t < T.rel) tipY = nockY - LEN;
+    else if (t < T.hit && !RM) { const u = (t - T.rel) / (T.hit - T.rel); tipY = lerp(y0, HITY, 1 - Math.pow(1 - u, 1.5)); }
+    else { tipY = HITY; if (!RM) { const s = t - T.hit; rot = 2.4 * Math.exp(-s / .13) * Math.sin(2 * Math.PI * 13 * s); } }
+    arrow.setAttribute('transform', `translate(500 ${f1(tipY)}) rotate(${rot.toFixed(3)})`);
+    arrow.setAttribute('opacity', t >= T.arrow[0] ? 1 : 0);
+    const pa = step(t, T.arrow[0], T.arrow[1] - .3), k = step(t, ...T.merge);
+    shaft.setAttribute('y1', f1(lerp(LEN, 24, k)));
+    shaft.setAttribute('y2', f1(lerp(LEN, 24, pa)));
+    shaft.setAttribute('opacity', k < 1 ? 1 : 0);
+    tip.setAttribute('opacity', ramp(t, T.arrow[1] - .45, T.arrow[1]) * (1 - clamp((k - .85) / .15)));
+    const tail = ramp(t, T.arrow[0], T.arrow[0] + .4) * (1 - clamp(k / .2));
+    fletch.setAttribute('opacity', .9 * tail); barbs.setAttribute('opacity', .8 * tail); nock.setAttribute('opacity', tail);
+    arrow.style.color = rgb(mix(INK, BRONZE, .85 * win(t, 24.0, 27.4, .7, .9)));
+
+    // the flight leaves a dry streak behind it
+    const flying = !RM && t >= T.rel;
+    const top = t < T.hit ? tipY + LEN : HITY + LEN;
+    trail.setAttribute('opacity', flying ? 1 - ramp(t, T.hit + .05, T.hit + 1.5) : 0);
+    for (const l of trs) l.setAttribute('y2', f1(top));
+
+    // the mark
+    const hitK = !RM && t >= T.hit ? Math.exp(-(t - T.hit) / .35) : 0;
+    const r = 24 * ss(clamp((t - T.mark[0]) / .9)) + 6 * k + 5 * (!RM && t >= T.hit ? Math.exp(-(t - T.hit) / .15) : 0);
+    dot.setAttribute('r', f1(Math.max(0, r)));
+    const pulse = t > 27.8 && t < 31.6 && !RM ? Math.pow(Math.sin(Math.PI * (t - 27.8) / 1.9), 2) * win(t, 27.8, 31.6, .4, .4) : 0;
+    const rr = 58 + 7 * pulse, C = 2 * Math.PI * rr;
+    ring.setAttribute('r', f1(rr));
+    ring.style.strokeDasharray = `${C} ${C}`;
+    ring.style.strokeDashoffset = C * (1 - step(t, T.mark[0] + .4, T.mark[1]));
+    ring.setAttribute('opacity', .38 * ramp(t, T.mark[0] + .4, T.mark[0] + .8));
+    halo.setAttribute('opacity', (.22 * pulse + .45 * hitK).toFixed(3));
+    halo.setAttribute('r', f1(44 + 14 * hitK));
+    ripples.forEach((c, i) => {
+      const s = t - (T.hit + .12 * i);
+      if (RM || s < 0 || s > 1.6) { c.setAttribute('opacity', 0); return; }
+      c.setAttribute('r', f1(30 + 170 * (1 - Math.exp(-s / .55))));
+      c.setAttribute('opacity', (.42 * Math.pow(1 - s / 1.6, 1.6)).toFixed(3));
+    });
+
+    // the light narrows while the bow is held, and opens when it is loosed
+    vig.style.opacity = ((.75 * ramp(t, 9.8, 13.6) + .25 * ramp(t, 31.8, 35.2)) * (1 - ramp(t, T.rel, T.rel + .6))).toFixed(3);
+
+    // the words
+    head.setAttribute('opacity', ramp(t, .2, 1.4));
+    for (const w of WORDS) w.g.setAttribute('opacity', win(t, w.a, w.b, .8, .7));
+    for (const x of REFS) x.g.setAttribute('opacity', win(t, x.a, x.b, .8, .7));
+    const out = 1 - ramp(t, 48.2, 48.9);
+    cdeva.setAttribute('opacity', ramp(t, 42.6, 43.6) * out);
+    ciast.setAttribute('opacity', ramp(t, 43.1, 43.9) * out);
+    cnote.setAttribute('opacity', ramp(t, 43.9, 44.8) * out);
+    cref.setAttribute('opacity', ramp(t, 44.4, 45.2) * out);
+    end.setAttribute('opacity', ramp(t, 49.2, 50.6));
+    fill.style.width = `${clamp(t / D) * 100}%`;
+  }
+
+  // paper: fine grain and a slow mottle, drawn once
+  function paper() {
+    let seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const tile = (n, f) => {
+      const c = document.createElement('canvas'); c.width = c.height = n;
+      const g = c.getContext('2d'), dt = g.createImageData(n, n);
+      for (let i = 0; i < dt.data.length; i += 4) { dt.data[i] = 60; dt.data[i + 1] = 50; dt.data[i + 2] = 40; dt.data[i + 3] = f(rnd()); }
+      g.putImageData(dt, 0, 0); return c.toDataURL();
+    };
+    const el = $('grain');
+    el.style.backgroundImage = `url(${tile(256, v => v > .6 ? (v - .6) * 60 : 0)}), url(${tile(48, v => v * 14)})`;
+    el.style.backgroundSize = '256px 256px, 960px 960px';
+  }
+
+  // the scroll fits any frame; in tall frames the spare paper goes below, clear of a phone's overlays
+  function fit() {
+    const a = innerWidth / innerHeight, W = 1040, H = 1420, X0 = -20, Y0 = 70;
+    let vw, vh, x0, y0;
+    if (a >= W / H) { vh = H * 1.04; vw = vh * a; x0 = 500 - vw / 2; y0 = Y0 + H / 2 - vh / 2; }
+    else { vw = W; vh = W / a; x0 = X0; y0 = Y0 - .06 * (vh - H); }
+    stage.setAttribute('viewBox', `${f1(x0)} ${f1(y0)} ${f1(vw)} ${f1(vh)}`);
+    render(cur);
+  }
+
+  // sound: brush and drone, wood creaking under the draw, silence, then the string, the flight, the hit and a bowl
+  let ac = null, master = null, soundOn = true;
+  function audio() {
+    if (ac) ac.close();
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = score(ac, ac.currentTime + 0.05, soundOn ? .9 : 0);
+  }
+  function score(ac, now, level) {
+    let seed = 3;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const sr = ac.sampleRate;
+    const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+    const master = ac.createGain(); master.gain.value = level; master.connect(comp);
+    const env = (g, pts) => { g.gain.setValueAtTime(0, now); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, now + t); };
+    const noise = ac.createBuffer(1, sr, sr), nch = noise.getChannelData(0);
+    for (let i = 0; i < nch.length; i++) nch[i] = rnd() * 2 - 1;
+    const hiss = (a, b, f, q, pts) => {
+      const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+      const g = ac.createGain(); env(g, pts);
+      s.connect(bp).connect(g).connect(master); s.start(now + a); s.stop(now + b + .1);
+      return bp;
+    };
+    const brush = (a, b, f, amp) => hiss(a, b, f, .7, [[a, 0], [a + .12, amp], [b - .15, amp * .7], [b, 0]]);
+    brush(...T.bow, 1700, .022); brush(...T.arrow, 1900, .016); brush(T.mark[0], T.mark[0] + .9, 1500, .012);
+    hiss(...T.str, 3200, 2, [[T.str[0], 0], [T.str[0] + .05, .008], [T.str[1], 0]]);
+    // drone, gone before the release
+    const dg = ac.createGain(); env(dg, [[1.0, 0], [4.0, .045], [10.3, .045], [13.6, .06], [32.5, .06], [35.0, 0]]); dg.connect(master);
+    for (const f of [110, 164.81, 220]) { const o = ac.createOscillator(); o.frequency.value = f; o.connect(dg); o.start(now + 1); o.stop(now + 35.2); }
+    // the draw: wood under strain, clicks coming faster as it bends
+    {
+      const [a] = T.draw, b = T.draw[1] + .3, n = Math.ceil((b - a) * sr), buf = ac.createBuffer(1, n, sr), y = buf.getChannelData(0);
+      for (let s = 0; ;) {
+        const q = s / (b - a); s += (.5 + rnd()) / (5 + 26 * q * q); if (s >= b - a) break;
+        const i0 = Math.floor(s * sr), len = Math.floor(sr * (.002 + .004 * rnd())), amp = (.3 + .7 * rnd()) * (.35 + .65 * q);
+        for (let i = 0; i < len && i0 + i < n; i++) y[i0 + i] += amp * (rnd() * 2 - 1) * Math.exp(-i / (len * .3));
+      }
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 820; bp.Q.value = 4;
+      const g = ac.createGain(); g.gain.value = .09; src.connect(bp).connect(g).connect(master); src.start(now + a);
+    }
+    // the release: a plucked string (Karplus-Strong), the snap, the flight
+    {
+      const f = 98, n = Math.ceil(1.4 * sr), N = Math.round(sr / f), buf = ac.createBuffer(1, n, sr), y = buf.getChannelData(0);
+      for (let i = 0; i <= N; i++) y[i] = rnd() * 2 - 1;
+      for (let i = N + 1; i < n; i++) y[i] = .985 * .5 * (y[i - N] + y[i - N - 1]);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+      const g = ac.createGain(); g.gain.value = .22; src.connect(lp).connect(g).connect(master); src.start(now + T.rel);
+    }
+    hiss(T.rel, T.rel + .06, 900, .8, [[T.rel, 0], [T.rel + .003, .2], [T.rel + .06, 0]]);
+    const wb = hiss(T.rel, T.hit + .05, 450, 1.4, [[T.rel, 0], [T.rel + .14, .1], [T.hit, .05], [T.hit + .05, 0]]);
+    wb.frequency.setValueAtTime(450, now + T.rel); wb.frequency.exponentialRampToValueAtTime(2600, now + T.hit);
+    // the hit
+    const tone = (t0, f, amp, tau, f2) => {
+      const o = ac.createOscillator(); o.frequency.setValueAtTime(f, now + t0);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + t0 + tau * 2);
+      const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+      g.gain.linearRampToValueAtTime(amp, now + t0 + .004); g.gain.setTargetAtTime(0, now + t0 + .004, tau);
+      o.connect(g).connect(master); o.start(now + t0); o.stop(now + t0 + tau * 10);
+    };
+    tone(T.hit, 540, .16, .045); tone(T.hit, 1290, .06, .025); tone(T.hit, 80, .3, .13, 46);
+    // bowls: the hit, the word, and the closing chord of the series
+    const bowl = (t0, f, amp) => {
+      for (const [r, a, tau] of [[1, 1, 2.6], [2.76, .42, 1.5], [5.4, .2, .9], [8.93, .08, .55]]) for (const det of [-.35, .35]) {
+        const o = ac.createOscillator(); o.frequency.value = f * r + det;
+        const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+        g.gain.linearRampToValueAtTime(amp * a * .5, now + t0 + .03);
+        g.gain.setTargetAtTime(0, now + t0 + .03, tau);
+        o.connect(g).connect(master); o.start(now + t0); o.stop(now + t0 + tau * 7);
+      }
+    };
+    bowl(T.hit + .02, 220, .12); bowl(42.6, 164.81, .06);
+    bowl(49.2, 110, .09); bowl(49.32, 164.81, .08); bowl(49.44, 220, .07);
+    return master;
+  }
+  // the score rendered offline, as a 16-bit stereo WAV in base64, for the video
+  async function renderAudio(rate = 48000) {
+    const oc = new OfflineAudioContext(2, Math.ceil(D * rate), rate);
+    score(oc, 0, .9);
+    const buf = await oc.startRendering(), n = buf.length, ch = [buf.getChannelData(0), buf.getChannelData(1)];
+    const dv = new DataView(new ArrayBuffer(44 + n * 4));
+    const s4 = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    s4(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); s4(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 4, true);
+    dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); s4(36, 'data'); dv.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++) for (const c of ch) { dv.setInt16(o, Math.max(-1, Math.min(1, c[i])) * 32767, true); o += 2; }
+    const bytes = new Uint8Array(dv.buffer); let bin = '';
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return btoa(bin);
+  }
+
+  // the clock
+  let cur = D, base = 0, playing = false;
+  const playBtn = $('play');
+  function loop() {
+    if (!playing) return;
+    cur = performance.now() / 1000 - base;
+    if (cur >= D) { cur = D; playing = false; body.className = 'rest'; playBtn.textContent = 'Play again'; }
+    render(cur);
+    if (playing) requestAnimationFrame(loop);
+  }
+  function play() {
+    if (playing) return pause();
+    if (cur >= D) { cur = 0; try { audio(); } catch (e) { ac = null; } }
+    else if (ac) ac.resume();
+    base = performance.now() / 1000 - cur; playing = true; body.className = 'playing';
+    requestAnimationFrame(loop);
+  }
+  function pause() {
+    playing = false; body.className = 'paused'; playBtn.textContent = 'Resume';
+    if (ac) ac.suspend();
+  }
+  playBtn.addEventListener('click', play);
+  stage.addEventListener('click', () => (playing ? pause() : play()));
+  $('sound').addEventListener('click', e => {
+    soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn);
+    e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (master) master.gain.setTargetAtTime(soundOn ? .9 : 0, ac.currentTime, .05);
+  });
+  const verses = $('verses');
+  $('versesBtn').addEventListener('click', () => { if (playing) pause(); verses.hidden = false; $('close').focus(); });
+  $('close').addEventListener('click', () => { verses.hidden = true; $('versesBtn').focus(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !verses.hidden) { verses.hidden = true; return; }
+    if (e.key === ' ' && verses.hidden && e.target === document.body) { e.preventDefault(); play(); }
+  });
+  addEventListener('resize', fit);
+
+  // a seekable frame, for rendering the piece to video
+  window.omPiece = { duration: D, seek: t => { cur = clamp(t, 0, D); render(cur); }, renderAudio };
+
+  paper(); body.className = 'rest';
+  fit();
+  document.fonts.ready.then(() => render(cur));
+})();
+</script>
+
+</body>
+</html>

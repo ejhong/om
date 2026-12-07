@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="The OM characters of Unicode, in the order they were added. The Unicode Standard, 1993–2018.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The OM Project">
+<meta property="og:title" content="Every OM in Unicode">
+<meta property="og:description" content="The OM characters of Unicode, in the order they were added. The Unicode Standard, 1993–2018.">
+<meta property="og:image" content="https://ejhong.github.io/om/art/posters/03_every_script.jpg">
+<meta property="og:url" content="https://ejhong.github.io/om/art/03_every_script.html">
+<meta name="twitter:card" content="summary_large_image">
+<style>.om-back{position:fixed;z-index:4;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font:400 14px/1 'EB Garamond',Georgia,serif;letter-spacing:.02em;color:#8d8478;text-decoration:none}.om-back:hover{color:#28231e}body.playing .om-back,body.capture .om-back{opacity:0;pointer-events:none}</style>
+</head>
+<body>
+<a class="om-back" href="./">The OM Project · Art</a>
+<title>Every OM in Unicode</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+Devanagari:wght@500&family=Noto+Serif+Gujarati:wght@500&family=Noto+Serif+SC:wght@500&family=Noto+Serif+Tibetan:wght@500&family=Noto+Serif+Tamil:wght@500&family=Noto+Sans+Sharada&family=Noto+Sans+Tirhuta&family=Noto+Sans+Warang+Citi&family=Noto+Sans+Symbols:wght@500&family=Noto+Serif+Grantha&family=Noto+Sans+Newa&family=Noto+Sans+Gunjala+Gondi&display=block">
+<style>
+/* Each OM is inked onto rice paper, then takes its place among the others.
+   One visual world on purpose (ink on paper), so there is no dark theme. */
+:root {
+  --paper: #f6f1e7;
+  --ink: #28231e;
+  --stone: #8d8478;
+  --bronze: #94703f;
+  --veil: rgba(246, 241, 231, .94);
+  --line: rgba(40, 35, 30, .22);
+  --text: 'EB Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); overflow: hidden; }
+#ground, #grain, #stage { position: fixed; inset: 0; width: 100%; height: 100%; }
+#ground { background: var(--paper); }
+#grain { pointer-events: none; mix-blend-mode: multiply; }
+#stage { display: block; cursor: pointer; }
+.fg { fill: var(--ink); }
+.q { fill: var(--stone); }
+.brand { fill: var(--bronze); }
+#stage text { font-family: var(--text); }
+#stage .gl text { font-family: inherit; }
+.sc { font-variant-caps: all-small-caps; letter-spacing: .16em; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+.it { font-style: italic; }
+.tl { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.tlp { stroke: var(--bronze); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.tick { stroke: var(--stone); stroke-width: 1.5; fill: var(--paper); }
+.tick.on { stroke: var(--bronze); fill: var(--bronze); }
+.tick.open.on { fill: var(--paper); stroke-width: 2.2; }
+.dot { fill: var(--stone); }
+
+#ui {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  padding-block: 0 calc(18px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  transition: opacity .5s;
+}
+body.playing #ui { opacity: 0; pointer-events: none; }
+body.rest #bar { opacity: 0; }
+body.capture #ui, body.capture #bar { display: none; }
+button {
+  font: 500 16px/1 var(--text); font-variant-caps: all-small-caps; letter-spacing: .14em;
+  color: var(--ink); background: var(--veil); border: 1px solid var(--line); border-radius: 999px;
+  padding: 10px 18px 11px; cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; }
+#play { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 7.5em; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 1; pointer-events: none; }
+#fill { display: block; height: 100%; width: 0; background: var(--bronze); opacity: .75; }
+
+#chars {
+  position: fixed; inset: 0; z-index: 3; overflow-y: auto; background: var(--paper);
+  padding-block: calc(28px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet { max-width: 38rem; margin: 0 auto; display: grid; gap: 20px; }
+.sheet header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.sheet h2 { margin: 0; font-weight: 400; font-size: 30px; text-wrap: balance; }
+.sheet h3 { margin: 10px 0 0; font-weight: 400; font-size: 22px; }
+.src { margin: 0; font-size: 16px; line-height: 1.5; color: var(--stone); }
+.src a, .c a, .note a { color: inherit; }
+.c { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 16px; align-items: center; padding-top: 14px; border-top: 1px solid var(--line); }
+.c .g { font-size: 40px; line-height: 64px; height: 64px; text-align: center; overflow: visible; white-space: nowrap; visibility: hidden; }
+.c .g.ok { visibility: visible; }
+.c p { margin: 0; }
+.c .n { font-size: 18px; font-variant-caps: all-small-caps; letter-spacing: .1em; line-height: 1.3; }
+.c .m { font-size: 16px; color: var(--bronze); font-variant-numeric: lining-nums; }
+.c .d { font-size: 17px; line-height: 1.45; color: var(--stone); margin-top: 2px; }
+.note { margin: 0; font-size: 17px; line-height: 1.5; }
+.note b { font-weight: 400; font-variant-caps: all-small-caps; letter-spacing: .08em; }
+</style>
+
+<div id="ground"></div>
+<div id="grain"></div>
+
+<svg id="stage" viewBox="-20 -20 1040 1040" role="img" aria-label="Every OM in Unicode: thirteen OM characters of the Unicode Standard, inked one by one in the order of the versions that added them, 1993 to 2018">
+  <defs>
+    <filter id="ink" filterUnits="userSpaceOnUse" x="-900" y="-900" width="1800" height="1800">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.8"/>
+    </filter>
+    <filter id="rag" filterUnits="userSpaceOnUse" x="-1000" y="-1000" width="2000" height="2000">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.11" numOctaves="2" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="A"/>
+    </filter>
+    <mask id="brush" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="2000" height="2000">
+      <g fill="none" stroke="#fff" stroke-width="470" stroke-linecap="round" filter="url(#rag)">
+        <path class="st" d="M-700,-400 C-300,-460 250,-340 700,-410"/>
+        <path class="st" d="M-700,10 C-250,-50 300,70 700,0"/>
+        <path class="st" d="M-700,410 C-300,360 250,470 700,400"/>
+      </g>
+    </mask>
+  </defs>
+  <g id="intro" text-anchor="middle" opacity="0"></g>
+  <g id="headg" text-anchor="middle"></g>
+  <g id="dots"></g>
+  <g id="glyphs"></g>
+  <g id="labels" text-anchor="middle"></g>
+  <g id="caps" text-anchor="middle"></g>
+  <g id="close" text-anchor="middle"></g>
+  <g id="end" text-anchor="middle" opacity="0"></g>
+</svg>
+
+<div id="ui">
+  <button id="play" type="button">Play</button>
+  <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  <button id="charsBtn" type="button">Characters</button>
+</div>
+<div id="bar"><i id="fill"></i></div>
+
+<section id="chars" hidden aria-label="The characters">
+  <div class="sheet">
+    <header><h2>The characters</h2><button id="closeBtn" type="button">Close</button></header>
+    <p class="src">Names from <a href="https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt" target="_blank" rel="noopener">UnicodeData.txt</a> and versions from <a href="https://www.unicode.org/Public/UCD/latest/ucd/DerivedAge.txt" target="_blank" rel="noopener">DerivedAge.txt</a> in the Unicode Character Database, version 18.0; years from Unicode’s <a href="https://www.unicode.org/history/publicationdates.html" target="_blank" rel="noopener">release dates</a>. The database tracks versions from 1.1 onwards, so 1.1 (1993) is the earliest it records. Drawn with Noto fonts.</p>
+    <div id="list"></div>
+    <h3>Not drawn here</h3>
+    <p class="note"><b>U+113D7 Tulu-Tigalari sign om pushpika</b>, Unicode 16.0, 2024. A sign that stands for the sound om or marks beginnings, pauses and endings, often as an ornament. No font this page can load draws it yet, so it is named and not shown. <a href="https://util.unicode.org/UnicodeJsps/character.jsp?a=113D7" target="_blank" rel="noopener">Properties</a></p>
+    <p class="note"><b>Bengali and Odia</b> have no OM character: Unicode writes om as the letter o followed by the candrabindu (U+0993 U+0981 in Bengali, U+0B13 U+0B01 in Odia). <a href="https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-12/" target="_blank" rel="noopener">Core specification, chapter 12</a></p>
+    <p class="note"><b>U+0A74 Gurmukhi ek onkar</b>, the Sikh Ik Onkar, which Unicode’s names list glosses “God is One”, is a symbol of its own and is not counted as an OM. <a href="https://util.unicode.org/UnicodeJsps/character.jsp?a=0A74" target="_blank" rel="noopener">Properties</a></p>
+  </div>
+</section>
+
+<script>
+(() => {
+  // every row checked against UnicodeData.txt and DerivedAge.txt (UCD 18.0); years from unicode.org/history/publicationdates.html
+  const YEAR = { '1.1': 1993, '2.0': 1996, '5.1': 2008, '6.1': 2012, '7.0': 2014, '8.0': 2015, '9.0': 2016, '11.0': 2018, '16.0': 2024 };
+  const OMS = [
+    { cp: 0x0950, name: 'DEVANAGARI OM', v: '1.1', fam: 'Noto Serif Devanagari', w: 500, gloss: 'the OM most digital Sanskrit and Hindi text uses', note: 'The sign that most digital Sanskrit and Hindi text uses; a letter of the Devanagari block.' },
+    { cp: 0x0AD0, name: 'GUJARATI OM', v: '1.1', fam: 'Noto Serif Gujarati', w: 500, gloss: 'the sign of the Gujarati script', note: 'The OM sign of the Gujarati script; like the Devanagari sign, a letter and not a symbol.' },
+    { cp: 0x5535, name: 'CJK UNIFIED IDEOGRAPH-5535', v: '1.1', fam: 'Noto Serif SC', w: 500, gloss: 'Chinese ǎn, written for oṃ in Buddhist texts', note: 'A Chinese character (Mandarin ǎn) that Chinese Buddhist texts use to transcribe the syllable oṃ.', link: 'https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5535' },
+    { cp: 0x0F00, name: 'TIBETAN SYLLABLE OM', v: '2.0', fam: 'Noto Serif Tibetan', w: 500, gloss: 'the first code point of the Tibetan block', note: 'One character for the syllable om in Tibetan script, and the first code point of the Tibetan block.' },
+    { cp: 0x0BD0, name: 'TAMIL OM', v: '5.1', fam: 'Noto Serif Tamil', w: 500, gloss: 'the Tamil ligature, proposed in 2006', note: 'The Tamil ligature, with the final m inside the sign; proposed by INFITT in 2006.' },
+    { cp: 0x111C4, name: 'SHARADA OM', v: '6.1', fam: 'Noto Sans Sharada', w: 400, gloss: 'Sharada, the script of Kashmir', note: 'Sharada was the principal script of Kashmir from the 8th century to the 20th. Unicode now discourages this character and recommends the sequence U+1118F U+11180.' },
+    { cp: 0x114C7, name: 'TIRHUTA OM', v: '7.0', fam: 'Noto Sans Tirhuta', w: 400, gloss: 'Tirhuta, the script of Maithili', note: 'Tirhuta is the traditional script of the Maithili language of Bihar and Nepal.' },
+    { cp: 0x118FF, name: 'WARANG CITI OM', v: '7.0', fam: 'Noto Sans Warang Citi', w: 400, gloss: 'Warang Citi, the script of the Ho language', note: 'Warang Citi is the script Lako Bodra devised for Ho, a Munda language of Jharkhand and Odisha.' },
+    { cp: 0x1F549, name: 'OM SYMBOL', v: '7.0', fam: 'Noto Sans Symbols', w: 500, vs: '︎', gloss: 'a generic symbol, from the Wingdings font', note: 'A pictograph from the Wingdings set, encoded as a generic symbol independent of Devanagari font; also an emoji.' },
+    { cp: 0xA8FD, name: 'DEVANAGARI JAIN OM', v: '8.0', fam: 'Noto Serif Devanagari', w: 500, gloss: 'the Jain form of OM', note: 'The distinct Jain form of OM, found in manuscripts and in modern print, emblems and paintings.' },
+    { cp: 0x11350, name: 'GRANTHA OM', v: '8.0', fam: 'Noto Serif Grantha', w: 400, gloss: 'Grantha, written in Tamil Nadu for Sanskrit', note: 'Grantha is the script used chiefly in Tamil Nadu to write Sanskrit; its OM is a ligature.' },
+    { cp: 0x11449, name: 'NEWA OM', v: '9.0', fam: 'Noto Sans Newa', w: 400, gloss: 'Newa, a script of Nepal', note: 'One of two invocation signs of the Newa script of Nepal.' },
+    { cp: 0x11D98, name: 'GUNJALA GONDI OM', v: '11.0', fam: 'Noto Sans Gunjala Gondi', w: 400, gloss: 'Gunjala Gondi, a script of Telangana', note: 'Gunjala Gondi is named after the village in Adilabad district, Telangana, where its manuscripts were found; used for a dialect of Gondi.' },
+  ];
+  const LATER = { v: '16.0', what: 'Tulu-Tigalari' };   // U+113D7 TULU-TIGALARI SIGN OM PUSHPIKA: named, not drawn (no Google font has it)
+  const N = OMS.length, WORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+  const Cap = s => s[0].toUpperCase() + s.slice(1);
+  const hexcp = cp => 'U+' + cp.toString(16).toUpperCase().padStart(4, '0');
+  OMS.forEach(o => { o.year = YEAR[o.v]; o.ch = String.fromCodePoint(o.cp) + (o.vs || ''); o.code = hexcp(o.cp); });
+  const Y0 = OMS[0].year, Y1 = OMS[N - 1].year, Y2 = YEAR[LATER.v];
+
+  // timing
+  const T0 = 2.6, SL = 3.4, TA = T0 + N * SL, TL = TA + 4.4, TE = TA + 8.4, D = Math.ceil(TE + 3.8);
+  OMS.forEach((o, i) => { o.s = T0 + i * SL; });
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ss = x => x * x * (3 - 2 * x);
+  const ramp = (t, a, b) => ss(clamp((t - a) / (b - a)));
+  const win = (t, a, b, fi = .8, fo = .8) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, parent, txt) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); if (txt != null) e.textContent = txt; return e; };
+
+  // two layouts in the same 1000-unit square: tall (phones, Shorts) and compact (square, landscape)
+  const TALL = { yearY: -170, yearS: 160, tlY: -100, big: [500, 275, 580], cap: [692, 754, 822], capS: [46, 36, 42],
+    sm: { y: [918, 1016], cell: 108, s: 60 }, fin: { y: [112, 346, 580], cell: 172, s: 120, lab: 116, labS: 27 },
+    close: [832, 898], closeS: [54, 40], end: [828, 886, 974], endS: [56, 34, 31], intro: [262, 348], introS: [84, 33] };
+  const COMP = { yearY: 96, yearS: 88, tlY: 134, big: [500, 352, 318], cap: [592, 634, 684], capS: [34, 25, 32],
+    sm: { y: [790, 880], cell: 92, s: 52 }, fin: { y: [262, 426, 590], cell: 150, s: 96, lab: 88, labS: 19 },
+    close: [766, 820], closeS: [44, 33], end: [766, 812, 884], endS: [44, 28, 25], intro: [340, 400], introS: [56, 27] };
+  let Lo = COMP;
+  const ROWS_SM = [7, 6], ROWS_FIN = [4, 5, 4];
+  const slots = (rows, ys, cell) => { const out = []; rows.forEach((n, r) => { for (let c = 0; c < n; c++) out.push([500 + (c - (n - 1) / 2) * cell, ys[r]]); }); return out; };
+
+  // build
+  const intro = $('intro'), headg = $('headg');
+  const in1 = mk('text', { class: 'fg' }, intro, 'Every OM in Unicode');
+  const in2 = mk('text', { class: 'sc q' }, intro, 'by version of the Unicode Standard');
+  const yearT = mk('text', { class: 'fg num' }, headg, String(Y0));
+  const tlg = mk('g', {}, headg);
+  const TX0 = 130, TX1 = 870, yx = y => lerp(TX0, TX1, (y - Y0) / (Y2 - Y0));
+  mk('line', { class: 'tl', x1: TX0, x2: TX1, y1: 0, y2: 0 }, tlg);
+  const tlp = mk('line', { class: 'tlp', x1: TX0, x2: TX0, y1: 0, y2: 0 }, tlg);
+  const years = [...new Set(OMS.map(o => o.year))];
+  const ticks = [...years, Y2].map(y => ({ y, el: mk('circle', { class: 'tick' + (y === Y2 ? ' open' : ''), cx: yx(y), cy: 0, r: 5.5 }, tlg) }));
+  const dots = OMS.map(() => mk('circle', { class: 'dot', r: 3 }, $('dots')));
+  const strokes = [...document.querySelectorAll('#brush .st')];
+  const SLEN = strokes.map(p => p.getTotalLength());
+  strokes.forEach((p, i) => { p.style.strokeDasharray = `${SLEN[i]} ${SLEN[i]}`; });
+  for (const o of OMS) {
+    o.g = mk('g', { class: 'gl', opacity: 0 }, $('glyphs'));
+    o.g.style.fontFamily = `'${o.fam}'`; o.g.style.fontWeight = o.w;
+    o.t = mk('text', { class: 'fg', filter: 'url(#ink)' }, o.g, o.ch);
+    o.lab = mk('text', { class: 'sc q num', opacity: 0 }, $('labels'), o.code);
+    o.c = mk('g', { opacity: 0 }, $('caps'));
+    o.c1 = mk('text', { class: 'sc fg num', x: 500 }, o.c, o.name);
+    o.c2 = mk('text', { class: 'sc brand num', x: 500 }, o.c, `${o.code} · Unicode ${o.v} · ${o.year}`);
+    o.c3 = mk('text', { class: 'it q', x: 500 }, o.c, o.gloss);
+  }
+  const cl1 = mk('text', { class: 'fg', x: 500, opacity: 0 }, $('close'), `${Cap(WORD[N])} characters, ${Y0} to ${Y1}`);
+  const cl2 = mk('text', { class: 'it q', x: 500, opacity: 0 }, $('close'), `and a ${WORD[N + 1]}th, for ${LATER.what}, in ${Y2}`);
+  const end = $('end');
+  const e1 = mk('text', { class: 'fg', x: 500 }, end, 'Every OM in Unicode');
+  const e2 = mk('text', { class: 'it q', x: 500 }, end, 'from the Unicode Character Database');
+  const e3 = mk('text', { class: 'sc brand', x: 500 }, end, 'The OM Project');
+
+  // each glyph is set by its ink, not its em box: centred on the origin, about 1000 units across.
+  // A glyph is shown only once its own font has loaded, so a fallback or a missing-glyph box never appears.
+  const cv = document.createElement('canvas').getContext('2d');
+  function measure(o) {
+    cv.font = `${o.w} 1000px "${o.fam}"`;
+    const m = cv.measureText(o.ch), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    if (!(w > 0 && h > 0)) return;
+    const f = 1000 / (.6 * Math.max(w, h) + .4 * Math.sqrt(w * h));
+    o.t.setAttribute('font-size', 1000 * f);
+    o.t.setAttribute('x', -(m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 * f);
+    o.t.setAttribute('y', (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 * f);
+    o.ok = true;
+  }
+  const fontsIn = Promise.all(OMS.map(o => document.fonts.load(`${o.w} 100px "${o.fam}"`, o.ch)
+    .then(f => { if (f.length) { measure(o); const g = $('g' + o.cp); if (g) g.classList.add('ok'); } }).catch(() => {})));
+
+  let SM = [], FIN = [];
+  function layout() {
+    SM = slots(ROWS_SM, Lo.sm.y, Lo.sm.cell); FIN = slots(ROWS_FIN, Lo.fin.y, Lo.fin.cell);
+    const put = (el, y, s) => { el.setAttribute('y', y); el.setAttribute('font-size', s); };
+    put(in1, Lo.intro[0], Lo.introS[0]); put(in2, Lo.intro[1], Lo.introS[1]); in1.setAttribute('x', 500); in2.setAttribute('x', 500);
+    put(yearT, Lo.yearY, Lo.yearS); yearT.setAttribute('x', 500);
+    tlg.setAttribute('transform', `translate(0 ${Lo.tlY})`);
+    OMS.forEach((o, i) => {
+      dots[i].setAttribute('cx', SM[i][0]); dots[i].setAttribute('cy', SM[i][1]);
+      put(o.c1, Lo.cap[0], Lo.capS[0]); put(o.c2, Lo.cap[1], Lo.capS[1]); put(o.c3, Lo.cap[2], Lo.capS[2]);
+      o.lab.setAttribute('x', FIN[i][0]); put(o.lab, FIN[i][1] + Lo.fin.lab, Lo.fin.labS);
+    });
+    put(cl1, Lo.close[0], Lo.closeS[0]); put(cl2, Lo.close[1], Lo.closeS[1]);
+    put(e1, Lo.end[0], Lo.endS[0]); put(e2, Lo.end[1], Lo.endS[1]); put(e3, Lo.end[2], Lo.endS[2]);
+  }
+
+  // the year: it rolls to each character's version as its slot opens, and at last to the one not drawn
+  function yearAt(t) {
+    let y = Y0;
+    for (let i = 1; i < N; i++) if (OMS[i].year !== OMS[i - 1].year) y += (OMS[i].year - OMS[i - 1].year) * (RM ? +(t >= OMS[i].s) : easeIO(clamp((t - OMS[i].s + .1) / .9)));
+    return y + (Y2 - Y1) * (RM ? +(t >= TL) : easeIO(clamp((t - TL) / 1.3)));
+  }
+
+  const fill = $('fill');
+  function render(t) {
+    intro.setAttribute('opacity', win(t, .3, T0 + .1, .9, .7));
+    const hd = ramp(t, 1.5, 2.6);
+    headg.setAttribute('opacity', hd);
+    const yr = yearAt(t);
+    yearT.textContent = Math.round(yr);
+    tlp.setAttribute('x2', yx(yr));
+    for (const k of ticks) k.el.classList.toggle('on', yr >= k.y - .01);
+
+    const za = t - TA;
+    OMS.forEach((o, i) => {
+      const u = t - o.s;
+      const a = RM ? +(u >= SL - .4) : easeIO(clamp((u - (SL - 1.0)) / .95));
+      const z = RM ? +(za >= .6) : easeIO(clamp((za - .25 - i * .07) / 1.5));
+      const [bx, by, bs] = Lo.big, [sx, sy] = SM[i], [fx, fy] = FIN[i];
+      const x = lerp(lerp(bx, sx, a), fx, z), y = lerp(lerp(by, sy, a), fy, z);
+      const s = lerp(lerp(bs, Lo.sm.s, a), Lo.fin.s, z);
+      o.g.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(s / 1000).toFixed(5)})`);
+      const brushing = !RM && u >= 0 && u < 1.5;
+      if (brushing) {
+        if (o.t.getAttribute('mask') == null) o.t.setAttribute('mask', 'url(#brush)');
+        strokes.forEach((p, k) => { p.style.strokeDashoffset = SLEN[k] * (1 - easeIO(clamp((u - .15 - k * .36) / .5))); });
+      } else if (o.t.getAttribute('mask') != null) o.t.removeAttribute('mask');
+      const vis = RM ? ramp(u, .1, .8) : +(u >= .15);
+      o.g.setAttribute('opacity', o.ok ? vis : 0);
+      dots[i].setAttribute('opacity', hd * .55 * (1 - a) * (1 - ramp(za, 0, .5)));
+      o.c.setAttribute('opacity', win(t, o.s + .45, o.s + SL + .12, .6, .5));
+      o.lab.setAttribute('opacity', ramp(za, 1.5 + i * .05, 2.4 + i * .05));
+    });
+    cl1.setAttribute('opacity', win(t, TA + 2.0, TE - .2, .9, .7));
+    cl2.setAttribute('opacity', win(t, TL + .5, TE - .2, .9, .7));
+    end.setAttribute('opacity', ramp(t, TE + .2, TE + 1.6));
+    fill.style.width = `${clamp(t / D) * 100}%`;
+  }
+
+  // paper: fine grain and a slow mottle, drawn once
+  function paper() {
+    let seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const tile = (n, f) => {
+      const c = document.createElement('canvas'); c.width = c.height = n;
+      const g = c.getContext('2d'), d = g.createImageData(n, n);
+      for (let i = 0; i < d.data.length; i += 4) { d.data[i] = 60; d.data[i + 1] = 50; d.data[i + 2] = 40; d.data[i + 3] = f(rnd()); }
+      g.putImageData(d, 0, 0); return c.toDataURL();
+    };
+    const fine = tile(256, v => v > .6 ? (v - .6) * 60 : 0);
+    const soft = tile(48, v => v * 14);
+    const el = $('grain');
+    el.style.backgroundImage = `url(${fine}), url(${soft})`;
+    el.style.backgroundSize = '256px 256px, 960px 960px';
+  }
+
+  function fit() {
+    const a = innerWidth / innerHeight, M = 1040;
+    const vw = a >= 1 ? M * a : M, vh = a >= 1 ? M : M / a;
+    stage.setAttribute('viewBox', `${500 - vw / 2} ${500 - vh / 2} ${vw} ${vh}`);
+    Lo = (vh - M) / 2 > 330 ? TALL : COMP;
+    layout(); render(cur);
+  }
+
+  // sound: a brush for each character, a soft low pluck as its ink sets, a bowl for each new version, a drone under all
+  const PLUCK = [110, 164.81, 138.59, 185, 164.81, 123.47, 220, 185, 164.81, 246.94, 220, 185, 164.81];
+  let ac = null, master = null, soundOn = true;
+  function audio() {
+    if (ac) ac.close();
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = score(ac, ac.currentTime + 0.05, soundOn ? .9 : 0);
+  }
+  function score(ac, now, level) {
+    const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+    const master = ac.createGain(); master.gain.value = level; master.connect(comp);
+    const env = (g, pts) => { g.gain.setValueAtTime(0, now); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, now + t); };
+    const nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), ch = nb.getChannelData(0);
+    let seed = 11; for (let i = 0; i < ch.length; i++) ch[i] = ((seed = seed * 16807 % 2147483647) / 2147483647) * 2 - 1;
+    const brush = (a, b, amp) => {
+      const src = ac.createBufferSource(); src.buffer = nb; src.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = .7;
+      const g = ac.createGain(); env(g, [[a, 0], [a + .1, amp], [b - .15, amp * .7], [b, 0]]);
+      src.connect(bp).connect(g).connect(master); src.start(now + a); src.stop(now + b + .1);
+    };
+    const bowl = (t0, f, amp) => {
+      for (const [r, a, tau] of [[1, 1, 2.6], [2.76, .42, 1.5], [5.4, .2, .9], [8.93, .08, .55]]) for (const det of [-.35, .35]) {
+        const o = ac.createOscillator(); o.frequency.value = f * r + det;
+        const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+        g.gain.linearRampToValueAtTime(amp * a * .5, now + t0 + .03);
+        g.gain.setTargetAtTime(0, now + t0 + .03, tau);
+        o.connect(g).connect(master); o.start(now + t0); o.stop(now + t0 + tau * 7);
+      }
+    };
+    const pluck = (t0, f, amp) => {
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .5;
+      lp.frequency.setValueAtTime(1500, now + t0); lp.frequency.setTargetAtTime(320, now + t0, .22);
+      const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+      g.gain.linearRampToValueAtTime(amp, now + t0 + .008); g.gain.setTargetAtTime(0, now + t0 + .008, .55);
+      for (const [type, r, a] of [['triangle', 1, 1], ['sine', .5, .5], ['sine', 2.001, .18]]) {
+        const o = ac.createOscillator(), og = ac.createGain(); o.type = type; o.frequency.value = f * r; og.gain.value = a;
+        o.connect(og).connect(lp); o.start(now + t0); o.stop(now + t0 + 4);
+      }
+      lp.connect(g).connect(master);
+    };
+    const dg = ac.createGain(); env(dg, [[.4, 0], [3.2, .034], [TE, .034], [D - .4, 0]]); dg.connect(master);
+    for (const f of [110, 164.81, 220]) { const o = ac.createOscillator(); o.frequency.value = f; o.connect(dg); o.start(now + .4); o.stop(now + D); }
+    bowl(.5, 220, .07);
+    let nv = 0;
+    OMS.forEach((o, i) => {
+      for (let k = 0; k < 3; k++) brush(o.s + .15 + k * .36, o.s + .65 + k * .36, .02);
+      pluck(o.s + 1.42, PLUCK[i % PLUCK.length], .2);
+      if (i && o.v !== OMS[i - 1].v) bowl(o.s, nv++ % 2 ? 164.81 : 220, .055);
+    });
+    bowl(TA + .25, 110, .09); bowl(TA + .37, 164.81, .08); bowl(TA + .49, 220, .07);
+    bowl(TL + .2, 329.63, .05);
+    return master;
+  }
+  // the score rendered offline, as a 16-bit stereo WAV in base64, for the video
+  async function renderAudio(rate = 48000) {
+    const oc = new OfflineAudioContext(2, Math.ceil(D * rate), rate);
+    score(oc, 0, .9);
+    const buf = await oc.startRendering(), n = buf.length, ch = [buf.getChannelData(0), buf.getChannelData(1)];
+    const dv = new DataView(new ArrayBuffer(44 + n * 4));
+    const str = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); str(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 4, true);
+    dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++) for (const c of ch) { dv.setInt16(o, Math.max(-1, Math.min(1, c[i])) * 32767, true); o += 2; }
+    const bytes = new Uint8Array(dv.buffer); let bin = '';
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return btoa(bin);
+  }
+
+  // the panel, from the same rows
+  const list = $('list');
+  for (const o of OMS) {
+    const d = document.createElement('div'); d.className = 'c';
+    const g = document.createElement('div'); g.className = 'g'; g.id = 'g' + o.cp; g.textContent = o.ch; g.setAttribute('aria-hidden', 'true');
+    g.style.fontFamily = `'${o.fam}'`; g.style.fontWeight = o.w;
+    const b = document.createElement('div');
+    const url = o.link || `https://util.unicode.org/UnicodeJsps/character.jsp?a=${o.cp.toString(16).toUpperCase().padStart(4, '0')}`;
+    b.innerHTML = `<p class="n"></p><p class="m"></p><p class="d"></p>`;
+    b.children[0].textContent = o.name;
+    b.children[1].textContent = `${o.code} · Unicode ${o.v} · ${o.year}`;
+    b.children[2].textContent = o.note + ' ';
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = o.link ? 'Unihan data' : 'Properties';
+    b.children[2].appendChild(a);
+    d.append(g, b); list.appendChild(d);
+  }
+  list.style.display = 'grid'; list.style.gap = '14px';
+
+  // the clock
+  let cur = D, base = 0, playing = false;
+  const body = document.body, playBtn = $('play');
+  function loop() {
+    if (!playing) return;
+    cur = performance.now() / 1000 - base;
+    if (cur >= D) { cur = D; playing = false; body.className = 'rest'; playBtn.textContent = 'Play again'; }
+    render(cur);
+    if (playing) requestAnimationFrame(loop);
+  }
+  function play() {
+    if (playing) return pause();
+    if (cur >= D) { cur = 0; try { audio(); } catch (e) { ac = null; } }
+    else if (ac) ac.resume();
+    base = performance.now() / 1000 - cur; playing = true; body.className = 'playing';
+    requestAnimationFrame(loop);
+  }
+  function pause() {
+    playing = false; body.className = 'paused'; playBtn.textContent = 'Resume';
+    if (ac) ac.suspend();
+  }
+  playBtn.addEventListener('click', play);
+  stage.addEventListener('click', () => (playing ? pause() : play()));
+  $('sound').addEventListener('click', e => {
+    soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn);
+    e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (master) master.gain.setTargetAtTime(soundOn ? .9 : 0, ac.currentTime, .05);
+  });
+  const chars = $('chars');
+  $('charsBtn').addEventListener('click', () => { if (playing) pause(); chars.hidden = false; $('closeBtn').focus(); });
+  $('closeBtn').addEventListener('click', () => { chars.hidden = true; $('charsBtn').focus(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !chars.hidden) { chars.hidden = true; return; }
+    if (e.key === ' ' && chars.hidden && e.target === document.body) { e.preventDefault(); play(); }
+  });
+  addEventListener('resize', fit);
+
+  // a seekable frame, for rendering the piece to video
+  window.omPiece = { duration: D, seek: t => { cur = clamp(t, 0, D); render(cur); }, renderAudio, ready: fontsIn };
+
+  paper(); body.className = 'rest';
+  fit();
+  fontsIn.then(() => render(cur));
+  document.fonts.ready.then(() => { OMS.forEach(o => { if (o.ok) measure(o); }); render(cur); });
+})();
+</script>
+
+</body>
+</html>

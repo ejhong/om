@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ॐ drawn in ink, then opened into its four quarters: a, u, m and the fourth. Māṇḍūkya Upaniṣad, tr. Hume 1921.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The OM Project">
+<meta property="og:title" content="The Four Quarters">
+<meta property="og:description" content="ॐ drawn in ink, then opened into its four quarters: a, u, m and the fourth. Māṇḍūkya Upaniṣad, tr. Hume 1921.">
+<meta property="og:image" content="https://ejhong.github.io/om/art/posters/01_four_quarters.jpg">
+<meta property="og:url" content="https://ejhong.github.io/om/art/01_four_quarters.html">
+<meta name="twitter:card" content="summary_large_image">
+<style>.om-back{position:fixed;z-index:4;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font:400 14px/1 'EB Garamond',Georgia,serif;letter-spacing:.02em;color:#8d8478;text-decoration:none}.om-back:hover{color:#28231e}body.playing .om-back,body.capture .om-back{opacity:0;pointer-events:none}</style>
+</head>
+<body>
+<a class="om-back" href="./">The OM Project · Art</a>
+<title>The Four Quarters</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Eczar:wght@500&family=Tiro+Devanagari+Sanskrit&display=block">
+<style>
+/* A square of ink on rice paper, centred in any frame; the paper around it takes the light of each state.
+   One visual world on purpose (ink on paper), so there is no dark theme; the night inside the piece is part of the work. */
+:root {
+  --paper: #f6f1e7;
+  --ink: #28231e;
+  --stone: #8d8478;
+  --bronze: #94703f;
+  --veil: rgba(246, 241, 231, .94);
+  --line: rgba(40, 35, 30, .22);
+  --deva: 'Eczar', 'Kohinoor Devanagari', 'Noto Serif Devanagari', serif;
+  --text: 'EB Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); overflow: hidden; }
+#ground, #grain, #stage { position: fixed; inset: 0; width: 100%; height: 100%; }
+#ground { background: var(--paper); }
+#grain { pointer-events: none; mix-blend-mode: multiply; }
+#stage { display: block; cursor: pointer; --fg: var(--ink); --q: var(--stone); }
+.fg { fill: var(--fg); }
+.q { fill: var(--q); }
+.deva { font-family: var(--deva); font-weight: 500; }
+.cap { font-family: var(--text); font-style: italic; font-size: 45px; }
+.cap .up { font-style: normal; }
+.sc { font-family: var(--text); font-variant-caps: all-small-caps; letter-spacing: .16em; font-size: 26px; }
+.lab { font-size: 31px; letter-spacing: .18em; }
+.head1 { font-family: var(--text); font-size: 50px; }
+.iast { font-family: var(--text); font-style: italic; font-size: 50px; }
+.end1 { font-family: var(--text); font-size: 40px; }
+.end2 { font-family: var(--text); font-style: italic; font-size: 30px; }
+.brand { fill: var(--bronze); }
+
+#ui {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  padding-block: 0 calc(18px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  transition: opacity .5s;
+}
+body.playing #ui { opacity: 0; pointer-events: none; }
+body.rest #bar { opacity: 0; }
+body.capture #ui, body.capture #bar { display: none; }
+button {
+  font: 500 16px/1 var(--text); font-variant-caps: all-small-caps; letter-spacing: .14em;
+  color: var(--ink); background: var(--veil); border: 1px solid var(--line); border-radius: 999px;
+  padding: 10px 18px 11px; cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; }
+#play { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 7.5em; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 1; pointer-events: none; }
+#fill { display: block; height: 100%; width: 0; background: var(--bronze); opacity: .75; }
+
+#verses {
+  position: fixed; inset: 0; z-index: 3; overflow-y: auto; background: var(--paper);
+  padding-block: calc(28px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet { max-width: 38rem; margin: 0 auto; display: grid; gap: 22px; }
+.sheet header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.sheet h2 { margin: 0; font-weight: 400; font-size: 30px; text-wrap: balance; }
+.src { margin: 0; font-size: 16px; line-height: 1.5; color: var(--stone); }
+.src a { color: inherit; }
+.v { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 4px 12px; }
+.v b { font-weight: 400; color: var(--bronze); font-size: 18px; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.v p { margin: 0; grid-column: 2; }
+.v .sa { font-family: 'Tiro Devanagari Sanskrit', var(--deva); font-size: 21px; line-height: 1.75; }
+.v .en { font-size: 19px; line-height: 1.5; }
+.v .en i { font-style: normal; }
+.v.note .en { color: var(--stone); font-style: italic; }
+@media (max-width: 480px) { .cap-hint { display: none; } }
+</style>
+
+<div id="ground"></div>
+<div id="grain"></div>
+
+<svg id="stage" viewBox="-40 -40 1080 1080" role="img" aria-label="The Four Quarters: the Māṇḍūkya Upaniṣad's syllable Om, drawn and opened into a, u, m and the silent fourth">
+  <defs>
+    <filter id="ink" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.45"/>
+    </filter>
+    <filter id="dream" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur id="dreamBlur" stdDeviation="0"/>
+    </filter>
+    <mask id="brush" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+      <g fill="none" stroke="#fff" stroke-width="96" stroke-linecap="round" stroke-linejoin="round">
+        <path class="st" d="M240,412 C285,372 320,358 345,358 C400,358 433,395 431,435 C429,465 405,492 375,512"/>
+        <path class="st" d="M288,557 C320,540 350,526 380,522 C420,518 455,550 465,600 C475,660 440,720 380,732 C320,745 250,715 215,640 C200,610 190,585 181,562"/>
+        <path class="st" d="M470,612 C510,618 555,600 585,560 C610,525 630,465 665,428 C690,405 745,398 780,425 C815,452 822,490 809,520 C795,570 740,630 667,679"/>
+        <path class="st" d="M421,241 C455,300 500,333 548,332 C600,330 628,290 639,241"/>
+      </g>
+      <circle id="bindu" cx="531" cy="213" r="0" fill="#fff"/>
+    </mask>
+  </defs>
+
+  <g id="om" transform="translate(500 380) scale(1) translate(-500 -462)">
+    <text class="deva fg" x="500" y="760" text-anchor="middle" font-size="680" filter="url(#ink)" mask="url(#brush)">ॐ</text>
+  </g>
+
+  <g id="letters" class="deva" font-size="240" text-anchor="middle" filter="url(#ink)">
+    <text id="lo" class="fg" x="430" y="575" opacity="0">ओ</text>
+    <text id="la" class="fg" x="260" y="575" opacity="0">अ</text>
+    <g filter="url(#dream)"><text id="lu" class="fg" x="500" y="575" opacity="0">उ</text></g>
+    <text id="lm" class="fg" x="740" y="575" opacity="0">म्</text>
+  </g>
+  <g class="iast q" text-anchor="middle">
+    <text id="io" x="500" y="672" opacity="0">om</text>
+    <text id="ia" x="260" y="672" opacity="0">a</text>
+    <text id="iu" x="500" y="672" opacity="0">u</text>
+    <text id="im" x="740" y="672" opacity="0">m</text>
+  </g>
+
+  <g id="head" text-anchor="middle" opacity="0">
+    <text class="head1 fg" x="500" y="0">The four quarters of OM</text>
+    <text class="sc q" x="500" y="52">Māṇḍūkya Upaniṣad</text>
+  </g>
+
+  <g id="words" text-anchor="middle"></g>
+
+  <g id="end" text-anchor="middle" opacity="0">
+    <text class="end1 fg" x="500" y="808">Māṇḍūkya Upaniṣad 1 and 8–12</text>
+    <text class="end2 q" x="500" y="858">translated by Robert Ernest Hume, 1921</text>
+    <text class="sc brand" x="500" y="936">The OM Project</text>
+  </g>
+</svg>
+
+<div id="ui">
+  <button id="play" type="button">Play</button>
+  <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  <button id="versesBtn" type="button">Verses</button>
+</div>
+<div id="bar"><i id="fill"></i></div>
+
+<section id="verses" hidden aria-label="The verses">
+  <div class="sheet">
+    <header><h2>The verses</h2><button id="close" type="button">Close</button></header>
+    <p class="src">Māṇḍūkya Upaniṣad 1 and 8–12. Sanskrit from <a href="https://sanskritdocuments.org/doc_upanishhat/maandu.html" target="_blank" rel="noopener">sanskritdocuments.org</a>; English from Robert Ernest Hume, <a href="https://archive.org/details/thirteenprincipa00hume" target="_blank" rel="noopener"><i>The Thirteen Principal Upanishads</i></a> (Oxford, 1921), pp. 391–393, now in the public domain.</p>
+    <div class="v"><b>1</b>
+      <p class="sa" lang="sa">ॐ इत्येतदक्षरमिदꣳ सर्वं तस्योपव्याख्यानं भूतं भवद् भविष्यदिति सर्वमोङ्कार एव यच्चान्यत् त्रिकालातीतं तदप्योङ्कार एव ॥ १॥</p>
+      <p class="en">Om!—This syllable is this whole world. Its further explanation is:—The past, the present, the future—everything is just the word Om. And whatever else that transcends threefold time—that, too, is just the word Om.</p></div>
+    <div class="v"><b>8</b>
+      <p class="sa" lang="sa">सोऽयमात्माध्यक्षरमोङ्कारोऽधिमात्रं पादा मात्रा मात्राश्च पादा अकार उकारो मकार इति ॥ ८॥</p>
+      <p class="en">This is the Self with regard to the word Om, with regard to its elements. The elements (mātrā) are the fourths; the fourths, the elements: the letter <i>a</i>, the letter <i>u</i>, the letter <i>m</i>.</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Hume’s note to verse 8: “In Sanskrit the vowel o is constitutionally a diphthong, contracted from a + u. Om therefore may be analyzed into the elements a + u + m.”</p></div>
+    <div class="v"><b>9</b>
+      <p class="sa" lang="sa">जागरितस्थानो वैश्वानरोऽकारः प्रथमा मात्राऽऽप्तेरादिमत्त्वाद् वाऽऽप्नोति ह वै सर्वान् कामानादिश्च भवति य एवं वेद ॥ ९॥</p>
+      <p class="en">The waking state, the Common-to-all-men, is the letter <i>a</i>, the first element, from āpti (‘obtaining’) or from ādimatvā (‘being first’). He obtains, verily, indeed, all desires, he becomes first—he who knows this.</p></div>
+    <div class="v"><b>10</b>
+      <p class="sa" lang="sa">स्वप्नस्थानस्तैजस उकारो द्वितीया मात्रोत्कर्षात् उभयत्वाद्वोत्कर्षति ह वै ज्ञानसन्ततिं समानश्च भवति नास्याब्रह्मवित्कुले भवति य एवं वेद ॥ १०॥</p>
+      <p class="en">The sleeping state, the Brilliant, is the letter <i>u</i>, the second element, from utkarṣa (‘exaltation’) or from ubhayatvā (‘intermediateness’). He exalts, verily, indeed, the continuity of knowledge; and he becomes equal (samāna); no one ignorant of Brahma is born in the family of him who knows this.</p></div>
+    <div class="v"><b>11</b>
+      <p class="sa" lang="sa">सुषुप्तस्थानः प्राज्ञो मकारस्तृतीया मात्रा मितेरपीतेर्वा मिनोति ह वा इदं सर्वमपीतिश्च भवति य एवं वेद ॥ ११॥</p>
+      <p class="en">The deep-sleep state, the Cognitional, is the letter <i>m</i>, the third element, from miti (‘erecting’) or from apīti (‘immerging’). He, verily, indeed, erects (minoti) this whole world, and he becomes its immerging—he who knows this.</p></div>
+    <div class="v"><b>12</b>
+      <p class="sa" lang="sa">अमात्रश्चतुर्थोऽव्यवहार्यः प्रपञ्चोपशमः शिवोऽद्वैत एवमोङ्कार आत्मैव संविशत्यात्मनाऽऽत्मानं य एवं वेद ॥ १२॥</p>
+      <p class="en">The fourth is without an element, with which there can be no dealing, the cessation of development, benign, without a second. Thus Om is the Self (Ātman) indeed. He who knows this, with his self enters the Self—yea, he who knows this!</p></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const D = 66;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), ground = $('ground');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // timing: brush strokes, then the words, each a window [a, b] in seconds
+  const STROKES = [[0.4, 1.7], [1.8, 3.5], [3.6, 5.4], [5.5, 6.2], [6.3, 6.6]];
+  const WORDS = [
+    { a: 6.8, b: 11.2, y: 812, lines: ['Om!—This syllable is this whole world.'], ref: 'Māṇḍūkya Upaniṣad 1' },
+    { a: 12.9, b: 17.4, y: 790, lines: ['In Sanskrit the vowel {o} is constitutionally', 'a diphthong, contracted from {a} + {u}.'], ref: 'Hume’s note, 1921' },
+    { a: 17.4, b: 22.4, y: 785, lines: ['The elements are the fourths; the fourths,', 'the elements: the letter {a}, the letter {u},', 'the letter {m}.'], ref: 'Māṇḍūkya Upaniṣad 8' },
+    { a: 22.4, b: 29.4, y: 812, lines: ['The waking state, the Common-to-all-men,', 'is the letter {a}, the first element.'], ref: 'Māṇḍūkya Upaniṣad 9', label: 'vaiśvānara · waking' },
+    { a: 29.4, b: 36.4, y: 812, lines: ['The sleeping state, the Brilliant,', 'is the letter {u}, the second element.'], ref: 'Māṇḍūkya Upaniṣad 10', label: 'taijasa · dream' },
+    { a: 36.4, b: 43.4, y: 812, lines: ['The deep-sleep state, the Cognitional,', 'is the letter {m}, the third element.'], ref: 'Māṇḍūkya Upaniṣad 11', label: 'prājña · deep sleep' },
+    { a: 48.0, b: 54.4, y: 450, lines: ['The fourth is without an element,', 'with which there can be no dealing,', 'the cessation of development, benign,', 'without a second.'], ref: 'Māṇḍūkya Upaniṣad 12', refY: 708, label: 'amātra · the fourth', labelY: 372 },
+    { a: 55.6, b: 60.3, y: 812, lines: ['Thus Om is the Self indeed.'], ref: 'Māṇḍūkya Upaniṣad 12' },
+  ];
+  const BG = [[0, '#f6f1e7'], [29.6, '#f6f1e7'], [31.4, '#e4dbe2'], [36.6, '#e4dbe2'], [38.4, '#1b1815'], [44.9, '#1b1815'], [46.7, '#fbf8f1'], [D, '#fbf8f1']];
+  const INK = [40, 35, 30], NIGHT_FG = [239, 231, 218], STONE = [141, 132, 120], NIGHT_Q = [158, 148, 134], PLUM = [104, 70, 98];
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ss = x => x * x * (3 - 2 * x);
+  const ramp = (t, a, b) => ss(clamp((t - a) / (b - a)));
+  const win = (t, a, b, fi = .8, fo = .8) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const mix = (c1, c2, k) => c1.map((v, i) => v + (c2[i] - v) * k);
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const rgb = c => `rgb(${c.map(Math.round).join(',')})`;
+  const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  // the words, built once from WORDS
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const wordsG = $('words');
+  for (const w of WORDS) {
+    w.g = mk('g', { opacity: 0 }, wordsG);
+    const cap = mk('text', { class: 'cap fg', x: 500, y: w.y }, w.g);
+    w.lines.forEach((ln, i) => {
+      const line = mk('tspan', { x: 500, dy: i ? 56 : 0 }, cap);
+      ln.split(/(\{[^}]+\})/).filter(Boolean).forEach(part => {
+        const up = part.startsWith('{');
+        const s = mk('tspan', up ? { class: 'up' } : {}, line);
+        s.textContent = up ? part.slice(1, -1) : part;
+      });
+    });
+    const refY = w.refY ?? (w.y + 56 * (w.lines.length - 1) + 80);
+    mk('text', { class: 'sc q', x: 500, y: refY }, w.g).textContent = w.ref;
+    if (w.label) { w.lg = mk('g', { opacity: 0 }, wordsG); mk('text', { class: 'sc lab q', x: 500, y: w.labelY ?? 740 }, w.lg).textContent = w.label; }
+  }
+
+  const strokes = [...document.querySelectorAll('#brush .st')];
+  let L = [];
+  let xo = 430, xm = 590;
+
+  function measure() {
+    L = strokes.map(p => p.getTotalLength());
+    strokes.forEach((p, i) => { p.style.strokeDasharray = `${L[i]} ${L[i]}`; });
+    // set ओ and म् as one word, centred, before they part
+    const t = mk('text', { class: 'deva', 'font-size': 240, x: 0, y: -999 }, stage);
+    t.textContent = 'ओ'; const wo = t.getComputedTextLength();
+    t.textContent = 'म्'; const wm = t.getComputedTextLength();
+    t.remove();
+    const x0 = 500 - (wo + wm) / 2;
+    xo = x0 + wo / 2; xm = x0 + wo + wm / 2;
+  }
+
+  function bgAt(t) {
+    for (let i = 1; i < BG.length; i++) if (t <= BG[i][0]) {
+      const [t0, c0] = BG[i - 1], [t1, c1] = BG[i];
+      return mix(hex(c0), hex(c1), ss(clamp((t - t0) / (t1 - t0))));
+    }
+    return hex(BG.at(-1)[1]);
+  }
+
+  const lo = $('lo'), la = $('la'), lu = $('lu'), lm = $('lm');
+  const io = $('io'), ia = $('ia'), iu = $('iu'), im = $('im');
+  const head = $('head'); let tall = false;
+  const om = $('om'), bindu = $('bindu'), blur = $('dreamBlur'), end = $('end'), fill = $('fill');
+
+  function render(t) {
+    ground.style.backgroundColor = rgb(bgAt(t));
+    const dk = clamp(ramp(t, 36.6, 38.4) - ramp(t, 44.9, 46.7));
+    stage.style.setProperty('--fg', rgb(mix(INK, NIGHT_FG, dk)));
+    stage.style.setProperty('--q', rgb(mix(STONE, NIGHT_Q, dk)));
+
+    // the brush
+    STROKES.slice(0, 4).forEach(([a, b], i) => {
+      const p = RM ? (t >= a ? 1 : 0) : easeIO(clamp((t - a) / (b - a)));
+      strokes[i].style.strokeDashoffset = L[i] * (1 - p);
+    });
+    const [ba, bb] = STROKES[4];
+    bindu.setAttribute('r', RM ? (t >= ba ? 60 : 0) : 60 * ss(clamp((t - ba) / (bb - ba))));
+    const first = (RM ? ramp(t, 0.4, 2.2) : 1) * (1 - ramp(t, 11.2, 12.2));
+    const back = ramp(t, 54.6, 56.8);
+    om.style.opacity = t < 30 ? first : back;
+    const s = t < 30 ? 1 - .06 * ramp(t, 11.2, 12.2) : 1;
+    om.setAttribute('transform', `translate(500 380) scale(${s}) translate(-500 -462)`);
+
+    // the letters
+    const appear = ramp(t, 12.1, 13.0), part = RM ? (t >= 15.4 ? 1 : 0) : easeIO(clamp((t - 14.6) / 1.6));
+    const vis = 1 - ramp(t, 43.4, 44.8);
+    const fa = ramp(t, 22.4, 23.3) * (1 - ramp(t, 28.9, 29.8));
+    const fu = ramp(t, 28.9, 29.8) * (1 - ramp(t, 35.9, 36.8));
+    const fm = ramp(t, 35.9, 36.8) * (1 - ramp(t, 42.9, 43.8));
+    const any = fa + fu + fm, dim = f => 1 - .82 * clamp(any - f);
+    lo.setAttribute('opacity', appear * (1 - ramp(t, 14.6, 15.4)));
+    lo.setAttribute('x', xo);
+    la.setAttribute('opacity', ramp(t, 14.7, 15.7) * vis * dim(fa));
+    la.setAttribute('x', lerp(xo, 260, part));
+    lu.setAttribute('opacity', ramp(t, 14.9, 15.9) * vis * dim(fu));
+    lu.setAttribute('x', lerp(xo, 500, part));
+    lu.setAttribute('y', 575 + (RM ? 0 : 8 * Math.sin(t * 2 * Math.PI / 3.4) * fu));
+    lu.style.fill = rgb(mix(mix(INK, NIGHT_FG, dk), PLUM, fu));
+    blur.setAttribute('stdDeviation', RM ? 0 : 1.6 * fu);
+    lm.setAttribute('opacity', appear * vis * dim(fm));
+    lm.setAttribute('x', lerp(xm, 740, part));
+    io.setAttribute('opacity', win(t, 12.8, 14.7, .6, .5));
+    const named = ramp(t, 16.0, 17.0) * vis * .9;
+    ia.setAttribute('opacity', named * dim(fa));
+    iu.setAttribute('opacity', named * dim(fu));
+    im.setAttribute('opacity', named * dim(fm));
+
+    for (const w of WORDS) {
+      w.g.setAttribute('opacity', win(t, w.a, w.b, .9, .8));
+      if (w.lg) w.lg.setAttribute('opacity', win(t, w.a - .3, w.b, 1.1, .8));
+    }
+    end.setAttribute('opacity', ramp(t, 60.6, 62.2));
+    head.setAttribute('opacity', tall ? 1 : 0);
+    fill.style.width = `${clamp(t / D) * 100}%`;
+  }
+
+  // paper: fine grain and a slow mottle, drawn once
+  function paper() {
+    let seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const tile = (n, f) => {
+      const c = document.createElement('canvas'); c.width = c.height = n;
+      const g = c.getContext('2d'), d = g.createImageData(n, n);
+      for (let i = 0; i < d.data.length; i += 4) { d.data[i] = 60; d.data[i + 1] = 50; d.data[i + 2] = 40; d.data[i + 3] = f(rnd()); }
+      g.putImageData(d, 0, 0); return c.toDataURL();
+    };
+    const fine = tile(256, v => v > .6 ? (v - .6) * 60 : 0);
+    const soft = tile(48, v => v * 14);
+    const el = $('grain');
+    el.style.backgroundImage = `url(${fine}), url(${soft})`;
+    el.style.backgroundSize = '256px 256px, 960px 960px';
+  }
+
+  function fit() {
+    const a = innerWidth / innerHeight, M = 1040;
+    const vw = a >= 1 ? M * a : M, vh = a >= 1 ? M : M / a;
+    stage.setAttribute('viewBox', `${500 - vw / 2} ${500 - vh / 2} ${vw} ${vh}`);
+    const band = (vh - M) / 2;
+    tall = band > 240;
+    head.setAttribute('transform', `translate(0 ${-20 - band * .5})`);
+    render(cur);
+  }
+
+  // sound: a brush on paper, a low drone under the drawing, one bowl for each state, silence for the fourth
+  let ac = null, master = null, soundOn = true;
+  function audio() {
+    if (ac) ac.close();
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = score(ac, ac.currentTime + 0.05, soundOn ? .9 : 0);
+  }
+  function score(ac, now, level) {
+    const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+    const master = ac.createGain(); master.gain.value = level; master.connect(comp);
+    const env = (g, pts) => { g.gain.setValueAtTime(0, now); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, now + t); };
+    // brush
+    const nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), ch = nb.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    STROKES.slice(0, 4).forEach(([a, b]) => {
+      const src = ac.createBufferSource(); src.buffer = nb; src.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = .7;
+      const g = ac.createGain(); env(g, [[a, 0], [a + .15, .022], [b - .2, .016], [b, 0]]);
+      src.connect(bp).connect(g).connect(master); src.start(now + a); src.stop(now + b + .1);
+    });
+    // drone
+    const dg = ac.createGain(); env(dg, [[0.4, 0], [3.2, .05], [11.4, .05], [15.5, 0]]); dg.connect(master);
+    for (const f of [110, 164.81, 220]) {
+      const o = ac.createOscillator(); o.frequency.value = f; o.connect(dg); o.start(now + .4); o.stop(now + 16);
+    }
+    // bowls
+    const bowl = (t0, f, amp) => {
+      for (const [r, a, tau] of [[1, 1, 2.6], [2.76, .42, 1.5], [5.4, .2, .9], [8.93, .08, .55]]) for (const det of [-.35, .35]) {
+        const o = ac.createOscillator(); o.frequency.value = f * r + det;
+        const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+        g.gain.linearRampToValueAtTime(amp * a * .5, now + t0 + .03);
+        g.gain.setTargetAtTime(0, now + t0 + .03, tau);
+        o.connect(g).connect(master); o.start(now + t0); o.stop(now + t0 + tau * 7);
+      }
+    };
+    bowl(22.4, 220, .11); bowl(29.4, 164.81, .12); bowl(36.4, 110, .14);
+    bowl(54.6, 110, .09); bowl(54.72, 164.81, .08); bowl(54.84, 220, .07);
+    return master;
+  }
+  // the score rendered offline, as a 16-bit stereo WAV in base64, for the video
+  async function renderAudio(rate = 48000) {
+    const oc = new OfflineAudioContext(2, Math.ceil(D * rate), rate);
+    score(oc, 0, .9);
+    const buf = await oc.startRendering(), n = buf.length, ch = [buf.getChannelData(0), buf.getChannelData(1)];
+    const dv = new DataView(new ArrayBuffer(44 + n * 4));
+    const str = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); str(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 4, true);
+    dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++) for (const c of ch) { dv.setInt16(o, Math.max(-1, Math.min(1, c[i])) * 32767, true); o += 2; }
+    const bytes = new Uint8Array(dv.buffer); let bin = '';
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return btoa(bin);
+  }
+
+  // the clock
+  let cur = D, base = 0, playing = false;
+  const body = document.body, playBtn = $('play');
+  function loop() {
+    if (!playing) return;
+    cur = performance.now() / 1000 - base;
+    if (cur >= D) { cur = D; playing = false; body.className = 'rest'; playBtn.textContent = 'Play again'; }
+    render(cur);
+    if (playing) requestAnimationFrame(loop);
+  }
+  function play() {
+    if (playing) return pause();
+    if (cur >= D) { cur = 0; try { audio(); } catch (e) { ac = null; } }
+    else if (ac) ac.resume();
+    base = performance.now() / 1000 - cur; playing = true; body.className = 'playing';
+    requestAnimationFrame(loop);
+  }
+  function pause() {
+    playing = false; body.className = 'paused'; playBtn.textContent = 'Resume';
+    if (ac) ac.suspend();
+  }
+  playBtn.addEventListener('click', play);
+  stage.addEventListener('click', () => (playing ? pause() : play()));
+  $('sound').addEventListener('click', e => {
+    soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn);
+    e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (master) master.gain.setTargetAtTime(soundOn ? .9 : 0, ac.currentTime, .05);
+  });
+  const verses = $('verses');
+  $('versesBtn').addEventListener('click', () => { if (playing) pause(); verses.hidden = false; $('close').focus(); });
+  $('close').addEventListener('click', () => { verses.hidden = true; $('versesBtn').focus(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !verses.hidden) { verses.hidden = true; return; }
+    if (e.key === ' ' && verses.hidden && e.target === document.body) { e.preventDefault(); play(); }
+  });
+  addEventListener('resize', fit);
+
+  // a seekable frame, for rendering the piece to video
+  window.omPiece = { duration: D, seek: t => { cur = clamp(t, 0, D); render(cur); }, renderAudio };
+
+  paper(); body.className = 'rest';
+  measure(); fit();
+  document.fonts.ready.then(() => { measure(); render(cur); });
+})();
+</script>
+
+</body>
+</html>
