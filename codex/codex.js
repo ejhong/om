@@ -4,7 +4,7 @@
   var q = document.getElementById('q'), cnt = document.getElementById('cnt'), none = document.getElementById('none'), clr = document.getElementById('clr');
   var F = ['track', 'kind', 'tradition', 'period'], sel = {}, hay = null, want = false, base = cnt.textContent, t;
   F.forEach(function (f) { sel[f] = document.getElementById('f-' + f); });
-  function fold(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function fold(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function load() {
     if (want) return; want = true;
     fetch('search.json').then(function (r) { return r.json(); }).then(function (j) { hay = j; apply(); });
@@ -32,7 +32,7 @@
     });
     F.forEach(function (f) { sel[f].classList.toggle('set', !!s[f]); });
     cnt.textContent = any ? n + (n === 1 ? ' entry' : ' entries') + ' of ' + els.length : base;
-    none.hidden = n > 0; clr.hidden = !any;
+    none.hidden = n > 0; clr.hidden = !any; document.body.classList.toggle('flt-on', !!any);
     var p = [];
     if (s.q) p.push('q=' + encodeURIComponent(s.q));
     F.forEach(function (f) { if (s[f]) p.push(f + '=' + encodeURIComponent(s[f])); });
