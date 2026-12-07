@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="In the Vedic rites, OM was said as an answer, a word of assent. Aitareya Brāhmaṇa, Vājasaneyi Saṃhitā, Chāndogya Upaniṣad; tr. Keith, Griffith, Hume.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The OM Project">
+<meta property="og:title" content="Yes">
+<meta property="og:description" content="In the Vedic rites, OM was said as an answer, a word of assent. Aitareya Brāhmaṇa, Vājasaneyi Saṃhitā, Chāndogya Upaniṣad; tr. Keith, Griffith, Hume.">
+<meta property="og:image" content="https://ejhong.github.io/om/art/posters/05_yes.jpg">
+<meta property="og:url" content="https://ejhong.github.io/om/art/05_yes.html">
+<meta name="twitter:card" content="summary_large_image">
+<style>.om-back{position:fixed;z-index:4;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font:400 14px/1 'EB Garamond',Georgia,serif;letter-spacing:.02em;color:#8d8478;text-decoration:none}.om-back:hover{color:#28231e}body.playing .om-back,body.capture .om-back{opacity:0;pointer-events:none}</style>
+</head>
+<body>
+<a class="om-back" href="./">The OM Project · Art</a>
+<title>Saying Yes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Eczar:wght@500&family=Tiro+Devanagari+Sanskrit&display=block">
+<style>
+/* Each verse is drawn as an open ring, and its answer closes it: om in cinnabar, tathā in bronze.
+   One visual world on purpose (ink on paper), so there is no dark theme. */
+:root {
+  --paper: #f6f1e7;
+  --ink: #28231e;
+  --stone: #8d8478;
+  --bronze: #94703f;
+  --cinnabar: #b2452c;
+  --veil: rgba(246, 241, 231, .94);
+  --line: rgba(40, 35, 30, .22);
+  --deva: 'Eczar', 'Kohinoor Devanagari', 'Noto Serif Devanagari', serif;
+  --text: 'EB Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); overflow: hidden; }
+#ground, #grain, #warm, #stage { position: fixed; inset: 0; width: 100%; height: 100%; }
+#ground { background: var(--paper); }
+#grain, #warm { pointer-events: none; mix-blend-mode: multiply; }
+#warm { background: radial-gradient(75% 55% at 50% 52%, rgba(178, 69, 44, .13) 0%, rgba(148, 112, 63, .07) 50%, rgba(148, 112, 63, 0) 85%); opacity: 0; }
+#stage { display: block; cursor: pointer; }
+.fg { fill: var(--ink); }
+.q { fill: var(--stone); }
+.deva { font-family: var(--deva); font-weight: 500; }
+.cap { font-family: var(--text); font-style: italic; font-size: 46px; }
+.cap .up { font-style: normal; }
+.cap .om { font-style: normal; font-variant-caps: small-caps; fill: var(--cinnabar); }
+.sc { font-family: var(--text); font-variant-caps: all-small-caps; letter-spacing: .16em; font-size: 26px; }
+/* EB Garamond sets the macron of a capital or small-cap Ā off its letter, so labels with ā stay lowercase */
+.lab { font-family: var(--text); font-size: 29px; letter-spacing: .03em; }
+.head1 { font-family: var(--text); font-size: 54px; }
+.gl { font-family: var(--text); font-style: italic; font-size: 42px; }
+.gl .up { font-style: normal; }
+.end1 { font-family: var(--text); font-size: 38px; }
+.end2 { font-family: var(--text); font-style: italic; font-size: 29px; }
+.brand { fill: var(--bronze); }
+
+#ui {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  padding-block: 0 calc(18px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  transition: opacity .5s;
+}
+body.playing #ui { opacity: 0; pointer-events: none; }
+body.rest #bar { opacity: 0; }
+body.capture #ui, body.capture #bar { display: none; }
+button {
+  font: 500 16px/1 var(--text); font-variant-caps: all-small-caps; letter-spacing: .14em;
+  color: var(--ink); background: var(--veil); border: 1px solid var(--line); border-radius: 999px;
+  padding: 10px 18px 11px; cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; }
+#play { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 7.5em; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 1; pointer-events: none; }
+#fill { display: block; height: 100%; width: 0; background: var(--bronze); opacity: .75; }
+
+#sources {
+  position: fixed; inset: 0; z-index: 3; overflow-y: auto; background: var(--paper);
+  padding-block: calc(28px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet { max-width: 38rem; margin: 0 auto; display: grid; gap: 22px; }
+.sheet header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.sheet h2 { margin: 0; font-weight: 400; font-size: 30px; text-wrap: balance; }
+.sheet h3 { margin: 14px 0 -8px; font-weight: 500; font-size: 22px; }
+.src { margin: 0; font-size: 16px; line-height: 1.5; color: var(--stone); }
+.src a { color: inherit; }
+.v { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 4px 12px; }
+.v b { font-weight: 400; color: var(--bronze); font-size: 18px; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.v p { margin: 0; grid-column: 2; }
+.v .sa { font-family: 'Tiro Devanagari Sanskrit', var(--deva); font-size: 21px; line-height: 1.75; }
+.v .en { font-size: 19px; line-height: 1.5; }
+.v.note .en { color: var(--stone); font-style: italic; }
+.v.note .en i { font-style: normal; }
+.smc { font-variant-caps: small-caps; }
+.d { font-family: 'Tiro Devanagari Sanskrit', var(--deva); font-style: normal; }
+</style>
+
+<div id="ground"></div>
+<div id="grain"></div>
+<div id="warm"></div>
+
+<svg id="stage" viewBox="-20 80 1040 1290" role="img" aria-label="Yes: three Vedic passages in which Om is said as an answer. Each verse is drawn as an open ring in ink, and its answer closes it.">
+  <defs>
+    <filter id="ink" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.4"/>
+    </filter>
+    <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#b2452c" stop-opacity=".26"/>
+      <stop offset=".62" stop-color="#94703f" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#94703f" stop-opacity=".05"/>
+    </radialGradient>
+  </defs>
+
+  <g id="head" text-anchor="middle" opacity="0">
+    <text class="head1 fg" x="500" y="150">Yes</text>
+    <text class="sc q" x="500" y="198">Om as an answer</text>
+  </g>
+
+  <g id="top" text-anchor="middle"></g>
+  <g id="rings"></g>
+  <g id="low" text-anchor="middle"></g>
+
+  <g id="end" text-anchor="middle" opacity="0">
+    <text class="end1 fg" x="500" y="812">Aitareya Brāhmaṇa 7.15–18</text>
+    <text class="end2 q" x="500" y="856">translated by Arthur Berriedale Keith, 1920</text>
+    <text class="end1 fg" x="500" y="936">Vājasaneyi Saṃhitā 2.13</text>
+    <text class="end2 q" x="500" y="980">translated by Ralph T. H. Griffith, 1899</text>
+    <text class="end1 fg" x="500" y="1060">Chāndogya Upaniṣad 1.1.8</text>
+    <text class="end2 q" x="500" y="1104">translated by Robert Ernest Hume, 1921</text>
+    <text class="sc brand" x="500" y="1190">The OM Project</text>
+  </g>
+</svg>
+
+<div id="ui">
+  <button id="play" type="button">Play</button>
+  <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  <button id="srcBtn" type="button">Sources</button>
+</div>
+<div id="bar"><i id="fill"></i></div>
+
+<section id="sources" hidden aria-label="The sources">
+  <div class="sheet">
+    <header><h2>The sources</h2><button id="close" type="button">Close</button></header>
+    <p class="src">Three passages in which Om is said as an answer. The English is quoted exactly from public-domain translations; an ellipsis marks what is left out, and words in brackets are ours.</p>
+
+    <h3>Aitareya Brāhmaṇa</h3>
+    <p class="src">English from Arthur Berriedale Keith, <a href="https://archive.org/details/rigvedabrahmana00keitgoog" target="_blank" rel="noopener"><i>Rigveda Brahmanas</i></a> (Harvard Oriental Series 25, 1920), pp. 299–309, where 7.18 is numbered xxxiii. 6; quotation marks are as he prints them. Sanskrit from <a href="https://sa.wikisource.org/wiki/%E0%A4%90%E0%A4%A4%E0%A4%B0%E0%A5%87%E0%A4%AF_%E0%A4%AC%E0%A5%8D%E0%A4%B0%E0%A4%BE%E0%A4%B9%E0%A5%8D%E0%A4%AE%E0%A4%A3%E0%A4%AE%E0%A5%8D/%E0%A4%AA%E0%A4%9E%E0%A5%8D%E0%A4%9A%E0%A4%BF%E0%A4%95%E0%A4%BE_%E0%A5%AD_%28%E0%A4%B8%E0%A4%AA%E0%A5%8D%E0%A4%A4%E0%A4%AE_%E0%A4%AA%E0%A4%9E%E0%A5%8D%E0%A4%9A%E0%A4%BF%E0%A4%95%E0%A4%BE%29" target="_blank" rel="noopener">Sanskrit Wikisource</a>. Keith writes ç where most now write ś: his Çunaḥçepa is Śunaḥśepa.</p>
+    <div class="v"><b>7.18</b>
+      <p class="sa" lang="sa">तदेतत्परऋक्शतगाथं शौनःशेपमाख्यानम्। तद्धोता राज्ञेऽभिषिक्तायाऽऽचष्टे। हिरण्यकशिपावासीन आचष्टे हिरण्यकशिपावासीनः प्रतिगृणाति यशो वै हिरण्यं यशसैवैनं तत्समर्धयति। ओमित्यृचः प्रतिगर एवं तथेति गाथाया ओमिति वै दैव तथेति मानुषं दैवेन चैवैनं तन्मानुषेण च पापादेनसः प्रमुञ्चति। …</p>
+      <p class="en">This is the tale of Çunaḥçepa, with a hundred Ṛc verses as well as Gāthās. This the Hotṛ tells to the king after the anointing. He tells it seated on a golden cushion; seated on a golden cushion he responds; gold is glory; verily thus he makes him prosper by glory. <i>Om</i> is the response to a Ṛc, ‘Be it so’ to a Gāthā; <i>om</i> is divine, ‘Be it so’ human; verily thus with what is divine and what is human he frees him from evil and from sin. …</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Keith’s notes. To “Gāthās”: “The number is 97 of Çunaḥçepa, three not by him, and thirty-one Gāthās.” To “he responds”: “I.e. the Adhvaryu.” And where the tale begins (7.13): “… the response … to each Gāthā is <i>tathā</i>, to each Ṛc <i>om</i>, to the prose of course nothing; …”</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Wikisource reads <span class="d">दैव</span>, where Aufrecht’s edition (Bonn, 1879, p. 201) reads <i>daivaṃ</i>, as the sense needs.</p></div>
+    <div class="v"><b>7.15</b>
+      <p class="sa" lang="sa">… तमिन्द्रः पुरुषरूपेण पर्येत्योवाच चरन्वै मधु विन्दति चरन्स्वादुमुदुम्बरम्। सूर्यस्य पश्य श्रेमाणं यो न तन्द्रयते चरंश् चरैवेति …</p>
+      <p class="en">… to him Indra came in human form and said<br>‘Wandering one findeth honey,<br>Wandering the sweet Udumbara fruit,<br>Consider the pre-eminence of the sun,<br>Who wearieth never of wandering.’<br>Do thou wander.’ …</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Indra speaks five such verses in 7.15, and this is the last; Keith’s introduction (p. 75) refers to one of them as “a Gāthā in vii. 15”.</p></div>
+    <div class="v"><b>7.16</b>
+      <p class="sa" lang="sa">… स विश्वान्देवांस्तुष्टाव नमो महद्भ्यो नमो अर्भकेभ्य इत्येतयर्चा …</p>
+      <p class="en">… He praised the All-gods with the verse ‘Homage to the great, homage to the small!” …</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">The Brāhmaṇa names each Ṛc by its opening words, and Keith translates only those; his note places this one at Ṛgveda i. 27. 13.</p></div>
+
+    <h3>Vājasaneyi Saṃhitā</h3>
+    <p class="src">English from Ralph T. H. Griffith, <a href="https://archive.org/details/in.ernet.dli.2015.196045" target="_blank" rel="noopener"><i>The Texts of the White Yajurveda</i></a> (Benares, 1899), p. 11. Sanskrit (Mādhyandina) from <a href="https://sa.wikisource.org/wiki/%E0%A4%B6%E0%A5%81%E0%A4%95%E0%A5%8D%E0%A4%B2%E0%A4%AF%E0%A4%9C%E0%A5%81%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%A6%E0%A4%83/%E0%A4%85%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%AF%E0%A4%83_%E0%A5%A8" target="_blank" rel="noopener">Sanskrit Wikisource</a>, with the commentaries of Uvaṭa and Mahīdhara, which heads 2.1–28 as the new- and full-moon sacrifice.</p>
+    <div class="v"><b>2.13</b>
+      <p class="sa" lang="sa">मनो॑ जू॒तिर्जु॑षता॒माज्य॑स्य॒ बृह॒स्पति॑र्य॒ज्ञमि॒मं त॑नोत्वरि॑ष्टं य॒ज्ञᳪं᳭ समि॒मं द॑धातु । विश्वे॑दे॒वास॑ इ॒ह मा॑दयन्ता॒मो३म्प्रति॑ष्ठ ।। १३।।</p>
+      <p class="en">The butter’s rapid flow delight his spirit! Bṛihaspati extend this act of worship. May he restore the sacrifice uninjured. Here let all Gods rejoice. O<span class="smc">m</span>! Step thou forward.</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Griffith’s note: “O<span class="smc">m</span>: the sacred mystical syllable; yea; so be it; Amen. <i>Step thou forward</i>: the Brahman’s answer to the Adhvaryu.”</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Mahīdhara’s commentary has the Brahman, asked for leave to lay on the kindling-stick, grant it with this verse and the one before, and glosses its Om: <span class="d">ओमित्यङ्गीकारार्थः । तथास्तु</span> [Om in the sense of acceptance: so be it].</p></div>
+
+    <h3>Chāndogya Upaniṣad</h3>
+    <p class="src">English from Robert Ernest Hume, <a href="https://archive.org/details/thirteenprincipa00hume" target="_blank" rel="noopener"><i>The Thirteen Principal Upanishads</i></a> (Oxford, 1921), p. 178. Sanskrit from <a href="https://sanskritdocuments.org/doc_upanishhat/chhaandogya.html" target="_blank" rel="noopener">sanskritdocuments.org</a>.</p>
+    <div class="v"><b>1.1.8</b>
+      <p class="sa" lang="sa">तद्वा एतदनुज्ञाक्षरं यद्धि किंचानुजानात्योमित्येव तदाहैषो एव समृद्धिर्यदनुज्ञा समर्धयिता ह वै कामानां भवति य एतदेवं विद्वानक्षरमुद्गीथमुपास्ते ॥ १.१.८॥</p>
+      <p class="en">Verily, this syllable is assent; for whenever one assents to anything he says simply ‘<i>Om</i>.’ This, indeed, is fulfilment—that is, assent is.<br>A fulfiller of desires, verily, indeed, becomes he who, knowing this thus, reverences the Udgītha as this syllable.</p></div>
+    <div class="v note"><b>n.</b>
+      <p class="en">Hume’s note to ‘Om’: “With its meaning of ‘yes’ compare ‘Amen.’”</p></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const D = 59;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), body = document.body;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // the beats, in seconds. {x} is upright in an italic line, [x] the cinnabar small-caps Om
+  const LABELS = [
+    { a: 6.2, b: 12.8, text: 'Aitareya Brāhmaṇa 7.18' },
+    { a: 13.0, b: 20.8, text: 'Aitareya Brāhmaṇa 7.15 · a Gāthā' },
+    { a: 21.0, b: 27.6, text: 'Aitareya Brāhmaṇa 7.16 · a Ṛc verse' },
+    { a: 27.8, b: 35.0, text: 'Aitareya Brāhmaṇa 7.18' },
+    { a: 35.4, b: 43.0, text: 'Vājasaneyi Saṃhitā 2.13' },
+    { a: 43.2, b: 52.4, text: 'Chāndogya Upaniṣad 1.1.8' },
+  ];
+  const WORDS = [
+    { a: 6.4, b: 12.8, lines: ['This is the tale of Çunaḥçepa,', 'with a hundred Ṛc verses as well as Gāthās.', 'This the Hotṛ tells to the king', 'after the anointing.'] },
+    { a: 13.2, b: 20.8, lines: ['Wandering one findeth honey,', 'Wandering the sweet Udumbara fruit,', 'Consider the pre-eminence of the sun,', 'Who wearieth never of wandering.'] },
+    { a: 21.2, b: 27.6, lines: ['Homage to the great,', 'homage to the small!'] },
+    { a: 28.0, b: 35.0, lines: ['{Om} is the response to a Ṛc,', '‘Be it so’ to a Gāthā;', '{om} is divine, ‘Be it so’ human; …'] },
+    { a: 35.6, b: 43.0, lines: ['… Here let all Gods rejoice.', '[Om]! Step thou forward.'] },
+    { a: 43.4, b: 52.4, lines: ['Verily, this syllable is assent;', 'for whenever one assents to anything', 'he says simply ‘{Om}.’'] },
+  ];
+  const RINGS = [
+    { x: 500, r: 165, gap: -90, col: 'cin', word: 'ॐ', fs: 200, show: .2, draw: [.9, 2.5], close: 3.0, out: [5.2, 6.0] },
+    { x: 500, r: 165, gap: 90, col: 'bro', word: 'तथा', fs: 118, draw: [13.9, 17.7], close: 18.3, out: [20.0, 20.8] },
+    { x: 500, r: 165, gap: -90, col: 'cin', word: 'ओम्', fs: 126, draw: [21.7, 24.3], close: 24.9, out: [26.8, 27.6] },
+    { x: 290, r: 140, gap: -90, col: 'cin', word: 'ओम्', fs: 106, draw: [28.3, 29.5], close: 30.6, out: [34.2, 35.0] },
+    { x: 710, r: 140, gap: 90, col: 'bro', word: 'तथा', fs: 100, draw: [28.6, 29.8], close: 31.8, out: [34.2, 35.0] },
+    { x: 500, r: 165, gap: -90, col: 'cin', word: 'ओ३म्', fs: 112, draw: [36.1, 38.6], close: 39.2, out: [42.2, 43.0], step: 40.3, bright: true },
+    { x: 500, r: 165, gap: -90, col: 'cin', word: 'ॐ', fs: 200, draw: [43.9, 46.5], close: 47.0, fill: [48.8, 51.0], home: [52.6, 53.8] },
+  ];
+  const LOW = [
+    { a: 18.6, b: 20.8, lines: ['‘Be it so’'] },
+    { a: 25.2, b: 27.6, lines: ['Om'] },
+    { a: 30.9, b: 35.0, x: 290, lines: ['divine'] },
+    { a: 32.1, b: 35.0, x: 710, lines: ['human'] },
+    { a: 40.8, b: 43.0, lines: ['{Step thou forward}: the Brahman’s', 'answer to the Adhvaryu.'], note: 'Griffith’s note' },
+    { a: 48.4, b: 52.4, cls: 'cap', lines: ['This, indeed, is fulfilment—', 'that is, assent is.'] },
+  ];
+  const RY = 960, LY = 1212, HOME = 560, GAP = 24;
+  const INK = [40, 35, 30], CIN = [178, 69, 44], BRO = [148, 112, 63];
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ss = x => x * x * (3 - 2 * x);
+  const ramp = (t, a, b) => ss(clamp((t - a) / (b - a)));
+  const win = (t, a, b, fi = .8, fo = .8) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const mix = (c1, c2, k) => c1.map((v, i) => v + (c2[i] - v) * k);
+  const rgb = c => `rgb(${c.map(Math.round).join(',')})`;
+  const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const f1 = v => v.toFixed(1);
+  const step = (t, a, b) => RM ? (t >= a ? 1 : 0) : easeIO(clamp((t - a) / (b - a)));
+
+  // built once
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const lines = (parent, ls, x, y, lead) => ls.forEach((ln, i) => {
+    const line = mk('tspan', { x, dy: i ? lead : 0 }, parent);
+    ln.split(/(\{[^}]+\}|\[[^\]]+\])/).filter(Boolean).forEach(part => {
+      const k = part[0] === '{' ? 'up' : part[0] === '[' ? 'om' : '';
+      // EB Garamond sets ’ loose after a full stop
+      (k ? part.slice(1, -1) : part).split(/(?<=\.)(?=’)/).forEach((s, j) =>
+        mk('tspan', { ...(k ? { class: k } : {}), ...(j ? { dx: -5 } : {}) }, line).textContent = s);
+    });
+  });
+  const topG = $('top'), lowG = $('low'), ringsG = $('rings');
+  for (const L of LABELS) { L.g = mk('text', { class: 'lab q', x: 500, y: 352, opacity: 0 }, topG); L.g.textContent = L.text; }
+  for (const w of WORDS) { w.g = mk('text', { class: 'cap fg', x: 500, y: 448, opacity: 0 }, topG); lines(w.g, w.lines, 500, 448, 58); }
+  for (const w of LOW) {
+    const x = w.x ?? 500, cap = w.cls === 'cap';
+    w.g = mk('g', { opacity: 0 }, lowG);
+    lines(mk('text', { class: `${cap ? 'cap' : 'gl'} fg`, x, y: LY }, w.g), w.lines, x, LY, cap ? 58 : 52);
+    if (w.note) mk('text', { class: 'sc q', x, y: LY + 52 * w.lines.length + 8 }, w.g).textContent = w.note;
+  }
+  for (const R of RINGS) {
+    R.g = mk('g', { opacity: 0 }, ringsG);
+    if (R.fill) R.disc = mk('circle', { r: R.r - 7, fill: 'url(#glow)', opacity: 0 }, R.g);
+    R.halo = mk('circle', { r: 20, opacity: 0, filter: 'url(#soft)', fill: rgb(R.col === 'cin' ? CIN : BRO) }, R.g);
+    const a = R.gap * Math.PI / 180;
+    R.halo.setAttribute('cx', f1(R.r * Math.cos(a))); R.halo.setAttribute('cy', f1(R.r * Math.sin(a)));
+    R.call = mk('path', { fill: rgb(INK), filter: 'url(#ink)' }, R.g);
+    R.ans = mk('path', { fill: rgb(R.col === 'cin' ? CIN : BRO), filter: 'url(#ink)' }, R.g);
+    R.w = mk('text', { class: 'deva', x: 0, y: 0, 'text-anchor': 'middle', 'font-size': R.fs, fill: rgb(INK) }, R.g);
+    R.w.textContent = R.word;
+  }
+
+  // a ring of ink: an arc whose width follows the brush, built as a filled outline
+  function inkArc(r, a0, len, full, wf) {
+    const n = Math.max(2, Math.ceil(len / 2)), o = [], i = [];
+    for (let k = 0; k <= n; k++) {
+      const d = len * k / n, a = (a0 + d) * Math.PI / 180, w = wf(d / full) / 2, c = Math.cos(a), s = Math.sin(a);
+      o.push(`${f1((r + w) * c)},${f1((r + w) * s)}`); i.push(`${f1((r - w) * c)},${f1((r - w) * s)}`);
+    }
+    return `M${o.join('L')}L${i.reverse().join('L')}Z`;
+  }
+  const callW = u => 1.9 + 4.2 * Math.min(1, u * 14) * Math.pow(1 - u, .55);
+  const ansW = u => 1.9 + 5.2 * Math.pow(Math.sin(Math.PI * u), .9);
+
+  // ink sits optically centred: measure each word's drawn height once its font is in
+  const cv = document.createElement('canvas').getContext('2d');
+  function measure() {
+    for (const R of RINGS) {
+      cv.font = `500 ${R.fs}px Eczar`;
+      const m = cv.measureText(R.word);
+      R.w.setAttribute('y', f1((m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2));
+    }
+  }
+
+  let capS = 0, ringS = 0, endS = 0;
+  const head = $('head'), end = $('end'), warm = $('warm'), fill = $('fill');
+
+  function ring(R, t) {
+    const on = t >= (R.show ?? R.draw[0]), out = R.out ? 1 - ramp(t, ...R.out) : 1;
+    R.g.setAttribute('opacity', on ? out.toFixed(3) : 0);
+    if (!on || out <= 0) return;
+    const p = step(t, ...R.draw), q = step(t, R.close, R.close + .3), h = GAP;
+    R.call.setAttribute('d', p > 0 ? inkArc(R.r, R.gap + h, (360 - 2 * h) * p, 360 - 2 * h, callW) : '');
+    R.ans.setAttribute('d', q > 0 ? inkArc(R.r, R.gap - h, 2 * h * q, 2 * h, ansW) : '');
+    R.halo.setAttribute('opacity', !RM && t >= R.close ? (.55 * Math.exp(-(t - R.close) / .45) * ramp(t, R.close, R.close + .12)).toFixed(3) : 0);
+    R.w.setAttribute('opacity', R.show != null ? ramp(t, R.show, R.show + .8) : ramp(t, R.close + .1, R.close + .7));
+    let y = RY + ringS, sc = 1;
+    if (R.step) y -= 64 * step(t, R.step, R.step + .55);
+    if (R.fill) {
+      const k = ramp(t, ...R.fill);
+      R.disc.setAttribute('opacity', k.toFixed(3));
+      R.w.setAttribute('fill', rgb(mix(INK, CIN, .5 * k)));
+    }
+    if (R.home) { const k = step(t, ...R.home); y = lerp(y, HOME + endS, k); sc = lerp(1, .56, k); }
+    R.g.setAttribute('transform', `translate(${R.x} ${f1(y)}) scale(${sc.toFixed(4)})`);
+  }
+
+  function render(t) {
+    head.setAttribute('opacity', ramp(t, 3.2, 4.2));
+    for (const L of LABELS) L.g.setAttribute('opacity', win(t, L.a, L.b, .8, .7));
+    for (const w of WORDS) w.g.setAttribute('opacity', win(t, w.a, w.b, .8, .7));
+    for (const w of LOW) w.g.setAttribute('opacity', win(t, w.a, w.b, .6, .7));
+    for (const R of RINGS) ring(R, t);
+    warm.style.opacity = ramp(t, 48.8, 51.0).toFixed(3);
+    end.setAttribute('opacity', ramp(t, 53.6, 55.0));
+    fill.style.width = `${clamp(t / D) * 100}%`;
+  }
+
+  // paper: fine grain and a slow mottle, drawn once
+  function paper() {
+    let seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const tile = (n, f) => {
+      const c = document.createElement('canvas'); c.width = c.height = n;
+      const g = c.getContext('2d'), dt = g.createImageData(n, n);
+      for (let i = 0; i < dt.data.length; i += 4) { dt.data[i] = 60; dt.data[i + 1] = 50; dt.data[i + 2] = 40; dt.data[i + 3] = f(rnd()); }
+      g.putImageData(dt, 0, 0); return c.toDataURL();
+    };
+    const el = $('grain');
+    el.style.backgroundImage = `url(${tile(256, v => v > .6 ? (v - .6) * 60 : 0)}), url(${tile(48, v => v * 14)})`;
+    el.style.backgroundSize = '256px 256px, 960px 960px';
+  }
+
+  // the scroll fits any frame; in tall frames the spare paper opens between the words and the rings, and below
+  function fit() {
+    const a = innerWidth / innerHeight, W = 1040, H = 1290, X0 = -20, Y0 = 80;
+    let vw, vh, x0, y0;
+    if (a >= W / H) { vh = H * 1.04; vw = vh * a; x0 = 500 - vw / 2; y0 = Y0 + H / 2 - vh / 2; }
+    else { vw = W; vh = W / a; x0 = X0; y0 = Y0 - .06 * (vh - H); }
+    const s = Math.max(0, vh - H * 1.04);
+    capS = .2 * s; ringS = .26 * s; endS = .26 * s;
+    topG.setAttribute('transform', `translate(0 ${f1(capS)})`);
+    lowG.setAttribute('transform', `translate(0 ${f1(ringS)})`);
+    end.setAttribute('transform', `translate(0 ${f1(endS)})`);
+    stage.setAttribute('viewBox', `${f1(x0)} ${f1(y0)} ${f1(vw)} ${f1(vh)}`);
+    render(cur);
+  }
+
+  // sound: a brush draws each verse; om answers as a struck bowl over a closing hum, tathā as two plucked notes;
+  // the third of the chord comes in at fulfilment
+  const LEVEL = 1.25;
+  let ac = null, master = null, soundOn = true;
+  function audio() {
+    if (ac) ac.close();
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = score(ac, ac.currentTime + 0.05, soundOn ? LEVEL : 0);
+  }
+  function score(ac, now, level) {
+    let seed = 5;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const sr = ac.sampleRate;
+    const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+    const master = ac.createGain(); master.gain.value = level; master.connect(comp);
+    const env = (g, pts) => { g.gain.setValueAtTime(0, now); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, now + t); };
+    const noise = ac.createBuffer(1, sr, sr), nch = noise.getChannelData(0);
+    for (let i = 0; i < nch.length; i++) nch[i] = rnd() * 2 - 1;
+    const hiss = (a, b, f, q, pts) => {
+      const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+      const g = ac.createGain(); env(g, pts);
+      s.connect(bp).connect(g).connect(master); s.start(now + a); s.stop(now + b + .1);
+    };
+    const brush = (a, b, amp) => hiss(a, b, 1700, .7, [[a, 0], [a + .15, amp], [(a + b) / 2, amp * .75], [b - .2, amp * .9], [b, 0]]);
+    const bowl = (t0, f, amp) => {
+      for (const [r, a, tau] of [[1, 1, 2.6], [2.76, .42, 1.5], [5.4, .2, .9], [8.93, .08, .55]]) for (const det of [-.35, .35]) {
+        const o = ac.createOscillator(); o.frequency.value = f * r + det;
+        const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+        g.gain.linearRampToValueAtTime(amp * a * .5, now + t0 + .03);
+        g.gain.setTargetAtTime(0, now + t0 + .03, tau);
+        o.connect(g).connect(master); o.start(now + t0); o.stop(now + t0 + tau * 7);
+      }
+    };
+    const hum = (t0, f, amp) => {
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.1;
+      lp.frequency.setValueAtTime(1500, now + t0); lp.frequency.exponentialRampToValueAtTime(240, now + t0 + 1.1);
+      const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+      g.gain.linearRampToValueAtTime(amp, now + t0 + .09); g.gain.setTargetAtTime(0, now + t0 + .5, .7);
+      for (const [r, a] of [[1, 1], [2, .5], [3, .25]]) {
+        const o = ac.createOscillator(), og = ac.createGain(); o.type = 'triangle'; o.frequency.value = f * r; og.gain.value = a;
+        o.connect(og).connect(lp); o.start(now + t0); o.stop(now + t0 + 5);
+      }
+      lp.connect(g).connect(master);
+    };
+    const pluck = (t0, f, amp, tau) => {
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .5;
+      lp.frequency.setValueAtTime(1600, now + t0); lp.frequency.setTargetAtTime(340, now + t0, .2);
+      const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+      g.gain.linearRampToValueAtTime(amp, now + t0 + .006); g.gain.setTargetAtTime(0, now + t0 + .006, tau);
+      for (const [type, r, a] of [['triangle', 1, 1], ['sine', .5, .45], ['sine', 2.001, .16]]) {
+        const o = ac.createOscillator(), og = ac.createGain(); o.type = type; o.frequency.value = f * r; og.gain.value = a;
+        o.connect(og).connect(lp); o.start(now + t0); o.stop(now + t0 + tau * 8);
+      }
+      lp.connect(g).connect(master);
+    };
+    const om = (t0, amp, bright) => { bowl(t0, 220, amp); hum(t0, 110, amp * .45); if (bright) bowl(t0 + .02, 329.63, amp * .6); };
+    const tatha = t0 => { pluck(t0, 164.81, .19, .22); pluck(t0 + .2, 220, .24, .6); };
+    // the step forward: a soft footfall
+    const fall = t0 => {
+      const o = ac.createOscillator(); o.frequency.setValueAtTime(96, now + t0); o.frequency.exponentialRampToValueAtTime(52, now + t0 + .18);
+      const g = ac.createGain(); g.gain.setValueAtTime(0, now + t0);
+      g.gain.linearRampToValueAtTime(.3, now + t0 + .008); g.gain.setTargetAtTime(0, now + t0 + .008, .07);
+      o.connect(g).connect(master); o.start(now + t0); o.stop(now + t0 + .8);
+      hiss(t0, t0 + .12, 420, 1.2, [[t0, 0], [t0 + .006, .05], [t0 + .12, 0]]);
+    };
+    const dg = ac.createGain(); env(dg, [[.3, 0], [3, .028], [48.6, .028], [51, .036], [D - .4, 0]]); dg.connect(master);
+    for (const f of [110, 164.81, 220]) { const o = ac.createOscillator(); o.frequency.value = f; o.connect(dg); o.start(now + .3); o.stop(now + D); }
+    const fg = ac.createGain(); env(fg, [[48.6, 0], [51.2, .025], [55, .025], [D - .4, 0]]); fg.connect(master);
+    for (const [f, d] of [[277.18, .19], [329.63, .27], [440, .33]]) for (const [det, a] of [[-d, 1], [d, .7]]) {
+      const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = f + det; og.gain.value = a;
+      o.connect(og).connect(fg); o.start(now + 48.6); o.stop(now + D);
+    }
+    for (const R of RINGS) {
+      brush(R.draw[0], R.draw[1], R.r < 150 ? .04 : .055);
+      if (R.col === 'cin') om(R.close, R.r < 150 ? .1 : .125, R.bright); else tatha(R.close);
+      if (R.step) fall(R.step);
+    }
+    bowl(53.6, 110, .11); bowl(53.72, 164.81, .1); bowl(53.84, 220, .09);
+    return master;
+  }
+  // the score rendered offline, as a 16-bit stereo WAV in base64, for the video
+  async function renderAudio(rate = 48000) {
+    const oc = new OfflineAudioContext(2, Math.ceil(D * rate), rate);
+    score(oc, 0, LEVEL);
+    const buf = await oc.startRendering(), n = buf.length, ch = [buf.getChannelData(0), buf.getChannelData(1)];
+    const dv = new DataView(new ArrayBuffer(44 + n * 4));
+    const s4 = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    s4(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); s4(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 4, true);
+    dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); s4(36, 'data'); dv.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++) for (const c of ch) { dv.setInt16(o, Math.max(-1, Math.min(1, c[i])) * 32767, true); o += 2; }
+    const bytes = new Uint8Array(dv.buffer); let bin = '';
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return btoa(bin);
+  }
+
+  // the clock
+  let cur = D, base = 0, playing = false;
+  const playBtn = $('play');
+  function loop() {
+    if (!playing) return;
+    cur = performance.now() / 1000 - base;
+    if (cur >= D) { cur = D; playing = false; body.className = 'rest'; playBtn.textContent = 'Play again'; }
+    render(cur);
+    if (playing) requestAnimationFrame(loop);
+  }
+  function play() {
+    if (playing) return pause();
+    if (cur >= D) { cur = 0; try { audio(); } catch (e) { ac = null; } }
+    else if (ac) ac.resume();
+    base = performance.now() / 1000 - cur; playing = true; body.className = 'playing';
+    requestAnimationFrame(loop);
+  }
+  function pause() {
+    playing = false; body.className = 'paused'; playBtn.textContent = 'Resume';
+    if (ac) ac.suspend();
+  }
+  playBtn.addEventListener('click', play);
+  stage.addEventListener('click', () => (playing ? pause() : play()));
+  $('sound').addEventListener('click', e => {
+    soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn);
+    e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (master) master.gain.setTargetAtTime(soundOn ? LEVEL : 0, ac.currentTime, .05);
+  });
+  const sources = $('sources');
+  $('srcBtn').addEventListener('click', () => { if (playing) pause(); sources.hidden = false; $('close').focus(); });
+  $('close').addEventListener('click', () => { sources.hidden = true; $('srcBtn').focus(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !sources.hidden) { sources.hidden = true; return; }
+    if (e.key === ' ' && sources.hidden && e.target === document.body) { e.preventDefault(); play(); }
+  });
+  addEventListener('resize', fit);
+
+  // fonts in, then the words are measured; a seekable frame, for rendering the piece to video
+  const fontsIn = Promise.all([
+    document.fonts.load('54px "EB Garamond"', 'Yes Ṛc Çunaḥçepa Saṃhitā'),
+    document.fonts.load('italic 46px "EB Garamond"', 'Wandering Ṛc Hotṛ Çunaḥçepa'),
+    document.fonts.load('500 120px "Eczar"', 'ॐ ओम् तथा ओ३म्'),
+    document.fonts.load('21px "Tiro Devanagari Sanskrit"', 'मनो॑ जू॒तिर् य॒ज्ञᳪं᳭'),
+  ]).catch(() => {}).then(() => { measure(); render(cur); });
+  window.omPiece = { duration: D, seek: t => { cur = clamp(t, 0, D); render(cur); }, renderAudio, ready: fontsIn };
+
+  paper(); body.className = 'rest';
+  fit();
+})();
+</script>
+
+</body>
+</html>
