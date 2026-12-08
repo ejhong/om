@@ -37,7 +37,7 @@
     if (s.q) p.push('q=' + encodeURIComponent(s.q));
     F.forEach(function (f) { if (s[f]) p.push(f + '=' + encodeURIComponent(s[f])); });
     var hsh = p.length ? '#' + p.join('&') : location.pathname + location.search;
-    if (('#' + location.hash.slice(1)) !== hsh) history.replaceState(null, '', hsh);
+    if ((p.length || location.hash.indexOf('=') >= 0) && ('#' + location.hash.slice(1)) !== hsh) history.replaceState(null, '', hsh);
   }
   function read(scroll) {
     var s = {};
@@ -56,4 +56,6 @@
   none.querySelector('a').addEventListener('click', function (ev) { ev.preventDefault(); location.hash = ''; });
   window.addEventListener('hashchange', function () { read(true); });
   read(true);
+  var a = location.hash.indexOf('=') < 0 && document.getElementById(location.hash.slice(1));
+  if (a && document.fonts) document.fonts.ready.then(function () { a.scrollIntoView(); });
 })();

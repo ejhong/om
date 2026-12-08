@@ -104,6 +104,15 @@ transition:border-color .15s,box-shadow .15s,transform .15s}
 .r .d span{font-size:1em}
 .w2 .r b{font-size:15px;color:var(--text)}
 .none{margin:56px 0;text-align:center;color:var(--muted);font-style:italic}
+.ctx .grid{gap:0 32px}
+.tier{scroll-margin-top:110px}
+.ctx .r b{font-size:15px;color:var(--text)}
+.tn{font-family:var(--sans);font-size:13px;line-height:1.5;color:var(--muted);margin:-8px 0 14px;max-width:46em}
+.w5 .e .im{display:block;margin:-20px -22px 16px;aspect-ratio:16/10;overflow:hidden;border-radius:11px 11px 0 0;background:var(--paper);border-bottom:1px solid var(--rule)}
+.w5 .e .im img{display:block;width:100%;height:100%;object-fit:cover}
+.im.gl{display:flex;align-items:center;justify-content:center;font-size:92px;line-height:1;color:color-mix(in srgb,var(--c) 72%,var(--ink));
+background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 6%,var(--card)),color-mix(in srgb,var(--c) 16%,var(--paper)))}
+.im.gl span{font-size:1em}
 
 /* entry */
 .entry{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto 1fr;column-gap:64px;
@@ -183,6 +192,15 @@ border-radius:999px;padding:1px 8px;margin-left:8px;color:var(--muted);vertical-
 .pn .pv small::before{content:'← '}.pn .nx small::after{content:' →'}
 .pn .nx{grid-column:2;text-align:right}
 .pn a:hover{color:var(--ink);border-color:var(--c)}
+.cx{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.cx a{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--bronze);border:1px solid var(--stone);border-radius:999px;padding:2px 10px}
+.cx a:hover{border-color:var(--bronze);color:var(--ink)}
+.plate{margin:0 0 32px;background:var(--paper);border-radius:12px;padding:16px 16px 14px}
+.plate img{display:block;margin:0 auto;width:auto;max-width:100%;height:auto;max-height:80vh;border-radius:4px}
+.plate figcaption{margin-top:12px;font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--text)}
+.plate .cr{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.plate .cr a{color:var(--muted);text-decoration-color:var(--rule)}
+.plate .cr a:hover{color:var(--ink)}
 
 /* timeline, people, places */
 .list{max-width:920px;padding-top:44px}
@@ -224,6 +242,13 @@ border-radius:999px;padding:1px 8px;margin-left:8px;color:var(--muted);vertical-
 .plc .en:hover{text-decoration:underline}
 .plc .k{font-family:var(--sans);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .plc .k span{text-transform:none;letter-spacing:0;font-size:1em}
+.plates{columns:4 230px;column-gap:24px;margin-top:36px}
+.pl{display:block;break-inside:avoid;margin:0 0 28px;text-decoration:none;color:var(--text)}
+.pl img{display:block;width:100%;height:auto;border-radius:6px;background:var(--paper);box-shadow:0 1px 0 rgba(58,54,50,.05)}
+.pl .d{display:block;margin-top:9px;font-family:var(--sans);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pl .d span{text-transform:none;letter-spacing:0;font-size:1em}
+.pl b{display:block;font-weight:400;font-size:16px;line-height:1.3;color:var(--ink);margin-top:2px}
+.pl:hover b{text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:3px}
 
 @media (max-width:1100px){
 .trks{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -268,6 +293,7 @@ main{padding:0 16px 56px}
 .trk:nth-child(2n){margin-right:0}
 .trk:last-child{margin-right:16px}
 .bar{position:static;padding-top:8px}
+.tier{scroll-margin-top:8px}
 .flt{grid-template-columns:repeat(2,minmax(0,1fr))}
 .flt button{grid-column:1/-1;height:auto;padding:4px}
 .grid,.rel{grid-template-columns:minmax(0,1fr)}
@@ -284,6 +310,11 @@ main{padding:0 16px 56px}
 .r b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .w2 .r b{font-size:14.5px}
 .w5 .e{padding:16px 18px 18px}
+.w5 .e .im{margin:-16px -18px 14px}
+.plates{columns:2 140px;column-gap:14px;margin-top:24px}
+.pl{margin-bottom:20px}
+.pl b{font-size:14.5px}
+.plate{padding:10px 10px 12px;margin-left:-6px;margin-right:-6px}
 .w5 .e b{font-size:22px}
 .w5 .e .o{font-size:17px}
 .entry{padding-top:26px}
