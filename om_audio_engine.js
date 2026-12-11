@@ -1,6 +1,6 @@
 /**
  * OM Audio Engine - Shared audio synthesis for OM visualization tools
- * Requires Tone.js to be loaded first
+ * Requires Tone.js, and om_presets.js for the om (OM)
  */
 
 // Optimize for smooth playback over low latency
@@ -12,20 +12,6 @@ Tone.context.latencyHint = 'playback';
 if (navigator.audioSession) {
   try { navigator.audioSession.type = 'playback'; } catch (e) { /* unsupported */ }
 }
-
-// Key semitone offsets (k1=C, k2=D, k3=E, k4=F, k5=G, k6=A, k7=B, k8=C+octave)
-const WHITE_KEY_SEMITONES = {
-  1: 0,   // C
-  2: 2,   // D
-  3: 4,   // E
-  4: 5,   // F
-  5: 7,   // G
-  6: 9,   // A
-  7: 11,  // B
-  8: 12   // C (next octave)
-};
-
-const SEMITONE_TO_NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 // OM playback defaults
 const OM_DEFAULTS = {
@@ -62,27 +48,16 @@ function getTuning() {
   return tuningOffset;
 }
 
-// Section volume envelope (M2 silent, others at 1.0)
-// Based on analysis: 0.2 -> 1.0 (A2 peak) -> 0.2 (linear decline)
-const SECTION_VOLUMES = {
-  'A1': 1.00, 'A2': 1.00, 'A3': 1.00, 'A4': 1.00,
-  'U1': 1.00, 'U2': 1.00, 'M1': 1.00, 'M2': 0.00
-};
-
 /**
- * Calculate velocity based on trajectory magnitude and section envelope
+ * Velocity: a little louder the further a note is bent
  */
 function calculateVelocity(note) {
-  const trajMagnitude = Math.max(Math.abs(note.trajStart || 0), Math.abs(note.trajEnd || 0));
-  const baseVelocity = 0.6 + trajMagnitude * 0.2;
-  const sectionVol = SECTION_VOLUMES[note.group] ?? 1.0;
-  if (sectionVol === 0) return 0;
-  return Math.max(0.1, Math.min(1, baseVelocity * sectionVol));
+  return Math.max(0.1, Math.min(1, 0.6 + Math.abs(note.trj || 0) * 0.2));
 }
 
 /**
  * Play a note with Transport scheduling (for precise timing)
- * @param {Object} note - The note object from parseVoiceSpec
+ * @param {Object} note - A note from omNotes
  * @param {number} duration - Duration in seconds
  * @param {number} time - Tone.Transport time
  * @param {number} volumeDb - Volume in dB
@@ -97,13 +72,9 @@ function playNoteScheduled(note, duration, time, volumeDb = 0) {
   // Calculate when the note actually starts relative to now (for timeouts)
   const startDelayMs = Math.max(0, (time - Tone.now()) * 1000);
 
-  // Frequency glide if needed
+  // Glide in from the note before, at the note's own scheduled time
   if (note.startFrequency !== note.endFrequency) {
-    setTimeout(() => {
-      try {
-        synthObj.synth.frequency.rampTo(note.endFrequency, duration * 0.8);
-      } catch (e) {}
-    }, startDelayMs + 50);
+    synthObj.synth.frequency.rampTo(note.endFrequency, duration * 0.8, time + 0.05);
   }
 
   // Auto-cleanup after note finishes (start delay + duration + small buffer for release)
@@ -130,133 +101,99 @@ const FORMANTS = {
 };
 
 /**
- * Parse a voice spec like v/tlk_nrm/mdl/vbr/ol1/k1/sh8[-0.66]
+ * The om, from om_presets.js (OM, written by gen_om_presets.py from bmm.py): each step turns every voice's state,
+ * a quadrant of c4 and sld or vbr, and the voice sings that state's note, bent by the step's trj.
  */
-function parseVoiceSpec(spec) {
-  // Try parsing with scale position (sl1-sl8 or sh1-sh8), supports ol1/ol2/oh1/oh2
-  let match = spec.match(/v\/(\w+)_(\w+)\/(\w+)\/(\w+)\/o([lh])(\d)\/(\w)(\d)\/(s[lh])(\d)(?:\[([-\d.:]+)\])?/);
 
-  if (!match) {
-    // Fallback: old format with just sh8
-    match = spec.match(/v\/(\w+)_(\w+)\/(\w+)\/(\w+)\/o([lh])(\d)\/(\w)(\d)\/sh(\d)(?:\[([-\d.:]+)\])?/);
-    if (match) {
-      const [_, voiceType, mode, register, articulation, octaveType, octaveNum, pitchClass, pitchNum, scaleNum, arg] = match;
-      return buildNote(spec, voiceType, mode, register, articulation, octaveType, octaveNum, pitchClass, pitchNum, 'sh', scaleNum, arg);
-    }
-    return null;
-  }
-
-  const [_, voiceType, mode, register, articulation, octaveType, octaveNum, pitchClass, pitchNum, scaleType, scaleNum, arg] = match;
-  return buildNote(spec, voiceType, mode, register, articulation, octaveType, octaveNum, pitchClass, pitchNum, scaleType, scaleNum, arg);
+// A note's Hz: its midi bent by trj, OM.tune semitones a unit, and by the global tuning
+function noteHz(midi, trj) {
+  return 440 * Math.pow(2, (midi + tuningOffset + OM.tune * trj - 69) / 12);
 }
 
-function buildNote(spec, voiceType, mode, register, articulation, octaveType, octaveNum, pitchClass, pitchNum, scaleType, scaleNum, arg) {
-  // oh (octave high) adds 2 octaves to the base
-  const octaveTypeOffset = octaveType === 'h' ? 2 : 0;
-  const baseOctave = parseInt(octaveNum) + octaveTypeOffset;
-  const whiteKeyOffset = WHITE_KEY_SEMITONES[parseInt(pitchNum)] || 0;
-
-  // Compute KEY (ol/oh + pitch, before scale offset)
-  const keyExtraOctaves = Math.floor(whiteKeyOffset / 12);
-  const keySemitone = whiteKeyOffset % 12;
-  const keyOctave = baseOctave + keyExtraOctaves;
-  const keyNoteName = SEMITONE_TO_NOTE[keySemitone];
-  const keyNote = `${keyNoteName}${keyOctave}`;
-
-  // Scale index 0-15 (sl1=0, sl8=7, sh1=8, sh8=15)
-  const scaleIndex = (scaleType === 'sh' ? 8 : 0) + (parseInt(scaleNum) - 1);
-
-  // Scale offsets: sl lowers (sl8=0, sl1=-7), sh raises (sh1=0, sh8=7)
-  const scaleOffset = scaleType === 'sl'
-    ? parseInt(scaleNum) - 8   // sl8=0, sl7=-1, ..., sl1=-7
-    : parseInt(scaleNum) - 1;  // sh1=0, sh2=1, ..., sh8=7
-  const combinedPos = parseInt(pitchNum) + scaleOffset;
-
-  // Handle negative positions by wrapping to lower octave
-  const positionFromC = combinedPos - 1;
-  const octaveShift = Math.floor(positionFromC / 7);
-  const posInOctave = ((positionFromC % 7) + 7) % 7 + 1;  // Always positive 1-7
-  let totalSemitones = WHITE_KEY_SEMITONES[posInOctave] + octaveShift * 12;
-
-  // Falsetto shifts up an octave
-  if (register === 'fls') {
-    totalSemitones += 12;
-  }
-
-  const extraOctaves = Math.floor(totalSemitones / 12);
-  const semitoneInOctave = totalSemitones % 12;
-  const finalOctave = baseOctave + extraOctaves;
-  const noteName = SEMITONE_TO_NOTE[semitoneInOctave];
-
-  // Parse trajectory (supports range format "start:end")
-  let trajStart = 0, trajEnd = 0;
-  if (arg) {
-    if (arg.includes(':')) {
-      const [s, e] = arg.split(':').map(parseFloat);
-      trajStart = s;
-      trajEnd = e;
-    } else {
-      trajStart = trajEnd = parseFloat(arg);
-    }
-  }
-
-  const trajStartSemitones = trajStart * 2;
-  const trajEndSemitones = trajEnd * 2;
-
-  // Calculate frequencies (apply global tuning offset)
-  const baseSemitonesFromC4 = (finalOctave - 4) * 12 + semitoneInOctave + tuningOffset;
-  const startFrequency = 261.63 * Math.pow(2, (baseSemitonesFromC4 + trajStartSemitones) / 12);
-  const endFrequency = 261.63 * Math.pow(2, (baseSemitonesFromC4 + trajEndSemitones) / 12);
-
+// A note from the om's table (words sng_nrm.mdl.sld.oct+1.key1.scl1, midi, name), sung in step group (A1) bent by trj
+function makeNote(n, trj, group, qdr = null) {
+  const [voiceType, rest] = n.words.split('_');
+  const [mode, register, articulation] = rest.split('.');
+  const frequency = noteHz(n.midi, trj);
   return {
-    raw: spec,
-    voiceType,
-    mode,
-    register,
-    articulation,
-    octaveType,
-    octaveNum: parseInt(octaveNum),
-    pitchClass: pitchClass.toUpperCase(),
-    pitchNum: parseInt(pitchNum),
-    scaleType,
-    scaleNum: parseInt(scaleNum),
-    keyNote,
-    scaleIndex,
-    scaleOffset,
-    trajStart,
-    trajEnd,
-    trajStartSemitones,
-    trajEndSemitones,
-    noteName: `${noteName}${finalOctave}`,
-    startFrequency,
-    endFrequency,
-    frequency: startFrequency,
-    octave: finalOctave
+    words: n.words, voiceType, mode, register, articulation, qdr,
+    midi: n.midi, noteName: n.note, trj, group, section: group.charAt(0),
+    frequency, startFrequency: frequency, endFrequency: frequency
   };
 }
 
-/**
- * Parse OM preset text into groups
- */
-function parseOMInput(text) {
-  const groups = {};
-  const lines = text.trim().split('\n');
+// The om's bend as one smooth line: a monotone cubic (pchip) through each step's trj at the step's middle note,
+// flat where steps repeat a trj and before the first middle and after the last; p is a place among the notes, 0 to n - 1
+function bendLine(notes) {
+  const ks = [];
+  notes.forEach((n, i) => {
+    const k = ks[ks.length - 1];
+    if (k && k.group === n.group) k.n++;
+    else ks.push({ group: n.group, p: i, n: 1, t: n.trj });
+  });
+  const xs = ks.map(k => k.p + (k.n - 1) / 2), ys = ks.map(k => k.t), e = xs.length - 1;
+  const h = xs.slice(1).map((x, k) => x - xs[k]), d = h.map((w, k) => (ys[k + 1] - ys[k]) / w);
+  const m = xs.map((_, k) => k == 0 || k == e || d[k - 1] * d[k] <= 0 ? 0 :
+    3 * (h[k - 1] + h[k]) / ((2 * h[k] + h[k - 1]) / d[k - 1] + (h[k] + 2 * h[k - 1]) / d[k]));
+  return p => {
+    if (p <= xs[0]) return ys[0];
+    if (p >= xs[e]) return ys[e];
+    let k = 0;
+    while (p > xs[k + 1]) k++;
+    const s = (p - xs[k]) / h[k], s2 = s * s, s3 = s2 * s;
+    return (2 * s3 - 3 * s2 + 1) * ys[k] + (s3 - 2 * s2 + s) * h[k] * m[k] + (3 * s2 - 2 * s3) * ys[k + 1] + (s3 - s2) * h[k] * m[k + 1];
+  };
+}
 
-  for (const line of lines) {
-    const groupMatch = line.match(/^(\w+):\s*(.+)$/);
-    if (groupMatch) {
-      const [_, groupName, notesStr] = groupMatch;
-      const specs = notesStr.split(/\s*\+\s*/).map(s => s.trim()).filter(s => s);
-      const notes = specs.map(parseVoiceSpec).filter(n => n);
-      notes.forEach(n => {
-        n.group = groupName;
-        n.section = groupName.charAt(0).toUpperCase();
-      });
-      if (notes.length > 0) {
-        groups[groupName] = notes;
-      }
+// Each note glides along the bend, from where it starts to where it ends; its own pitch (frequency) stays its step's
+function glide(notes) {
+  const line = bendLine(notes);
+  notes.forEach((n, i) => {
+    n.bend = line(i);
+    n.startFrequency = noteHz(n.midi, line(i - 0.5));
+    n.endFrequency = noteHz(n.midi, line(i + 0.5));
+  });
+  return notes;
+}
+
+// An om's notes in order: its type (smad nndl grat meta) and each voice's pick, {sng: 'ub.sld', ...}, home if unpicked
+function omNotes(type, picks = {}) {
+  const notes = [];
+  for (const st of OM.steps) {
+    for (const v of OM.voices) {
+      const s = st.turn[picks[v] || OM.home];
+      notes.push(makeNote(OM.notes[type][v][s], st.trj, st.label, s.split('.')[0]));
     }
   }
+  return glide(notes);
+}
+
+// An om as text, a line a step: A1: sng_nrm.mdl.sld.oct+1.key1.scl1[-0.7] + ...
+function omText(type, picks = {}) {
+  const lines = {};
+  for (const n of omNotes(type, picks)) (lines[n.group] = lines[n.group] || []).push(`${n.words}[${n.trj}]`);
+  return Object.entries(lines).map(([g, ns]) => `${g}: ${ns.join(' + ')}`).join('\n');
+}
+
+// Text like omText's back into groups of notes, each note found by its words among the om's
+function parseOMInput(text) {
+  const known = {};
+  for (const t in OM.notes) for (const v in OM.notes[t]) for (const s in OM.notes[t][v]) {
+    known[OM.notes[t][v][s].words] = { n: OM.notes[t][v][s], qdr: s.split('.')[0] };
+  }
+  const groups = {};
+  for (const line of text.trim().split('\n')) {
+    const m = line.match(/^(\w+):\s*(.+)$/);
+    if (!m) continue;
+    const notes = [];
+    for (const spec of m[2].split(/\s+\+\s+/)) {
+      const w = spec.trim().match(/^([\w.+-]+?)(?:\[([-\d.]+)\])?$/);
+      if (w && known[w[1]]) notes.push(makeNote(known[w[1]].n, parseFloat(w[2] || 0), m[1], known[w[1]].qdr));
+      else if (spec.trim()) console.warn('not an om note:', spec);
+    }
+    if (notes.length) groups[m[1]] = notes;
+  }
+  glide(Object.values(groups).flat());
   return groups;
 }
 
@@ -453,11 +390,7 @@ async function playNote(note, durationSec, volumeDb = -6, onFinish = null) {
     const synthObj = createSynth(note, volumeDb);
     const { synth } = synthObj;
 
-    // Base velocity, slightly varied by trajectory magnitude
-    const trajMagnitude = Math.max(Math.abs(note.trajStart), Math.abs(note.trajEnd));
-    const velocity = 0.6 + trajMagnitude * 0.2;
-
-    synth.triggerAttackRelease(note.startFrequency, durationSec, undefined, Math.max(0.1, Math.min(1, velocity)));
+    synth.triggerAttackRelease(note.startFrequency, durationSec, undefined, calculateVelocity(note));
 
     // Frequency glide if needed
     if (note.startFrequency !== note.endFrequency) {
@@ -518,7 +451,7 @@ async function renderOMOffline(notes, totalDuration, options = {}) {
 
       // Calculate velocity
       const velocity = calculateVelocity(note);
-      if (velocity === 0) continue; // Skip silent notes (M2)
+      if (velocity === 0) continue;
 
       // Create synth for this note
       const synthObj = createSynthForOffline(note, volumeDb, limiter);
@@ -840,14 +773,11 @@ class OMAudioPlayer {
     }
 
     this.currentSynth = createSynth(note, this.volumeDb);
-    const trajMagnitude = Math.max(Math.abs(note.trajStart), Math.abs(note.trajEnd));
-    const velocity = 0.6 + trajMagnitude * 0.2;
-
     this.currentSynth.synth.triggerAttackRelease(
-      note.startFrequency,
+      note.frequency,
       Math.max(0.1, noteDuration - 0.05),
       undefined,
-      Math.max(0.1, Math.min(1, velocity))
+      calculateVelocity(note)
     );
 
     if (this.onNoteStart) {
@@ -899,7 +829,11 @@ class OMAudioPlayer {
 // Export for use as module or global
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    parseVoiceSpec,
+    noteHz,
+    makeNote,
+    bendLine,
+    omNotes,
+    omText,
     parseOMInput,
     createSynth,
     createFormantFilters,
@@ -910,9 +844,6 @@ if (typeof module !== 'undefined' && module.exports) {
     OMAudioPlayer,
     OMOfflinePlayer,
     FORMANTS,
-    WHITE_KEY_SEMITONES,
-    SEMITONE_TO_NOTE,
-    OM_DEFAULTS,
-    SECTION_VOLUMES
+    OM_DEFAULTS
   };
 }

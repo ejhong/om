@@ -156,6 +156,35 @@
       flex-shrink: 0;
     }
 
+    .picks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      margin-top: 8px;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+      font-size: 10px;
+      font-weight: 400;
+    }
+
+    .picks label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .picks select {
+      font-family: inherit;
+      font-size: 10px;
+      padding: 1px 4px;
+      background: #3d3a36;
+      color: #e8e0d4;
+      border: 1px solid #4a4644;
+      border-radius: 3px;
+      cursor: pointer;
+      outline: none;
+    }
+
     .notes-panel-content {
       flex: 1;
       overflow-y: auto;
@@ -172,6 +201,17 @@
       padding: 12px 12px 6px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+
+    .segment-header .trj {
+      font-weight: 400;
+      text-transform: none;
+      opacity: 0.7;
+      margin-left: 6px;
+    }
+
+    .note-item .note-sound {
+      opacity: 0.7;
     }
 
     .note-item {
@@ -670,7 +710,10 @@
 
     <!-- Notes Panel (YouTube chat style) -->
     <div class="notes-panel" id="notesPanel">
-      <div class="notes-panel-header">Notes</div>
+      <div class="notes-panel-header">
+        <div>Notes</div>
+        <div class="picks" id="picks"><!-- a pick per voice, by JS --></div>
+      </div>
       <div class="notes-panel-content" id="notesPanelContent">
         <!-- Populated by JS -->
       </div>
@@ -707,8 +750,21 @@
       'sng': '#a482ac'   // dusty plum - singing
     };
 
+    // Lighter voice colors for the dark notes panel
+    const NOTE_COLORS = {
+      tlk: '#a0a8b0',  // light stone
+      rap: '#e0a090',  // light terracotta
+      ydl: '#90c090',  // light sage
+      sng: '#c0a0d0'   // light plum
+    };
+
+    // The quadrants of c4 in the om's order, ub uf db df: the top row, then the bottom, of a 2x2 square
+    const QDRS = [...new Set(OM.states.map(s => s.split('.')[0]))];
+
     // ========== STATE ==========
-    let parsedGroups = {};
+    let type = null;  // the om's type: smad nndl grat meta
+    const picks = Object.fromEntries(OM.voices.map(v => [v, OM.home]));  // each voice's quadrant and sld or vbr
+    let groups = [];  // the om's steps: label, trj, first note, notes
     let allNotes = [];
     let isPlaying = false;
     let currentNoteIndex = 0;
@@ -747,8 +803,8 @@
       document.addEventListener(event, unlockAudio, { once: false, passive: true });
     });
 
-    // ========== PARSING (uses om_audio_engine.js) ==========
-    // parseVoiceSpec and parseOMInput are loaded from om_audio_engine.js
+    // ========== THE OM (uses om_audio_engine.js) ==========
+    // omNotes builds the om's notes from om_presets.js
 
     // ========== OFFLINE AUDIO RENDERING ==========
     // Set up offline player callbacks
@@ -836,47 +892,30 @@
       }
     }
 
+    // trj as bmm.py writes it: -0.7, +0.2, 0
+    const fmtTrj = (t) => t > 0 ? `+${t}` : `${t}`;
+
+    // A step's header, then its notes: each note's words, then its sound as bmm.py writes it (= C4 -0.7 241.30Hz)
     function renderNotesPanel() {
       const panel = document.getElementById('notesPanelContent');
       panel.innerHTML = '';
 
-      const groupOrder = ['A1', 'A2', 'A3', 'A4', 'U1', 'U2', 'M1', 'M2'];
-      let noteIndex = 0;
-
-      for (const groupName of groupOrder) {
-        if (!parsedGroups[groupName]) continue;
-        const notes = parsedGroups[groupName];
-
+      for (const g of groups) {
         const header = document.createElement('div');
         header.className = 'segment-header';
-        header.textContent = `${groupName} (${notes.length})`;
+        header.innerHTML = `${g.label}<span class="trj">trj ${fmtTrj(g.trj)}</span>`;
         panel.appendChild(header);
 
-        for (const note of notes) {
+        g.notes.forEach((note, k) => {
           const item = document.createElement('div');
           item.className = 'note-item';
-          item.dataset.index = noteIndex;
-
-          // Bright colors for each voice type
-          const voiceColors = {
-            tlk: '#a0a8b0',  // light stone
-            rap: '#e0a090',  // light terracotta
-            ydl: '#90c090',  // light sage
-            sng: '#c0a0d0'   // light plum
-          };
-
-          item.style.color = voiceColors[note.voiceType] || voiceColors.tlk;
-
-          const trajStr = note.trajStart >= 0 ? `+${note.trajStart.toFixed(2)}` : note.trajStart.toFixed(2);
-          const freqStr = note.frequency.toFixed(2);
-
-          const scaleStr = note.scaleOffset >= 0 ? `+${String(note.scaleOffset).padStart(2, '0')}` : `-${String(Math.abs(note.scaleOffset)).padStart(2, '0')}`;
-          item.textContent = `${note.voiceType}_${note.mode}/${note.register}/${note.articulation}/${note.keyNote}${scaleStr}=${note.noteName}:${trajStr} ${freqStr}Hz`;
-
+          item.dataset.index = g.start + k;
+          item.style.color = NOTE_COLORS[note.voiceType] || NOTE_COLORS.tlk;
+          const bend = note.trj ? ` ${fmtTrj(note.trj)}` : '';
+          item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz</div>`;
           item.addEventListener('click', () => playSingleNote(note));
           panel.appendChild(item);
-          noteIndex++;
-        }
+        });
       }
     }
 
@@ -901,10 +940,7 @@
         const duration = Math.max(0.5, (baseDuration / Math.max(1, allNotes.length)) / playbackSpeed);
         // Single click is 6dB quieter to match perceived playback level (playback has overlapping notes)
         currentSynthObj = createSynth(note, volume - 6);
-        // Ignore section volume for single note clicks - always audible
-        const trajMag = Math.max(Math.abs(note.trajStart || 0), Math.abs(note.trajEnd || 0));
-        const clickVelocity = Math.max(0.1, Math.min(1, 0.6 + trajMag * 0.2));
-        currentSynthObj.synth.triggerAttackRelease(note.startFrequency, duration, undefined, clickVelocity);
+        currentSynthObj.synth.triggerAttackRelease(note.frequency, duration, undefined, calculateVelocity(note));
       } catch (e) {
         console.error('Audio error:', e);
       }
@@ -984,7 +1020,7 @@
         ctx.fillStyle = '#8a7d6d';  // muted bronze
         ctx.font = '14px -apple-system, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Select a preset to begin', canvasWidth / 2, canvasHeight / 2);
+        ctx.fillText('Pick an om to begin', canvasWidth / 2, canvasHeight / 2);
         return;
       }
 
@@ -1087,73 +1123,41 @@
       ctx.textAlign = 'right';
       ctx.fillText('C', offsetX - 8, baselineY + 3);
 
-      // Draw scale index as bar chart at bottom of frame
-      const barMaxHeight = 35;  // max bar height for scaleIndex=15
-      const barChartBase = offsetY + graphHeight + 5 + barMaxHeight;  // bottom baseline
+      // Each note's quadrant of c4, filled in a small 2x2 square below the graph
+      const cell = Math.max(2, Math.min(5, graphWidth / Math.max(1, allNotes.length) / 2.5));
+      const squareY = offsetY + graphHeight + 14;
 
       for (let i = 0; i < allNotes.length; i++) {
         const note = allNotes[i];
-        const scaleIndex = note.scaleIndex !== undefined ? note.scaleIndex : 0;
         const isCurrentNote = (isPlaying || hasSeeked) && i === currentNoteIndex;
+        const x = offsetX + (i / Math.max(1, allNotes.length - 1)) * graphWidth - cell;
+        const q = QDRS.indexOf(note.qdr);
 
-        const barHeight = ((15 - scaleIndex) / 15) * barMaxHeight;
-        const barX = offsetX + (i / Math.max(1, allNotes.length - 1)) * graphWidth;
-
-        // Draw bar growing up from baseline
-        const barColor = VOICE_COLORS[note.voiceType] || '#8a7d6d';
-        ctx.strokeStyle = barColor;
-        ctx.globalAlpha = isCurrentNote ? 1.0 : 0.35;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(barX, barChartBase);
-        ctx.lineTo(barX, barChartBase - barHeight);
-        ctx.stroke();
+        ctx.strokeStyle = '#c4bbb0';  // stone border
+        ctx.lineWidth = 0.5;
+        ctx.strokeRect(x, squareY, cell * 2, cell * 2);
+        ctx.fillStyle = VOICE_COLORS[note.voiceType] || '#8a7d6d';
+        ctx.globalAlpha = isCurrentNote ? 1.0 : 0.5;
+        ctx.fillRect(x + (q % 2) * cell, squareY + Math.floor(q / 2) * cell, cell, cell);
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
 
-      // Draw tension line curve with smooth bezier interpolation
-      // Get Y-line (tension) notes - those with non-zero trajectory
-      let tensionNotesWithIndex = allNotes
-        .map((n, idx) => ({ note: n, index: idx }))
-        .filter(item => item.note.trajStart !== 0);
-
-      if (tensionNotesWithIndex.length > 1) {
-        // Get points for the curve using actual positions in allNotes
-        const points = tensionNotesWithIndex.map(item => ({
-          x: offsetX + (item.index / Math.max(1, allNotes.length - 1)) * graphWidth,
-          y: graphTrajectoryToY(item.note.trajStart)
-        }));
-
+      // Draw the bend: one smooth line through the steps' trj, the line the notes glide along
+      const line = bendLine(allNotes);
+      const placeX = (p) => offsetX + (p / Math.max(1, allNotes.length - 1)) * graphWidth;
+      if (allNotes.length > 1) {
         ctx.strokeStyle = '#6b5d4d';  // deep bronze
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(points[0].x, points[0].y);
-
-        // Draw smooth curve using quadratic bezier through points
-        for (let i = 0; i < points.length - 1; i++) {
-          const p0 = points[i];
-          const p1 = points[i + 1];
-
-          if (i === 0) {
-            // First segment: just curve toward midpoint
-            const midX = (p0.x + p1.x) / 2;
-            const midY = (p0.y + p1.y) / 2;
-            ctx.quadraticCurveTo(p0.x + (p1.x - p0.x) * 0.5, p0.y, midX, midY);
-          } else if (i === points.length - 2) {
-            // Last segment: curve to end
-            ctx.quadraticCurveTo(p0.x + (p1.x - p0.x) * 0.5, p1.y, p1.x, p1.y);
-          } else {
-            // Middle segments: smooth curve through midpoints
-            const midX = (p0.x + p1.x) / 2;
-            const midY = (p0.y + p1.y) / 2;
-            ctx.quadraticCurveTo(p0.x, p0.y, midX, midY);
-          }
+        for (let p = 0; p <= allNotes.length - 1 + 1e-9; p += 0.05) {
+          const x = placeX(p), y = graphTrajectoryToY(line(p));
+          if (p === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
         ctx.stroke();
       }
 
-      // Draw all notes (always visible, highlight current)
-      const segmentWidth = Math.max(4, graphWidth / allNotes.length);
+      // Draw all notes on the line (always visible, highlight current)
       for (let i = 0; i < allNotes.length; i++) {
         const note = allNotes[i];
         const isCurrentNote = (isPlaying || hasSeeked) && i === currentNoteIndex;
@@ -1164,8 +1168,8 @@
         ctx.fillStyle = color;
         ctx.globalAlpha = isCurrentNote ? 1.0 : 0.7;
 
-        const x = offsetX + (i / Math.max(1, allNotes.length - 1)) * graphWidth;
-        const y = graphTrajectoryToY(note.trajStart);
+        const x = placeX(i);
+        const y = graphTrajectoryToY(note.bend);
 
         if (note.articulation === 'vbr') {
           // Vibrato notes as circles
@@ -1173,8 +1177,16 @@
           ctx.arc(x, y, 4, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Solid notes as rectangles
-          ctx.fillRect(x - segmentWidth/2, y - 4, segmentWidth, 8);
+          // Solid notes as bands along the line
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          for (let k = 0; k <= 8; k++) {
+            const p = i - 0.4 + 0.1 * k;
+            if (k === 0) ctx.moveTo(placeX(p), graphTrajectoryToY(line(p)));
+            else ctx.lineTo(placeX(p), graphTrajectoryToY(line(p)));
+          }
+          ctx.stroke();
         }
 
         ctx.globalAlpha = 1;
@@ -1196,33 +1208,21 @@
       ctx.font = '9px SF Mono, Monaco, monospace';
       ctx.textAlign = 'center';
 
-      const segments = ['A1', 'A2', 'A3', 'A4', 'U1', 'U2', 'M1', 'M2'];
-      let noteCount = 0;
       const maxIdx = Math.max(1, allNotes.length - 1);
       ctx.textAlign = 'left';
-      for (const seg of segments) {
-        if (parsedGroups[seg]) {
-          const x = offsetX + (noteCount / maxIdx) * graphWidth;
-          ctx.fillText(seg, x, offsetY + 5);
-          noteCount += parsedGroups[seg].length;
-        }
+      for (const g of groups) {
+        ctx.fillText(g.label, offsetX + (g.start / maxIdx) * graphWidth, offsetY + 5);
       }
 
-      // Hz display above frame (offset right to make room for preset dropdown)
-      const tuning = getTuning();
-      const baseHz = 261.63 * Math.pow(2, tuning / 12);
+      // Hz display above frame (offset right to make room for preset dropdown): the type's home, c4 or c5, tuned
+      const baseHz = noteHz(OM.notes[type][OM.voices[0]][OM.home].midi, 0);
       ctx.font = '10px SF Mono, Monaco, monospace';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#8a7d6d';
       ctx.fillText(baseHz.toFixed(1) + ' Hz', frameX + 72, frameY - 11);
 
       // Voice color legend above top right corner of frame
-      const legendItems = [
-        { color: '#90989e', label: 'tlk' },
-        { color: '#c87868', label: 'rap' },
-        { color: '#7ca67c', label: 'ydl' },
-        { color: '#a482ac', label: 'sng' }
-      ];
+      const legendItems = OM.voices.map(v => ({ color: VOICE_COLORS[v], label: v }));
       const itemWidth = 50;
       const dotWidth = 20;
       const dotHeight = 10;
@@ -1461,21 +1461,12 @@
 
       if (allNotes.length === 0) return;
 
-      const segments = ['A1', 'A2', 'A3', 'A4', 'U1', 'U2', 'M1', 'M2'];
-      let noteCount = 0;
-
-      for (const seg of segments) {
-        if (parsedGroups[seg] && noteCount > 0) {
-          const percent = (noteCount / allNotes.length) * 100;
-          const marker = document.createElement('div');
-          marker.className = 'segment-marker';
-          marker.style.left = `${percent}%`;
-          marker.dataset.label = seg;
-          timeline.appendChild(marker);
-        }
-        if (parsedGroups[seg]) {
-          noteCount += parsedGroups[seg].length;
-        }
+      for (const g of groups.slice(1)) {
+        const marker = document.createElement('div');
+        marker.className = 'segment-marker';
+        marker.style.left = `${(g.start / allNotes.length) * 100}%`;
+        marker.dataset.label = g.label;
+        timeline.appendChild(marker);
       }
     }
 
@@ -1566,17 +1557,36 @@
       playTuningPreview(semitones);
     });
 
+    // The om's steps as its notes fall: label, trj, index of the first note, the notes
+    function stepGroups(notes) {
+      const gs = [];
+      notes.forEach((n, i) => {
+        if (!gs.length || gs[gs.length - 1].label !== n.group) gs.push({ label: n.group, trj: n.trj, start: i, notes: [] });
+        gs[gs.length - 1].notes.push(n);
+      });
+      return gs;
+    }
+
+    // A pick per voice: its quadrant of c4 and sld or vbr
+    for (const v of OM.voices) {
+      const label = document.createElement('label');
+      label.innerHTML = `<span style="color: ${NOTE_COLORS[v]}">${v}</span>`;
+      const sel = document.createElement('select');
+      sel.innerHTML = OM.states.map(s => `<option value="${s}">${s}</option>`).join('');
+      sel.value = picks[v];
+      sel.addEventListener('change', () => {
+        picks[v] = sel.value;
+        document.getElementById('presetSelect').dispatchEvent(new Event('change'));
+      });
+      label.appendChild(sel);
+      document.getElementById('picks').appendChild(label);
+    }
+
     document.getElementById('presetSelect').addEventListener('change', (e) => {
       resetPlayback();
-      const preset = e.target.value;
-      // Use the shared engine's parseOMInput function
-      parsedGroups = parseOMInput(OM_PRESETS[preset]);
-
-      allNotes = [];
-      const groupOrder = ['A1', 'A2', 'A3', 'A4', 'U1', 'U2', 'M1', 'M2'];
-      for (const g of groupOrder) {
-        if (parsedGroups[g]) allNotes.push(...parsedGroups[g]);
-      }
+      type = e.target.value;
+      allNotes = omNotes(type, picks);
+      groups = stepGroups(allNotes);
 
       // Show full graph immediately
       playedSegments = allNotes.map((n, idx) => ({ note: n, index: idx }));
