@@ -219,7 +219,7 @@ const VOICE = {
     rap: { accent: [4, 0.07] },
     tlk: { droop: -30, sag: -3 }
   },
-  db: -20                                 // at the page's top volume (24) the take's peaks are near -3 dBFS, a peakier singer's -1.5
+  db: -18.5                               // at the page's top volume (24) its peaks are near -2 dBFS
 };
 const voiceBytes = {}, voiceDecoded = new WeakMap();
 let voiceNodes = [];

@@ -707,9 +707,6 @@
               <label>Voice</label>
               <select class="speed-select" id="voiceSelect">
                 <option value="voice" selected>voice</option>
-                <option value="monk">monk</option>
-                <option value="soprano">soprano</option>
-                <option value="ethereal">ethereal</option>
                 <option value="synth">synth</option>
               </select>
             </div>
@@ -793,7 +790,7 @@
     let playedSegments = [];
     let volume = OM_DEFAULTS.defaultVolume; // dB
     let masterVolume = null;
-    let voiceMode = 'voice';  // the om sung by the take's voice (om_voice/), another singer (om_voice/<singer>/), or the synth
+    let voiceMode = 'voice';  // the om sung by the voice (om_voice/), or by the synth
     let roomOn = true;        // the voice in a small room, or dry
 
     // Offline audio player for pre-rendered audio (disabled for now - too slow)
