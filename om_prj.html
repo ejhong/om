@@ -903,7 +903,7 @@
     // trj as bmm.py writes it: -0.7, +0.2, 0
     const fmtTrj = (t) => t > 0 ? `+${t}` : `${t}`;
 
-    // A step's header, then its notes: each note's words, then its sound as bmm.py writes it (= C4 -0.7 241.30Hz)
+    // A step's header, then its notes: each note's words, then its sound as the page sings it, an octave under bmm.py's (= C3 -0.7 120.65Hz)
     function renderNotesPanel() {
       const panel = document.getElementById('notesPanelContent');
       panel.innerHTML = '';
@@ -1225,7 +1225,7 @@
         ctx.fillText(g.label, offsetX + (g.start / maxIdx) * graphWidth, offsetY + 5);
       }
 
-      // Hz display above frame (offset right to make room for preset dropdown): the type's home, c4 or c5, tuned
+      // Hz display above frame (offset right to make room for preset dropdown): the type's home as the page sings it, c3 or c4, tuned
       const baseHz = noteHz(OM.notes[type][OM.voices[0]][OM.home].midi, 0);
       ctx.font = '10px SF Mono, Monaco, monospace';
       ctx.textAlign = 'left';
@@ -1538,8 +1538,8 @@
       tuningEffects.forEach(e => e.dispose());
       tuningEffects = [];
 
-      // Calculate frequency: C4 = 261.63 Hz, shifted by semitones
-      const freq = 261.63 * Math.pow(2, semitones / 12);
+      // The type's home as the page sings it, tuned
+      const freq = noteHz(OM.notes[type][OM.voices[0]][OM.home].midi, 0);
 
       // Use FMSynth similar to tlk/mdl/sld voice
       tuningTone = new Tone.FMSynth({

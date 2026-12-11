@@ -20,7 +20,10 @@ const OM_DEFAULTS = {
   defaultVolume: 24   // Default volume in dB
 };
 
-// Global tuning offset in semitones (0 = C4 reference, -12 = C3, +12 = C5)
+// The page sings an octave under the notes, C3 (fls C4), where the takes are; the panel shows what it sings
+const SING = -12;
+
+// Global tuning offset in semitones, around the page's home
 let tuningOffset = 0;
 
 // Global master limiter to prevent clipping/clicking
@@ -107,7 +110,7 @@ const FORMANTS = {
 
 // A note's Hz: its midi bent by trj, OM.tune semitones a unit, and by the global tuning
 function noteHz(midi, trj) {
-  return 440 * Math.pow(2, (midi + tuningOffset + OM.tune * trj - 69) / 12);
+  return 440 * Math.pow(2, (midi + SING + tuningOffset + OM.tune * trj - 69) / 12);
 }
 
 // A note from the om's table (words sng_nrm.mdl.sld.oct+1.key1.scl1, midi, name), sung in step group (A1) bent by trj
@@ -117,7 +120,7 @@ function makeNote(n, trj, group, qdr = null) {
   const frequency = noteHz(n.midi, trj);
   return {
     words: n.words, voiceType, mode, register, articulation, qdr,
-    midi: n.midi, noteName: n.note, trj, group, section: group.charAt(0),
+    midi: n.midi, noteName: n.note.replace(/-?\d+$/, o => +o + SING / 12), trj, group, section: group.charAt(0),
     frequency, startFrequency: frequency, endFrequency: frequency
   };
 }
@@ -198,13 +201,13 @@ function parseOMInput(text) {
 }
 
 /**
- * The voice: a clean note for each type and vowel (om_voice/<type>_<A|U|M>.wav, from om_voice.py), at the om's home
- * (C4, fls C5), flat and looped. The om plays each vowel as one sound, bent along its line, its vbr notes with
+ * The voice: a clean note for each type and vowel (om_voice/<type>_<A|U|M>.wav, from om_voice.py), at the page's home
+ * (C3, fls C4), flat and looped. The om plays each vowel as one sound, bent along its line, its vbr notes with
  * vibrato and each voice's note shaped its way. Without the files the om falls back to the synth.
  */
 const VOICE = {
   url: 'om_voice/',
-  home: { mdl: 60, fls: 72 },
+  home: { mdl: 48, fls: 60 },          // the files' pitch: om_voice.py's HOME
   vbr: { hz: 5.8, cents: 45, db: 1.5 },  // vibrato: rate, depth each way, and the swell with it
   vowelDb: { A: 0, U: -2, M: -5 },        // the om's arc
   xfade: 0.08,                            // seconds from vowel to vowel
@@ -215,7 +218,7 @@ const VOICE = {
     rap: { accent: [4, 0.07] },
     tlk: { droop: -30, sag: -3 }
   },
-  db: -17.5                               // at the page's top volume (24) its peaks are near -2 dBFS
+  db: -18.5                               // at the page's top volume (24) its peaks are near -2 dBFS
 };
 const voiceBytes = {}, voiceDecoded = new WeakMap();
 let voiceNodes = [];
@@ -259,7 +262,7 @@ function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
     for (let k = 0; k < len; k++) {
       const t = ta + k / R, i = Math.max(0, Math.min(n - 1, Math.floor(t / nd))), nt = notes[i];
       const s = Math.max(0, t - i * nd), u = Math.min(1, s / nd), st = VOICE.style[nt.voiceType] || {};
-      let c = 100 * (tuningOffset + nt.midi - VOICE.home[nt.register] + OM.tune * bend(t / nd - 0.5));
+      let c = 100 * (SING + tuningOffset + nt.midi - VOICE.home[nt.register] + OM.tune * bend(t / nd - 0.5));
       let d = VOICE.vowelDb[r.v] || 0;
       if (st.flick) c += st.flick[0] * Math.exp(-s / st.flick[1]);
       if (st.droop) c += st.droop * u;
