@@ -202,11 +202,11 @@ function parseOMInput(text) {
 
 /**
  * The voice: a clean note for each type and vowel (om_voice/<type>_<A|U|M>.wav, from om_voice.py), at the page's home
- * (C3, fls C4), flat and looped. The om plays each vowel as one sound, bent along its line, its vbr notes with
+ * (C3, fls C4), flat and looped; another singer's the same in om_voice/<singer>/, at the same home. The om plays each vowel as one sound, bent along its line, its vbr notes with
  * vibrato and each voice's note shaped its way. Without the files the om falls back to the synth.
  */
 const VOICE = {
-  url: 'om_voice/',
+  url: 'om_voice/',                       // the take's voice; a singer's in its own folder under it
   home: { mdl: 48, fls: 60 },          // the files' pitch: om_voice.py's HOME
   vbr: { hz: 5.8, cents: 45, db: 1.5 },  // vibrato: rate, depth each way, and the swell with it
   vowelDb: { A: 0, U: -2, M: -5 },        // the om's arc
@@ -219,22 +219,24 @@ const VOICE = {
     rap: { accent: [4, 0.07] },
     tlk: { droop: -30, sag: -3 }
   },
-  db: -18.5                               // at the page's top volume (24) its peaks are near -2 dBFS
+  db: -20                                 // at the page's top volume (24) the take's peaks are near -3 dBFS, a peakier singer's -1.5
 };
 const voiceBytes = {}, voiceDecoded = new WeakMap();
 let voiceNodes = [];
 
-// The type's notes, decoded in ctx (Tone's unless given); rejects if the files aren't there
-function loadVoice(type, ctx = Tone.getContext().rawContext) {
-  if (!voiceBytes[type]) voiceBytes[type] = Promise.all(['A', 'U', 'M'].map(v => fetch(`${VOICE.url}${type}_${v}.wav`)
+// The type's notes by a singer (the take's voice unless named), decoded in ctx (Tone's unless given); rejects if the
+// files aren't there
+function loadVoice(type, who = 'voice', ctx = Tone.getContext().rawContext) {
+  const k = `${who}/${type}`, url = VOICE.url + (who === 'voice' ? '' : who + '/');
+  if (!voiceBytes[k]) voiceBytes[k] = Promise.all(['A', 'U', 'M'].map(v => fetch(`${url}${type}_${v}.wav`)
     .then(r => { if (!r.ok) throw new Error(`${r.status} ${r.url}`); return r.arrayBuffer(); })));
   let m = voiceDecoded.get(ctx);
   if (!m) voiceDecoded.set(ctx, m = {});
-  if (!m[type]) m[type] = voiceBytes[type].then(async bs => {
+  if (!m[k]) m[k] = voiceBytes[k].then(async bs => {
     const [A, U, M] = await Promise.all(bs.map(b => ctx.decodeAudioData(b.slice(0))));
     return { A, U, M };
   });
-  return m[type];
+  return m[k];
 }
 
 function smooth(a, w) {  // moving average over w points, in place
@@ -360,10 +362,10 @@ function stopVoice(fade = 0.05) {
   voiceNodes = [];
 }
 
-// The notes sung by the voice offline, over dur seconds, in the room unless not: two Float32Arrays at sr
-async function renderVoice(type, notes, dur, sr = 48000, room = true) {
+// The notes sung by a singer offline, over dur seconds, in the room unless not: two Float32Arrays at sr
+async function renderVoice(type, notes, dur, sr = 48000, room = true, who = 'voice') {
   const ctx = new OfflineAudioContext(2, Math.ceil((dur + VOICE.edges[1] + (room ? VOICE.room.sec : 0.1)) * sr), sr);
-  const bufs = await loadVoice(type, ctx), out = ctx.createGain();
+  const bufs = await loadVoice(type, who, ctx), out = ctx.createGain();
   out.connect(ctx.destination);
   if (room) {
     const cv = voiceRoom(ctx), w = ctx.createGain();
