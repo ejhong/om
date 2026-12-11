@@ -707,6 +707,7 @@
               <label>Voice</label>
               <select class="speed-select" id="voiceSelect">
                 <option value="voice" selected>voice</option>
+                <option value="dry">dry voice</option>
                 <option value="synth">synth</option>
               </select>
             </div>
@@ -783,7 +784,7 @@
     let playedSegments = [];
     let volume = OM_DEFAULTS.defaultVolume; // dB
     let masterVolume = null;
-    let voiceMode = 'voice';  // the om sung by the voice (om_voice/), or by the synth
+    let voiceMode = 'voice';  // the om sung by the voice (om_voice/) in a small room, by the dry voice, or by the synth
 
     // Offline audio player for pre-rendered audio (disabled for now - too slow)
     const USE_OFFLINE_RENDERING = false;
@@ -946,8 +947,8 @@
           }
         }
         const duration = Math.max(0.5, (baseDuration / Math.max(1, allNotes.length)) / playbackSpeed);
-        const bufs = voiceMode === 'voice' ? await loadVoice(type).catch(() => null) : null;
-        if (bufs) return playVoiceNote(bufs, note, duration, volume);
+        const bufs = voiceMode !== 'synth' ? await loadVoice(type).catch(() => null) : null;
+        if (bufs) return playVoiceNote(bufs, note, duration, volume, voiceMode === 'voice');
         stopVoice();
         // Single click is 6dB quieter to match perceived playback level (playback has overlapping notes)
         currentSynthObj = createSynth(note, volume - 6);
@@ -1311,7 +1312,7 @@
       document.getElementById('playIcon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
 
       const totalDuration = baseDuration / playbackSpeed;
-      const bufs = voiceMode === 'voice' ? await loadVoice(type).catch(() => null) : null;
+      const bufs = voiceMode !== 'synth' ? await loadVoice(type).catch(() => null) : null;
 
       if (USE_OFFLINE_RENDERING) {
         // Offline mode: render if needed, then play buffer
@@ -1329,7 +1330,7 @@
         const noteCount = allNotes.length;
         const noteDuration = totalDuration / noteCount;
         const noteSoundDuration = noteDuration * OM_DEFAULTS.overlapRatio;
-        if (bufs) Tone.Transport.schedule((time) => playOmVoice(bufs, allNotes, totalDuration, time, volume), 0);
+        if (bufs) Tone.Transport.schedule((time) => playOmVoice(bufs, allNotes, totalDuration, time, volume, voiceMode === 'voice'), 0);
 
         for (let i = startIndex; i < noteCount; i++) {
           const note = allNotes[i];
@@ -1527,8 +1528,8 @@
 
     async function doPlayTuningPreview(semitones) {
       await Tone.start();
-      const bufs = voiceMode === 'voice' && allNotes.length ? await loadVoice(type).catch(() => null) : null;
-      if (bufs) return playVoiceNote(bufs, { ...allNotes[0], trj: 0, voiceType: 'sng', articulation: 'sld' }, 0.4, volume - 6);
+      const bufs = voiceMode !== 'synth' && allNotes.length ? await loadVoice(type).catch(() => null) : null;
+      if (bufs) return playVoiceNote(bufs, { ...allNotes[0], trj: 0, voiceType: 'sng', articulation: 'sld' }, 0.4, volume - 6, voiceMode === 'voice');
 
       // Stop any existing preview
       if (tuningTone) {

@@ -212,6 +212,7 @@ const VOICE = {
   vowelDb: { A: 0, U: -2, M: -5 },        // the om's arc
   xfade: 0.08,                            // seconds from vowel to vowel
   edges: [0.06, 0.25],                    // the om's onset and release
+  room: { sec: 2.2, wet: 0.2 },           // a small room: its fall to -60 dB, and how much of it
   style: {                                // each voice on the clean note: a flick up at its start (cents, s), an
     sng: {},                              // accent (dB, s), a droop (cents) and a sag (dB) over the note
     ydl: { flick: [120, 0.04] },
@@ -296,24 +297,54 @@ function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
   return nodes;
 }
 
-// The voice's way out in Tone's context, at the page's volume; past the synth's limiter, which it doesn't need
-function voiceOut(volumeDb) {
-  const g = Tone.getContext().rawContext.createGain();
+// A small room in ctx: two channels of noise falling to -60 dB over VOICE.room.sec, darker as they fall
+function voiceRoom(ctx) {
+  const { sec } = VOICE.room, sr = ctx.sampleRate, n = Math.ceil(sec * sr), ir = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c);
+    let lp = 0, e = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      lp += (0.75 - 0.7 * t / sec) * (Math.random() * 2 - 1 - lp);
+      d[i] = lp * Math.exp(-6.9 * t / sec) * Math.min(1, t / 0.012);
+      e += d[i] * d[i];
+    }
+    for (let i = 0; i < n; i++) d[i] /= Math.sqrt(e);
+  }
+  const cv = ctx.createConvolver();
+  cv.normalize = false;
+  cv.buffer = ir;
+  return cv;
+}
+
+let roomIn = null;  // the room's way in, in Tone's context
+function voiceOut(volumeDb, room) {  // the voice's way out in Tone's context, at the page's volume, past the synth's limiter
+  const ctx = Tone.getContext().rawContext, g = ctx.createGain();
   g.gain.value = Math.pow(10, (volumeDb + VOICE.db) / 20);
   Tone.connect(g, Tone.getDestination());
+  if (room) {
+    if (!roomIn) {
+      const w = ctx.createGain();
+      roomIn = voiceRoom(ctx);
+      w.gain.value = VOICE.room.wet;
+      roomIn.connect(w);
+      Tone.connect(w, Tone.getDestination());
+    }
+    g.connect(roomIn);
+  }
   return g;
 }
 
 // The om sung by the voice from time (Tone's clock); false if the type's voice isn't loaded
-function playOmVoice(bufs, notes, dur, time, volumeDb) {
-  voiceNodes.push(...scheduleVoice(Tone.getContext().rawContext, voiceOut(volumeDb), bufs, notes, dur, time));
+function playOmVoice(bufs, notes, dur, time, volumeDb, room = true) {
+  voiceNodes.push(...scheduleVoice(Tone.getContext().rawContext, voiceOut(volumeDb, room), bufs, notes, dur, time));
 }
 
 // One note by the voice, at its own trj, now
-function playVoiceNote(bufs, note, dur, volumeDb) {
+function playVoiceNote(bufs, note, dur, volumeDb, room = true) {
   stopVoice();
   const ctx = Tone.getContext().rawContext;
-  voiceNodes.push(...scheduleVoice(ctx, voiceOut(volumeDb), bufs, [note], dur, ctx.currentTime + 0.02, () => note.trj));
+  voiceNodes.push(...scheduleVoice(ctx, voiceOut(volumeDb, room), bufs, [note], dur, ctx.currentTime + 0.02, () => note.trj));
 }
 
 function stopVoice(fade = 0.05) {
@@ -329,13 +360,21 @@ function stopVoice(fade = 0.05) {
   voiceNodes = [];
 }
 
-// The notes sung by the voice offline, over dur seconds: a mono Float32Array at sr
-async function renderVoice(type, notes, dur, sr = 48000) {
-  const ctx = new OfflineAudioContext(1, Math.ceil((dur + VOICE.edges[1] + 0.1) * sr), sr);
+// The notes sung by the voice offline, over dur seconds, in the room unless not: two Float32Arrays at sr
+async function renderVoice(type, notes, dur, sr = 48000, room = true) {
+  const ctx = new OfflineAudioContext(2, Math.ceil((dur + VOICE.edges[1] + (room ? VOICE.room.sec : 0.1)) * sr), sr);
   const bufs = await loadVoice(type, ctx), out = ctx.createGain();
   out.connect(ctx.destination);
+  if (room) {
+    const cv = voiceRoom(ctx), w = ctx.createGain();
+    w.gain.value = VOICE.room.wet;
+    out.connect(cv);
+    cv.connect(w);
+    w.connect(ctx.destination);
+  }
   scheduleVoice(ctx, out, bufs, notes, dur, 0.02);
-  return (await ctx.startRendering()).getChannelData(0);
+  const b = await ctx.startRendering();
+  return [b.getChannelData(0), b.getChannelData(1)];
 }
 
 /**
