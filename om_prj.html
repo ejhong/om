@@ -703,6 +703,13 @@
                 <option value="2">2x</option>
               </select>
             </div>
+            <div class="settings-row">
+              <label>Voice</label>
+              <select class="speed-select" id="voiceSelect">
+                <option value="voice" selected>voice</option>
+                <option value="synth">synth</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -776,6 +783,7 @@
     let playedSegments = [];
     let volume = OM_DEFAULTS.defaultVolume; // dB
     let masterVolume = null;
+    let voiceMode = 'voice';  // the om sung by the voice (om_voice/), or by the synth
 
     // Offline audio player for pre-rendered audio (disabled for now - too slow)
     const USE_OFFLINE_RENDERING = false;
@@ -938,6 +946,9 @@
           }
         }
         const duration = Math.max(0.5, (baseDuration / Math.max(1, allNotes.length)) / playbackSpeed);
+        const bufs = voiceMode === 'voice' ? await loadVoice(type).catch(() => null) : null;
+        if (bufs) return playVoiceNote(bufs, note, duration, volume);
+        stopVoice();
         // Single click is 6dB quieter to match perceived playback level (playback has overlapping notes)
         currentSynthObj = createSynth(note, volume - 6);
         currentSynthObj.synth.triggerAttackRelease(note.frequency, duration, undefined, calculateVelocity(note));
@@ -1300,6 +1311,7 @@
       document.getElementById('playIcon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
 
       const totalDuration = baseDuration / playbackSpeed;
+      const bufs = voiceMode === 'voice' ? await loadVoice(type).catch(() => null) : null;
 
       if (USE_OFFLINE_RENDERING) {
         // Offline mode: render if needed, then play buffer
@@ -1317,13 +1329,14 @@
         const noteCount = allNotes.length;
         const noteDuration = totalDuration / noteCount;
         const noteSoundDuration = noteDuration * OM_DEFAULTS.overlapRatio;
+        if (bufs) Tone.Transport.schedule((time) => playOmVoice(bufs, allNotes, totalDuration, time, volume), 0);
 
         for (let i = startIndex; i < noteCount; i++) {
           const note = allNotes[i];
           const noteTime = (i - startIndex) * noteDuration;
 
           Tone.Transport.schedule((time) => {
-            playNoteScheduled(note, noteSoundDuration, time, volume);
+            if (!bufs) playNoteScheduled(note, noteSoundDuration, time, volume);
 
             Tone.Draw.schedule(() => {
               currentNoteIndex = i;
@@ -1365,6 +1378,7 @@
         Tone.Transport.cancel();
         Tone.Transport.position = 0;
       }
+      stopVoice();
 
       document.getElementById('playIcon').innerHTML = '<path d="M8 5v14l11-7z"/>';
       document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
@@ -1384,6 +1398,7 @@
         Tone.Transport.cancel();
         Tone.Transport.position = 0;
       }
+      stopVoice();
 
       document.getElementById('playIcon').innerHTML = '<path d="M8 5v14l11-7z"/>';
     }
@@ -1485,6 +1500,11 @@
       invalidateRender(); // Speed affects duration, need to re-render
     });
 
+    document.getElementById('voiceSelect').addEventListener('change', (e) => {
+      voiceMode = e.target.value;
+      if (isPlaying) stopPlayback();
+    });
+
     document.getElementById('volumeSlider').addEventListener('input', (e) => {
       volume = (e.target.value / 100) * 48 - 24; // Map 0-100 to -24 to +24 dB
       invalidateRender(); // Volume is baked into render
@@ -1507,6 +1527,8 @@
 
     async function doPlayTuningPreview(semitones) {
       await Tone.start();
+      const bufs = voiceMode === 'voice' && allNotes.length ? await loadVoice(type).catch(() => null) : null;
+      if (bufs) return playVoiceNote(bufs, { ...allNotes[0], trj: 0, voiceType: 'sng', articulation: 'sld' }, 0.4, volume - 6);
 
       // Stop any existing preview
       if (tuningTone) {
@@ -1585,6 +1607,7 @@
     document.getElementById('presetSelect').addEventListener('change', (e) => {
       resetPlayback();
       type = e.target.value;
+      loadVoice(type).catch(() => {});
       allNotes = omNotes(type, picks);
       groups = stepGroups(allNotes);
 

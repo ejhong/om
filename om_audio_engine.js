@@ -198,6 +198,144 @@ function parseOMInput(text) {
 }
 
 /**
+ * The voice: a clean note for each type and vowel (om_voice/<type>_<A|U|M>.wav, from om_voice.py), at the om's home
+ * (C4, fls C5), flat and looped. The om plays each vowel as one sound, bent along its line, its vbr notes with
+ * vibrato and each voice's note shaped its way. Without the files the om falls back to the synth.
+ */
+const VOICE = {
+  url: 'om_voice/',
+  home: { mdl: 60, fls: 72 },
+  vbr: { hz: 5.8, cents: 45, db: 1.5 },  // vibrato: rate, depth each way, and the swell with it
+  vowelDb: { A: 0, U: -2, M: -5 },        // the om's arc
+  xfade: 0.08,                            // seconds from vowel to vowel
+  edges: [0.06, 0.25],                    // the om's onset and release
+  style: {                                // each voice on the clean note: a flick up at its start (cents, s), an
+    sng: {},                              // accent (dB, s), a droop (cents) and a sag (dB) over the note
+    ydl: { flick: [120, 0.04] },
+    rap: { accent: [4, 0.07] },
+    tlk: { droop: -30, sag: -3 }
+  },
+  db: -17.5                               // at the page's top volume (24) its peaks are near -2 dBFS
+};
+const voiceBytes = {}, voiceDecoded = new WeakMap();
+let voiceNodes = [];
+
+// The type's notes, decoded in ctx (Tone's unless given); rejects if the files aren't there
+function loadVoice(type, ctx = Tone.getContext().rawContext) {
+  if (!voiceBytes[type]) voiceBytes[type] = Promise.all(['A', 'U', 'M'].map(v => fetch(`${VOICE.url}${type}_${v}.wav`)
+    .then(r => { if (!r.ok) throw new Error(`${r.status} ${r.url}`); return r.arrayBuffer(); })));
+  let m = voiceDecoded.get(ctx);
+  if (!m) voiceDecoded.set(ctx, m = {});
+  if (!m[type]) m[type] = voiceBytes[type].then(async bs => {
+    const [A, U, M] = await Promise.all(bs.map(b => ctx.decodeAudioData(b.slice(0))));
+    return { A, U, M };
+  });
+  return m[type];
+}
+
+function smooth(a, w) {  // moving average over w points, in place
+  const c = Float32Array.from(a), h = w >> 1;
+  for (let k = 0; k < a.length; k++) {
+    let s = 0, n = 0;
+    for (let j = Math.max(0, k - h); j <= Math.min(a.length - 1, k + h); j++) { s += c[j]; n++; }
+    a[k] = s / n;
+  }
+}
+
+// Notes sung by the voice into out, from t0 on ctx's clock over dur seconds, bent by bend (a place among the notes
+// to trj; the om's line unless given): a source per run of one vowel, crossfaded
+function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
+  const n = notes.length, nd = dur / n, R = 200, xf = Math.min(VOICE.xfade, nd), [on, off] = VOICE.edges;
+  const runs = [], nodes = [];
+  notes.forEach((nt, i) => {
+    const r = runs[runs.length - 1];
+    if (r && r.v === nt.section) r.b = i + 1;
+    else runs.push({ v: nt.section, a: i, b: i + 1 });
+  });
+  for (const r of runs) {
+    const ta = r.a ? r.a * nd - xf / 2 : 0, tb = r.b < n ? r.b * nd + xf / 2 : dur + off;
+    const len = Math.ceil((tb - ta) * R) + 1;
+    const cents = new Float32Array(len), db = new Float32Array(len), vib = new Float32Array(len);
+    for (let k = 0; k < len; k++) {
+      const t = ta + k / R, i = Math.max(0, Math.min(n - 1, Math.floor(t / nd))), nt = notes[i];
+      const s = Math.max(0, t - i * nd), u = Math.min(1, s / nd), st = VOICE.style[nt.voiceType] || {};
+      let c = 100 * (tuningOffset + nt.midi - VOICE.home[nt.register] + OM.tune * bend(t / nd - 0.5));
+      let d = VOICE.vowelDb[r.v] || 0;
+      if (st.flick) c += st.flick[0] * Math.exp(-s / st.flick[1]);
+      if (st.droop) c += st.droop * u;
+      if (st.accent) d += st.accent[0] * (1 - Math.exp(-s / 0.01)) * Math.exp(-s / st.accent[1]);
+      if (st.sag) d += st.sag * u;
+      cents[k] = c; db[k] = d; vib[k] = nt.articulation === 'vbr' ? 1 : 0;
+    }
+    smooth(cents, 3); smooth(db, 3); smooth(vib, 9);
+    const rate = new Float32Array(len), gain = new Float32Array(len);
+    for (let k = 0; k < len; k++) {
+      const t = ta + k / R, w = vib[k] * Math.sin(2 * Math.PI * VOICE.vbr.hz * t);
+      rate[k] = Math.pow(2, (cents[k] + w * VOICE.vbr.cents) / 1200);
+      let g = Math.pow(10, (db[k] + w * VOICE.vbr.db) / 20);
+      if (r.a) g *= Math.sin(Math.PI / 2 * Math.min(1, (t - ta) / xf));
+      else g *= Math.min(1, t / on);
+      if (r.b < n) g *= Math.cos(Math.PI / 2 * Math.max(0, (t - tb + xf) / xf));
+      else g *= Math.max(0, Math.min(1, 1 - (t - dur) / off));
+      gain[k] = g;
+    }
+    const src = ctx.createBufferSource(), g = ctx.createGain(), T = t0 + ta, D = (len - 1) / R;
+    src.buffer = bufs[r.v];
+    src.loop = true;
+    src.connect(g);
+    g.connect(out);
+    src.playbackRate.setValueCurveAtTime(rate, T, D);
+    g.gain.setValueCurveAtTime(gain, T, D);
+    src.start(T, (r.a * 0.37) % src.buffer.duration);
+    src.stop(T + D + 0.02);
+    nodes.push({ src, g });
+  }
+  return nodes;
+}
+
+// The voice's way out in Tone's context, at the page's volume; past the synth's limiter, which it doesn't need
+function voiceOut(volumeDb) {
+  const g = Tone.getContext().rawContext.createGain();
+  g.gain.value = Math.pow(10, (volumeDb + VOICE.db) / 20);
+  Tone.connect(g, Tone.getDestination());
+  return g;
+}
+
+// The om sung by the voice from time (Tone's clock); false if the type's voice isn't loaded
+function playOmVoice(bufs, notes, dur, time, volumeDb) {
+  voiceNodes.push(...scheduleVoice(Tone.getContext().rawContext, voiceOut(volumeDb), bufs, notes, dur, time));
+}
+
+// One note by the voice, at its own trj, now
+function playVoiceNote(bufs, note, dur, volumeDb) {
+  stopVoice();
+  const ctx = Tone.getContext().rawContext;
+  voiceNodes.push(...scheduleVoice(ctx, voiceOut(volumeDb), bufs, [note], dur, ctx.currentTime + 0.02, () => note.trj));
+}
+
+function stopVoice(fade = 0.05) {
+  const now = Tone.getContext().rawContext.currentTime;
+  for (const { src, g } of voiceNodes) {
+    try {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(g.gain.value, now);
+      g.gain.linearRampToValueAtTime(0, now + fade);
+      src.stop(now + fade + 0.01);
+    } catch (e) { /* already stopped */ }
+  }
+  voiceNodes = [];
+}
+
+// The notes sung by the voice offline, over dur seconds: a mono Float32Array at sr
+async function renderVoice(type, notes, dur, sr = 48000) {
+  const ctx = new OfflineAudioContext(1, Math.ceil((dur + VOICE.edges[1] + 0.1) * sr), sr);
+  const bufs = await loadVoice(type, ctx), out = ctx.createGain();
+  out.connect(ctx.destination);
+  scheduleVoice(ctx, out, bufs, notes, dur, 0.02);
+  return (await ctx.startRendering()).getChannelData(0);
+}
+
+/**
  * Create formant filters for A-U-M vowel character
  */
 function createFormantFilters(section) {
@@ -844,6 +982,13 @@ if (typeof module !== 'undefined' && module.exports) {
     OMAudioPlayer,
     OMOfflinePlayer,
     FORMANTS,
-    OM_DEFAULTS
+    OM_DEFAULTS,
+    VOICE,
+    loadVoice,
+    scheduleVoice,
+    playOmVoice,
+    playVoiceNote,
+    stopVoice,
+    renderVoice
   };
 }
