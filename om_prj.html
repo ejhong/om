@@ -777,7 +777,7 @@
 
     // ========== STATE ==========
     let type = null;  // the om's type: smad nndl grat meta
-    const picks = Object.fromEntries(OM.voices.map(v => [v, OM.home]));  // each voice's quadrant and sld or vbr
+    const picks = Object.fromEntries(OM.voices.map(v => [v, OM.states[v][0]]));  // each voice's quadrant and sld or vbr, at its base
     let groups = [];  // the om's steps: label, trj, first note, notes
     let allNotes = [];
     let isPlaying = false;
@@ -1233,8 +1233,8 @@
         ctx.fillText(g.label, offsetX + (g.start / maxIdx) * graphWidth, offsetY + 5);
       }
 
-      // Hz display above frame (offset right to make room for preset dropdown): the type's home as the page sings it, c3 or c4, tuned
-      const baseHz = noteHz(OM.notes[type][OM.voices[0]][OM.home].midi, 0);
+      // Hz display above frame (offset right to make room for preset dropdown): the type's pitch as the page sings it, c3 or c4, tuned
+      const baseHz = noteHz(OM.notes[type][OM.voices[0]][OM.states[OM.voices[0]][0]].midi, 0);
       ctx.font = '10px SF Mono, Monaco, monospace';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#8a7d6d';
@@ -1552,8 +1552,8 @@
       tuningEffects.forEach(e => e.dispose());
       tuningEffects = [];
 
-      // The type's home as the page sings it, tuned
-      const freq = noteHz(OM.notes[type][OM.voices[0]][OM.home].midi, 0);
+      // The type's pitch as the page sings it, tuned
+      const freq = noteHz(OM.notes[type][OM.voices[0]][OM.states[OM.voices[0]][0]].midi, 0);
 
       // Use FMSynth similar to tlk/mdl/sld voice
       tuningTone = new Tone.FMSynth({
@@ -1603,12 +1603,12 @@
       return gs;
     }
 
-    // A pick per voice: its quadrant of c4 and sld or vbr
+    // A pick per voice: its quadrant of c4 and sld or vbr, listed as its row, its base first
     for (const v of OM.voices) {
       const label = document.createElement('label');
       label.innerHTML = `<span style="color: ${NOTE_COLORS[v]}">${v}</span>`;
       const sel = document.createElement('select');
-      sel.innerHTML = OM.states.map(s => `<option value="${s}">${s}</option>`).join('');
+      sel.innerHTML = OM.states[v].map(s => `<option value="${s}">${s}</option>`).join('');
       sel.value = picks[v];
       sel.addEventListener('change', () => {
         picks[v] = sel.value;
