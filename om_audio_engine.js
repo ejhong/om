@@ -159,11 +159,12 @@ function glide(notes) {
   return notes;
 }
 
-// An om's notes in order: its type (smad nndl grat meta) and each voice's pick, {sng: 'fd.sld', ...}, home if unpicked
+// An om's notes in order, each step's voices in its own: its type (smad nndl grat meta) and each voice's pick, {sng: 'bu.sld', ...},
+// home if unpicked
 function omNotes(type, picks = {}) {
   const notes = [];
   for (const st of OM.steps) {
-    for (const v of OM.voices) {
+    for (const v of st.voices) {
       const s = st.turn[picks[v] || OM.home];
       notes.push(makeNote(OM.notes[type][v][s], st.trj, st.label, s.split('.')[0]));
     }

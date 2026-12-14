@@ -772,8 +772,8 @@
       sng: '#c0a0d0'   // light plum
     };
 
-    // The quadrants of c4 in the om's order, bu fu bd fd: the top row, then the bottom, of a 2x2 square
-    const QDRS = [...new Set(OM.states.map(s => s.split('.')[0]))];
+    // A quadrant of c4 in a 2x2 square: b f its columns, u d its rows, bu fu on top, bd fd below
+    const QPOS = q => [q[0] === 'f' ? 1 : 0, q[1] === 'd' ? 1 : 0];
 
     // ========== STATE ==========
     let type = null;  // the om's type: smad nndl grat meta
@@ -1150,14 +1150,14 @@
         const note = allNotes[i];
         const isCurrentNote = (isPlaying || hasSeeked) && i === currentNoteIndex;
         const x = offsetX + (i / Math.max(1, allNotes.length - 1)) * graphWidth - cell;
-        const q = QDRS.indexOf(note.qdr);
+        const [qx, qy] = QPOS(note.qdr);
 
         ctx.strokeStyle = '#c4bbb0';  // stone border
         ctx.lineWidth = 0.5;
         ctx.strokeRect(x, squareY, cell * 2, cell * 2);
         ctx.fillStyle = VOICE_COLORS[note.voiceType] || '#8a7d6d';
         ctx.globalAlpha = isCurrentNote ? 1.0 : 0.5;
-        ctx.fillRect(x + (q % 2) * cell, squareY + Math.floor(q / 2) * cell, cell, cell);
+        ctx.fillRect(x + qx * cell, squareY + qy * cell, cell, cell);
         ctx.globalAlpha = 1;
       }
 
