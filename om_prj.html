@@ -183,7 +183,7 @@
 
     .picks {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 6px 10px;
       margin-top: 8px;
       font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
@@ -804,8 +804,12 @@
       sng: '#c0a0d0'   // light plum
     };
 
-    // A quadrant of c4 in a 2x2 square: b f its columns, u d its rows, bu fu on top, bd fd below
-    const QPOS = q => [q[0] === 'f' ? 1 : 0, q[1] === 'd' ? 1 : 0];
+    // A note's c4 as its words spell it: oct, key and scl
+    const C4OF = w => w.match(/oct([+-]\d)\.key(\d)\.scl(\d)$/).slice(1);
+    // A voice's pick as its note spells it, sld or vbr and the c4, the words' tail as the panel writes them
+    const SPELL = (v, s) => OM.notes[Object.keys(OM.notes)[0]][v][s].words.split('.').slice(2).join('.');
+    const TONE = ['#5e5145', '#9a8a78', '#cbbfae'];  // a c4's oct key scl in its bar, dark to light
+    const FRAME_PAD = 40;  // the graph's frame around it, room on the left for the bars' key
 
     // ========== STATE ==========
     let type = null;  // the om's type: smad nndl grat meta
@@ -1040,7 +1044,7 @@
       }
       const offsetX = (canvasWidth - graphWidth) / 2;
       const offsetY = (canvasHeight - graphHeight) / 2 - 10;
-      const framePadding = 20;
+      const framePadding = FRAME_PAD;
       const frameTopPadding = 20;
       const frameX = offsetX - framePadding;
       const frameY = offsetY - frameTopPadding;
@@ -1110,12 +1114,12 @@
       };
 
       // Draw decorative frame around graph area
-      const framePadding = 20;
+      const framePadding = FRAME_PAD;
       const frameTopPadding = 20; // same as sides
       const frameX = offsetX - framePadding;
       const frameY = offsetY - frameTopPadding;
       const frameW = graphWidth + framePadding * 2;
-      const frameH = graphHeight + frameTopPadding + framePadding + 30; // extra for labels
+      const frameH = graphHeight + frameTopPadding + framePadding + 24; // extra for the bars
 
       // Subtle inner background
       ctx.fillStyle = '#f0ebe4';  // warm paper
@@ -1174,22 +1178,31 @@
       ctx.textAlign = 'right';
       ctx.fillText('C', offsetX - 8, baselineY + 3);
 
-      // Each note's quadrant of c4, filled in a small 2x2 square below the graph
-      const cell = Math.max(2, Math.min(5, graphWidth / Math.max(1, allNotes.length) / 2.5));
-      const squareY = offsetY + graphHeight + 14;
-
+      // Each note's c4 as its words spell it: a bar under the note from c2 up to c4, its oct's octave, then key8's and scl8's
+      const gap = graphWidth / Math.max(1, allNotes.length - 1);
+      const u = 11, bw = Math.max(3, Math.min(10, gap * 0.45)), foot = offsetY + graphHeight + 38;
+      ctx.font = '9px SF Mono, Monaco, monospace';
+      ctx.textAlign = 'left';
+      ['oct', 'key', 'scl'].forEach((r, k) => {  // the key, stacked as the bars stack them
+        const y = foot - 2 - k * 9;
+        ctx.fillStyle = TONE[k];
+        ctx.fillRect(offsetX - 35, y - 6, 5, 6);
+        ctx.fillStyle = '#8a7d6d';
+        ctx.fillText(r, offsetX - 28, y);
+      });
       for (let i = 0; i < allNotes.length; i++) {
-        const note = allNotes[i];
-        const isCurrentNote = (isPlaying || hasSeeked) && i === currentNoteIndex;
-        const x = offsetX + (i / Math.max(1, allNotes.length - 1)) * graphWidth - cell;
-        const [qx, qy] = QPOS(note.qdr);
-
-        ctx.strokeStyle = '#c4bbb0';  // stone border
-        ctx.lineWidth = 0.5;
-        ctx.strokeRect(x, squareY, cell * 2, cell * 2);
-        ctx.fillStyle = VOICE_COLORS[note.voiceType] || '#8a7d6d';
-        ctx.globalAlpha = isCurrentNote ? 1.0 : 0.5;
-        ctx.fillRect(x + qx * cell, squareY + qy * cell, cell, cell);
+        const note = allNotes[i], cur = (isPlaying || hasSeeked) && i === currentNoteIndex;
+        const [o, k, c] = C4OF(note.words), x = offsetX + i * gap - bw / 2;
+        ctx.globalAlpha = cur ? 1 : 0.85;
+        let y = foot;
+        [{ '+1': 2, '-1': 1, '-2': 0 }[o], k === '8' ? 1 : 0, c === '8' ? 1 : 0].forEach((p, j) => {
+          if (!p) return;
+          ctx.fillStyle = TONE[j];
+          ctx.fillRect(x, y - p * u + 1, bw, p * u - 1);
+          y -= p * u;
+        });
+        ctx.fillStyle = VOICE_COLORS[note.voiceType] || '#8a7d6d';  // its voice, a cap at c4
+        ctx.fillRect(x, foot - 2 * u - 2, bw, 2);
         ctx.globalAlpha = 1;
       }
 
@@ -1640,7 +1653,7 @@
       const label = document.createElement('label');
       label.innerHTML = `<span style="color: ${NOTE_COLORS[v]}">${v}</span>`;
       const sel = document.createElement('select');
-      sel.innerHTML = OM.states[v].map(s => `<option value="${s}">${s}</option>`).join('');
+      sel.innerHTML = OM.states[v].map(s => `<option value="${s}">${SPELL(v, s)}</option>`).join('');
       sel.value = picks[v];
       sel.addEventListener('change', () => {
         picks[v] = sel.value;
