@@ -47,28 +47,28 @@ const OM = {
    "label": "M1",
    "sound": "M",
    "trj": 0.2,
-   "voices": ["tlk", "ydl", "rap", "sng"],
+   "voices": ["ydl", "tlk", "sng", "rap"],
    "turn": {"bu.sld": "fu.vbr", "bu.vbr": "fu.sld", "bd.sld": "fd.vbr", "bd.vbr": "fd.sld", "fd.sld": "bd.vbr", "fd.vbr": "bd.sld", "fu.sld": "bu.vbr", "fu.vbr": "bu.sld"}
   },
   {
    "label": "M2",
    "sound": "M",
    "trj": 0.1,
-   "voices": ["ydl", "tlk", "sng", "rap"],
+   "voices": ["tlk", "ydl", "rap", "sng"],
    "turn": {"bu.sld": "bd.sld", "bu.vbr": "bd.vbr", "bd.sld": "bu.sld", "bd.vbr": "bu.vbr", "fd.sld": "fu.sld", "fd.vbr": "fu.vbr", "fu.sld": "fd.sld", "fu.vbr": "fd.vbr"}
   },
   {
    "label": "M3",
    "sound": "M",
    "trj": 0.1,
-   "voices": ["rap", "sng", "tlk", "ydl"],
+   "voices": ["sng", "rap", "ydl", "tlk"],
    "turn": {"bu.sld": "fd.sld", "bu.vbr": "fd.vbr", "bd.sld": "fu.sld", "bd.vbr": "fu.vbr", "fd.sld": "bu.sld", "fd.vbr": "bu.vbr", "fu.sld": "bd.sld", "fu.vbr": "bd.vbr"}
   },
   {
    "label": "M4",
    "sound": "M",
    "trj": 0.0,
-   "voices": ["sng", "rap", "ydl", "tlk"],
+   "voices": ["rap", "sng", "tlk", "ydl"],
    "turn": {"bu.sld": "bu.vbr", "bu.vbr": "bu.sld", "bd.sld": "bd.vbr", "bd.vbr": "bd.sld", "fd.sld": "fd.vbr", "fd.vbr": "fd.sld", "fu.sld": "fu.vbr", "fu.vbr": "fu.sld"}
   }
  ],
