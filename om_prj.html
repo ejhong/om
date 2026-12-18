@@ -807,6 +807,7 @@
     // A note's c4 as its words spell it: oct, key and scl
     const C4OF = w => w.match(/oct([+-]\d)\.key(\d)\.scl(\d)$/).slice(1);
     // A voice's pick as its note spells it, sld or vbr and the c4, the words' tail as the panel writes them
+    const VBR_WAVES = 4;  // a vibrato note's squiggle on the graph, about its 5.8 Hz over the note
     const SPELL = (v, s) => OM.notes[Object.keys(OM.notes)[0]][v][s].words.split('.').slice(2).join('.');
     const TONE = ['#5e5145', '#9a8a78', '#cbbfae'];  // a c4's oct key scl in its bar, dark to light
     const FRAME_PAD = 40;  // the graph's frame around it, room on the left for the bars' key
@@ -1236,10 +1237,20 @@
         const y = graphTrajectoryToY(note.bend);
 
         if (note.articulation === 'vbr') {
-          // Vibrato notes as circles
+          // Vibrato notes as a squiggle along the line, as wide as a solid note's band: VBR_WAVES waves across it
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
           ctx.beginPath();
-          ctx.arc(x, y, 4, 0, Math.PI * 2);
-          ctx.fill();
+          for (let k = 0; k <= 64; k++) {
+            const p = i - 0.4 + 0.8 * k / 64, wy = graphTrajectoryToY(line(p)) + 3.5 * Math.sin(2 * Math.PI * VBR_WAVES * k / 64);
+            if (k === 0) ctx.moveTo(placeX(p), wy);
+            else ctx.lineTo(placeX(p), wy);
+          }
+          ctx.stroke();
+          ctx.restore();
         } else {
           // Solid notes as bands along the line
           ctx.strokeStyle = color;
