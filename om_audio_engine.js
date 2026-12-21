@@ -172,7 +172,7 @@ function omNotes(type, picks = {}) {
   return glide(notes);
 }
 
-// An om as text, a line a step: A1: tlk_nrm.mdl.vbr.oct-1.key1.scl8[-0.7]
+// An om as text, a line a step: A1: sng_nrm.mdl.sld.oct+1.key1.scl1[-0.7]
 function omText(type, picks = {}) {
   const lines = {};
   for (const n of omNotes(type, picks)) (lines[n.group] = lines[n.group] || []).push(`${n.words}[${n.trj}]`);
