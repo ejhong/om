@@ -9,10 +9,10 @@ const OM = {
   "meta": ["opr", "fls"]
  },
  "states": {
-  "sng": ["bu.sld", "bu.vbr", "fd.sld", "fd.vbr", "bd.sld", "bd.vbr", "fu.sld", "fu.vbr"],
-  "ydl": ["fd.vbr", "fd.sld", "bu.vbr", "bu.sld", "fu.vbr", "fu.sld", "bd.vbr", "bd.sld"],
-  "rap": ["bd.vbr", "bd.sld", "fu.vbr", "fu.sld", "bu.vbr", "bu.sld", "fd.vbr", "fd.sld"],
-  "tlk": ["fu.sld", "fu.vbr", "bd.sld", "bd.vbr", "fd.sld", "fd.vbr", "bu.sld", "bu.vbr"]
+  "sng": ["fd.vbr", "fd.sld", "bu.vbr", "bu.sld", "fu.vbr", "fu.sld", "bd.vbr", "bd.sld"],
+  "ydl": ["bu.sld", "bu.vbr", "fd.sld", "fd.vbr", "bd.sld", "bd.vbr", "fu.sld", "fu.vbr"],
+  "rap": ["fu.sld", "fu.vbr", "bd.sld", "bd.vbr", "fd.sld", "fd.vbr", "bu.sld", "bu.vbr"],
+  "tlk": ["bd.vbr", "bd.sld", "fu.vbr", "fu.sld", "bu.vbr", "bu.sld", "fd.vbr", "fd.sld"]
  },
  "steps": [
   {
