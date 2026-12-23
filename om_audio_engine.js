@@ -126,19 +126,25 @@ function makeNote(n, trj, group, qdr = null) {
 }
 
 // The om's bend as one smooth line: a monotone cubic (pchip) through each step's trj at the step's middle note,
-// flat where steps repeat a trj and before the first middle and after the last; p is a place among the notes, 0 to n - 1
+// flat where steps repeat a trj and before the first middle and after the last; p is a place among the notes, 0 to n - 1.
+// Notes with their own len lie along it by their time: a step's notes, however many, on its one place in the tune
 function bendLine(notes) {
-  const ks = [];
+  const ks = [], own = notes[0]?.len != null, at = own ? notes.reduce((c, x) => [...c, c[c.length - 1] + x.len], [0]) : null;
+  const pl = p => {  // place p by time, still 0 to n - 1
+    const i = Math.max(0, Math.min(notes.length - 1, Math.floor(p + 0.5)));
+    return (at[i] + (p + 0.5 - i) * notes[i].len) / at[notes.length] * notes.length - 0.5;
+  };
   notes.forEach((n, i) => {
     const k = ks[ks.length - 1];
     if (k && k.group === n.group) k.n++;
     else ks.push({ group: n.group, p: i, n: 1, t: n.trj });
   });
-  const xs = ks.map(k => k.p + (k.n - 1) / 2), ys = ks.map(k => k.t), e = xs.length - 1;
+  const xs = ks.map(k => own ? (pl(k.p - 0.5) + pl(k.p + k.n - 0.5 - 1e-9)) / 2 : k.p + (k.n - 1) / 2), ys = ks.map(k => k.t), e = xs.length - 1;
   const h = xs.slice(1).map((x, k) => x - xs[k]), d = h.map((w, k) => (ys[k + 1] - ys[k]) / w);
   const m = xs.map((_, k) => k == 0 || k == e || d[k - 1] * d[k] <= 0 ? 0 :
     3 * (h[k - 1] + h[k]) / ((2 * h[k] + h[k - 1]) / d[k - 1] + (h[k] + 2 * h[k - 1]) / d[k]));
   return p => {
+    if (own) p = pl(p);
     if (p <= xs[0]) return ys[0];
     if (p >= xs[e]) return ys[e];
     let k = 0;
@@ -160,13 +166,17 @@ function glide(notes) {
 }
 
 // An om's notes in order, each step's voice: its type (smad nndl grat meta) and each voice's pick, {sng: 'bd.sld', ...},
-// its base, its row's first, if unpicked
-function omNotes(type, picks = {}) {
+// its base, its row's first, if unpicked; depth deep, each step's note again at half the time, and again, on the one tune (len),
+// and on the way back the shortest first, so the om reads the same both ways
+function omNotes(type, picks = {}, depth = 1) {
   const notes = [];
-  for (const st of OM.steps) {
+  for (const [k, st] of OM.steps.entries()) {
     for (const v of st.voices) {
       const s = st.turn[picks[v] || OM.states[v][0]];
-      notes.push(makeNote(OM.notes[type][v][s], st.trj, st.label, s.split('.')[0]));
+      for (let j = 0; j < depth; j++) {
+        const d = k < OM.steps.length / 2 ? j : depth - 1 - j;
+        notes.push(Object.assign(makeNote(OM.notes[type][v][s], st.trj, st.label, s.split('.')[0]), depth > 1 && { len: 2 ** -d, d }));
+      }
     }
   }
   return glide(notes);
@@ -250,23 +260,29 @@ function smooth(a, w) {  // moving average over w points, in place
 }
 
 // Notes sung by the voice into out, from t0 on ctx's clock over dur seconds, bent by bend (a place among the notes
-// to trj; the om's line unless given): a source per run of one vowel, crossfaded
+// to trj; the om's line unless given): a source per run of one vowel, crossfaded. Notes with their own len, a share of dur, and
+// maybe bufs are one voice held through them all: each source picks its loop up where the last one is in it, pulse on pulse
 function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
-  const n = notes.length, nd = dur / n, R = 200, xf = Math.min(VOICE.xfade, nd), [on, off] = VOICE.edges;
-  const runs = [], nodes = [];
+  const n = notes.length, nd = dur / n, R = 200, [on, off] = VOICE.edges, own = notes[0].len != null, sum = own && notes.reduce((x, y) => x + y.len, 0);
+  const ls = notes.map(x => own ? x.len / sum * dur : nd), ts = ls.map((_, i) => own ? ls.slice(0, i).reduce((x, y) => x + y, 0) : i * nd);
+  const xs = ls.map((l, i) => Math.min(VOICE.xfade, l, ls[i - 1] ?? l)), fd = x => own ? x * x : x;  // into each note; in step, the
+  // two add up as they are
+  const runs = [], nodes = [], lg = r => ts[r.b - 1] + ls[r.b - 1] - ts[r.a];  // a run's length
+  let was = null;  // the last source: its start, its place in its loop then, its rates
   notes.forEach((nt, i) => {
     const r = runs[runs.length - 1];
-    if (r && r.v === nt.section) r.b = i + 1;
-    else runs.push({ v: nt.section, a: i, b: i + 1 });
+    if (r && r.v === nt.section && r.bf === nt.bufs) r.b = i + 1;
+    else runs.push({ v: nt.section, bf: nt.bufs, a: i, b: i + 1 });
   });
+  if (own) runs.slice(1).forEach((r, i) => xs[r.a] = Math.min(VOICE.xfade, lg(runs[i]), lg(r)));  // however short its notes
   for (const r of runs) {
-    const ta = r.a ? r.a * nd - xf / 2 : 0, tb = r.b < n ? r.b * nd + xf / 2 : dur + off;
+    const xa = xs[r.a], xb = xs[r.b], ta = r.a ? ts[r.a] - xa / 2 : 0, tb = r.b < n ? ts[r.b] + xb / 2 : dur + off;
     const len = Math.ceil((tb - ta) * R) + 1;
     const cents = new Float32Array(len), db = new Float32Array(len), vib = new Float32Array(len);
     for (let k = 0; k < len; k++) {
-      const t = ta + k / R, i = Math.max(0, Math.min(n - 1, Math.floor(t / nd))), nt = notes[i];
-      const s = Math.max(0, t - i * nd), u = Math.min(1, s / nd), st = VOICE.style[nt.voiceType] || {};
-      let c = 100 * (SING + tuningOffset + nt.midi - VOICE.home[nt.register] + OM.tune * bend(t / nd - 0.5));
+      const t = ta + k / R, i = own ? Math.max(0, ts.findLastIndex(x => x <= t)) : Math.max(0, Math.min(n - 1, Math.floor(t / nd))), nt = notes[i];
+      const s = Math.max(0, t - ts[i]), u = Math.min(1, s / ls[i]), st = VOICE.style[nt.voiceType] || {};
+      let c = 100 * (SING + tuningOffset + nt.midi - VOICE.home[nt.register] + OM.tune * bend((own ? i + u : t / nd) - 0.5));
       let d = VOICE.vowelDb[r.v] || 0;
       if (st.flick) c += st.flick[0] * Math.exp(-s / st.flick[1]);
       if (st.droop) c += st.droop * u;
@@ -280,20 +296,27 @@ function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
       const t = ta + k / R, w = vib[k] * Math.sin(2 * Math.PI * VOICE.vbr.hz * t);
       rate[k] = Math.pow(2, (cents[k] + w * VOICE.vbr.cents) / 1200);
       let g = Math.pow(10, (db[k] + w * VOICE.vbr.db) / 20);
-      if (r.a) g *= Math.sin(Math.PI / 2 * Math.min(1, (t - ta) / xf));
+      if (r.a) g *= fd(Math.sin(Math.PI / 2 * Math.min(1, (t - ta) / xa)));
       else g *= Math.min(1, t / on);
-      if (r.b < n) g *= Math.cos(Math.PI / 2 * Math.max(0, (t - tb + xf) / xf));
+      if (r.b < n) g *= fd(Math.cos(Math.PI / 2 * Math.min(1, Math.max(0, (t - tb + xb) / xb))));
       else g *= Math.max(0, Math.min(1, 1 - (t - dur) / off));
       gain[k] = g;
     }
     const src = ctx.createBufferSource(), g = ctx.createGain(), T = t0 + ta, D = (len - 1) / R;
-    src.buffer = bufs[r.v];
+    src.buffer = (r.bf ?? bufs)[r.v];
+    let at = r.a * 0.37;
+    if (own && was) {
+      const k = (ta - was.ta) * R, h = Math.floor(k), q = was.rate;
+      at = was.at + (k - h) * q[h] / R;
+      for (let j = 0; j < h; j++) at += (q[j] + q[j + 1]) / 2 / R;
+    }
+    was = { ta, at, rate };
     src.loop = true;
     src.connect(g);
     g.connect(out);
     src.playbackRate.setValueCurveAtTime(rate, T, D);
     g.gain.setValueCurveAtTime(gain, T, D);
-    src.start(T, (r.a * 0.37) % src.buffer.duration);
+    src.start(T, at % src.buffer.duration);
     src.stop(T + D + 0.02);
     nodes.push({ src, g });
   }

@@ -257,6 +257,15 @@
       filter: brightness(1.3);
     }
 
+    .note-item.sub {  /* the note again, shorter: on one row under it */
+      display: inline-block;
+      padding: 1px 4px;
+    }
+
+    .note-item.sub:not(.sub + .sub) {
+      margin-left: 8px;
+    }
+
     .note-item.playing {
       filter: brightness(1.5);
       box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5);
@@ -689,6 +698,16 @@
             <option value="grat">grat</option>
             <option value="meta">meta</option>
           </select>
+          <select class="preset-select" id="nestSelect" title="the om in itself: each note again at half the length, this deep">
+            <option value="1">nest 1</option>
+            <option value="2">nest 2</option>
+            <option value="3">nest 3</option>
+            <option value="4" selected>nest 4</option>
+            <option value="5">nest 5</option>
+            <option value="6">nest 6</option>
+            <option value="7">nest 7</option>
+            <option value="8">nest 8</option>
+          </select>
         </div>
       </div>
       <!-- Player Controls Bar (YouTube style) -->
@@ -816,7 +835,9 @@
     let type = null;  // the om's type: smad nndl grat meta
     const picks = Object.fromEntries(OM.voices.map(v => [v, OM.states[v][0]]));  // each voice's quadrant and sld or vbr, at its base
     let groups = [];  // the om's steps: label, trj, first note, notes
+    let nest = 4;  // the om in itself: each step's note, then again at half its length, and again
     let allNotes = [];
+    let at = [0];  // where each note starts, a share of the om, and its end
     let isPlaying = false;
     let currentNoteIndex = 0;
     let playbackTimeout = null;
@@ -964,8 +985,10 @@
           item.className = 'note-item';
           item.dataset.index = g.start + k;
           item.style.color = NOTE_COLORS[note.voiceType] || NOTE_COLORS.tlk;
+          if (note.d) item.classList.add('sub');
           const bend = note.trj ? ` ${fmtTrj(note.trj)}` : '';
-          item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz</div>`;
+          if (note.d) item.textContent = `1/${2 ** note.d}`;  // the same note, shorter
+          else item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz</div>`;
           item.addEventListener('click', () => playSingleNote(note));
           panel.appendChild(item);
         });
@@ -1181,8 +1204,11 @@
 
       // Each note's c4 as its words spell it: a bar under the note from c2 up to c4, its oct's octave, then key8's and scl8's; each
       // note in the middle of its own cell
-      const gap = graphWidth / Math.max(1, allNotes.length), placeX = (p) => offsetX + (p + 0.5) * gap;
-      const u = 11, bw = Math.max(3, Math.min(10, gap * 0.45)), foot = offsetY + graphHeight + 38;
+      const cell = (i) => (at[i + 1] - at[i]) * graphWidth, placeX = (p) => {
+        const i = Math.max(0, Math.min(allNotes.length - 1, Math.floor(p + 0.5)));
+        return offsetX + at[i] * graphWidth + (p + 0.5 - i) * cell(i);
+      };
+      const u = 11, foot = offsetY + graphHeight + 38;
       ctx.font = '9px SF Mono, Monaco, monospace';
       ctx.textAlign = 'left';
       ['oct', 'key', 'scl'].forEach((r, k) => {  // the key, stacked as the bars stack them
@@ -1194,7 +1220,7 @@
       });
       for (let i = 0; i < allNotes.length; i++) {
         const note = allNotes[i], cur = (isPlaying || hasSeeked) && i === currentNoteIndex;
-        const [o, k, c] = C4OF(note.words), x = placeX(i) - bw / 2;
+        const [o, k, c] = C4OF(note.words), bw = Math.max(2, Math.min(10, cell(i) * 0.45)), x = placeX(i) - bw / 2;
         ctx.globalAlpha = cur ? 1 : 0.85;
         let y = foot;
         [{ '+1': 2, '-1': 1, '-2': 0 }[o], k === '8' ? 1 : 0, c === '8' ? 1 : 0].forEach((p, j) => {
@@ -1237,7 +1263,9 @@
         const y = graphTrajectoryToY(note.bend);
 
         if (note.articulation === 'vbr') {
-          // Vibrato notes as a squiggle along the line, as wide as a solid note's band: VBR_WAVES waves across it
+          // Vibrato notes as a squiggle along the line, as wide as a solid note's band: VBR_WAVES waves across it, fewer on
+          // a shorter one
+          const wv = Math.max(1, Math.round(VBR_WAVES * (note.len ?? 1)));
           ctx.save();
           ctx.strokeStyle = color;
           ctx.lineWidth = 2.5;
@@ -1245,7 +1273,7 @@
           ctx.lineJoin = 'round';
           ctx.beginPath();
           for (let k = 0; k <= 64; k++) {
-            const p = i - 0.4 + 0.8 * k / 64, wy = graphTrajectoryToY(line(p)) + 3.5 * Math.sin(2 * Math.PI * VBR_WAVES * k / 64);
+            const p = i - 0.4 + 0.8 * k / 64, wy = graphTrajectoryToY(line(p)) + 3.5 * Math.sin(2 * Math.PI * wv * k / 64);
             if (k === 0) ctx.moveTo(placeX(p), wy);
             else ctx.lineTo(placeX(p), wy);
           }
@@ -1284,15 +1312,20 @@
       ctx.textAlign = 'center';
 
       for (const g of groups) {  // over its notes' middle
-        ctx.fillText(g.label, placeX(g.start + (g.notes.length - 1) / 2), offsetY + 5);
+        ctx.fillText(g.label, offsetX + (at[g.start] + at[g.start + g.notes.length]) / 2 * graphWidth, offsetY + 5);
       }
 
-      // Hz display above frame (offset right to make room for preset dropdown): the type's pitch as the page sings it, c3 or c4, tuned
+      // Hz display above frame (offset right to make room for the type's and nest's menus): the type's pitch as the page sings it, c3 or c4, tuned
       const baseHz = noteHz(OM.notes[type][OM.voices[0]][OM.states[OM.voices[0]][0]].midi, 0);
       ctx.font = '10px SF Mono, Monaco, monospace';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#8a7d6d';
-      ctx.fillText(baseHz.toFixed(1) + ' Hz', frameX + 72, frameY - 11);
+      const menus = document.querySelector('.canvas-overlay').offsetWidth + 16, hz = baseHz.toFixed(1) + ' Hz';
+      if (menus + 60 + 50 * OM.voices.length < frameW) ctx.fillText(hz, frameX + menus, frameY - 11);
+      else {  // a phone: no room by the legend, in the frame's corner
+        ctx.textAlign = 'right';
+        ctx.fillText(hz, frameX + frameW - 14, frameY + frameH - 10);
+      }
 
       // Voice color legend above top right corner of frame
       const legendItems = OM.voices.map(v => ({ color: VOICE_COLORS[v], label: v }));
@@ -1341,7 +1374,7 @@
     }
 
     function updateTimeline() {
-      const progress = currentNoteIndex / allNotes.length * 100;
+      const progress = at[currentNoteIndex] * 100;
       document.getElementById('timelineProgress').style.width = `${progress}%`;
       document.getElementById('timelineHandle').style.left = `${progress}%`;
     }
@@ -1389,16 +1422,14 @@
         Tone.Transport.position = 0;
 
         const noteCount = allNotes.length;
-        const noteDuration = totalDuration / noteCount;
-        const noteSoundDuration = noteDuration * OM_DEFAULTS.overlapRatio;
         if (bufs) Tone.Transport.schedule((time) => playOmVoice(bufs, allNotes, totalDuration, time, volume, roomOn), 0);
 
         for (let i = startIndex; i < noteCount; i++) {
           const note = allNotes[i];
-          const noteTime = (i - startIndex) * noteDuration;
+          const noteTime = (at[i] - at[startIndex]) * totalDuration;
 
           Tone.Transport.schedule((time) => {
-            if (!bufs) playNoteScheduled(note, noteSoundDuration, time, volume);
+            if (!bufs) playNoteScheduled(note, (at[i + 1] - at[i]) * totalDuration * OM_DEFAULTS.overlapRatio, time, volume);
 
             Tone.Draw.schedule(() => {
               currentNoteIndex = i;
@@ -1419,7 +1450,7 @@
 
         Tone.Transport.start();
 
-        const remainingDuration = (noteCount - startIndex) * noteDuration;
+        const remainingDuration = (1 - at[startIndex]) * totalDuration;
         if (playbackTimeout) clearTimeout(playbackTimeout);
         playbackTimeout = setTimeout(() => {
           if (isPlaying) finishPlayback();
@@ -1487,7 +1518,7 @@
     function seekToPosition(e) {
       const rect = timeline.getBoundingClientRect();
       const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const noteIndex = Math.floor(percent * allNotes.length);
+      const noteIndex = allNotes.filter((_, i) => at[i + 1] <= percent).length;
 
       // Stop current playback
       if (isPlaying) {
@@ -1541,7 +1572,7 @@
       for (const g of groups.slice(1)) {
         const marker = document.createElement('div');
         marker.className = 'segment-marker';
-        marker.style.left = `${(g.start / allNotes.length) * 100}%`;
+        marker.style.left = `${at[g.start] * 100}%`;
         marker.dataset.label = g.label;
         timeline.appendChild(marker);
       }
@@ -1675,8 +1706,12 @@
     document.getElementById('presetSelect').addEventListener('change', (e) => {
       resetPlayback();
       type = e.target.value;
+      nest = +document.getElementById('nestSelect').value;
       if (voiceMode !== 'synth') loadVoice(type, voiceMode).catch(() => {});
-      allNotes = omNotes(type, picks);
+      allNotes = omNotes(type, picks, nest);
+      const sum = allNotes.reduce((x, n) => x + (n.len ?? 1), 0);
+      let x = 0;
+      at = [0, ...allNotes.map(n => (x += n.len ?? 1) / sum)];
       groups = stepGroups(allNotes);
 
       // Show full graph immediately
@@ -1691,6 +1726,10 @@
       // Scroll notes panel to top
       const notesPanelContent = document.getElementById('notesPanelContent');
       if (notesPanelContent) notesPanelContent.scrollTop = 0;
+    });
+
+    document.getElementById('nestSelect').addEventListener('change', () => {
+      document.getElementById('presetSelect').dispatchEvent(new Event('change'));
     });
 
     // ========== INIT ==========
