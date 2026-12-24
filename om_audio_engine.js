@@ -125,6 +125,34 @@ function makeNote(n, trj, group, qdr = null) {
   };
 }
 
+// A note on its graph, a ribbon along the line (Eugene 12-24): sld solid, its outline, vbr woven of strings, each a line of
+// points. at(s) is the line's point s along the note, 0 to 1; w its length, h half its height, per a wave's length, ph how far
+// the weave has slid, a turn a wave
+function ribbon(at, w, h, vbr, per, ph = 0) {
+  const wv = Math.max(1, Math.round(w / per)), m = 16 * wv, gap = Math.min(0.6, w * 0.05) / w, ps = [];
+  for (let j = 0; j <= m; j++) {
+    const s = j / m, q = gap + (1 - 2 * gap) * s, a = at(Math.max(0, q - 1e-3)), b = at(Math.min(1, q + 1e-3));
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    ps.push([...at(q), -dy / l, dx / l, s]);
+  }
+  const run = k => ps.map(([x, y, nx, ny, s]) => { const o = h * k(s); return [x + nx * o, y + ny * o]; });
+  if (!vbr) return [[...run(() => 1), ...run(() => -1).reverse()]];
+  const n = w > per ? 3 : 2;
+  return Array.from({ length: n }, (_, j) => run(s => Math.sin(2 * Math.PI * (wv * s + j / n) - ph)));
+}
+const ribbonH = (w, full, h) => Math.max(1.3, h * Math.min(1, w / full) ** 0.6);  // half its height, h from length full up: a nest's
+// levels step down with their length, gentler, so the least stay seen
+
+// A sounding vbr's slide: g holds the note and its start; its phase now, 0 at rest. At the voice's vibrato rate, as long as it
+// plays, 6 turns at least, whole ones, so it ends as it began
+function weave(g, key, playing) {
+  const t = performance.now() / 1000 * VOICE.vbr.hz;
+  if (key !== g.key || (playing && !g.end)) Object.assign(g, { key, t0: t, end: 6 });
+  if (playing) g.end = Math.max(6, Math.ceil(t - g.t0));
+  if (t - g.t0 >= g.end) g.end = 0;
+  return g.end ? 2 * Math.PI * (t - g.t0) : 0;
+}
+
 // The om's bend as one smooth line: a monotone cubic (pchip) through each step's trj at the step's middle note,
 // flat where steps repeat a trj and before the first middle and after the last; p is a place among the notes, 0 to n - 1.
 // Notes with their own len lie along it by their time: a step's notes, however many, on its one place in the tune

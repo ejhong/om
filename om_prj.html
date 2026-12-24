@@ -826,7 +826,7 @@
     // A note's c4 as its words spell it: oct, key and scl
     const C4OF = w => w.match(/oct([+-]\d)\.key(\d)\.scl(\d)$/).slice(1);
     // A voice's pick as its note spells it, sld or vbr and the c4, the words' tail as the panel writes them
-    const VBR_WAVES = 4;  // a vibrato note's squiggle on the graph, about its 5.8 Hz over the note
+    const WEAVE = {};  // the sounding vbr note's weave, sliding (the engine's weave)
     const SPELL = (v, s) => OM.notes[Object.keys(OM.notes)[0]][v][s].words.split('.').slice(2).join('.');
     const TONE = ['#5e5145', '#9a8a78', '#cbbfae'];  // a c4's oct key scl in its bar, dark to light
     const FRAME_PAD = 40;  // the graph's frame around it, room on the left for the bars' key
@@ -1249,6 +1249,7 @@
       }
 
       // Draw all notes on the line (always visible, highlight current)
+      let again = false;  // a weave sliding: drawn again next frame
       for (let i = 0; i < allNotes.length; i++) {
         const note = allNotes[i];
         const isCurrentNote = (isPlaying || hasSeeked) && i === currentNoteIndex;
@@ -1259,41 +1260,28 @@
         ctx.fillStyle = color;
         ctx.globalAlpha = isCurrentNote ? 1.0 : 0.7;
 
-        const x = placeX(i);
-        const y = graphTrajectoryToY(note.bend);
-
-        if (note.articulation === 'vbr') {
-          // Vibrato notes as a squiggle along the line, as wide as a solid note's band: VBR_WAVES waves across it, fewer on
-          // a shorter one
-          const wv = Math.max(1, Math.round(VBR_WAVES * (note.len ?? 1)));
-          ctx.save();
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2.5;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
+        // A ribbon along the line: sld solid, vbr woven of strings that slide as it sounds
+        const vbr = note.articulation === 'vbr', w = cell(i);
+        const slid = isCurrentNote ? weave(WEAVE, vbr ? note : null, isPlaying) : 0;
+        if (isCurrentNote && vbr && WEAVE.end) again = true;
+        for (const l of ribbon(s => { const p = i - 0.5 + (1 - 1e-6) * s; return [placeX(p), graphTrajectoryToY(line(p))]; },
+          w, ribbonH(w, 53, 10), vbr, 12, vbr ? slid : 0)) {
           ctx.beginPath();
-          for (let k = 0; k <= 64; k++) {
-            const p = i - 0.4 + 0.8 * k / 64, wy = graphTrajectoryToY(line(p)) + 3.5 * Math.sin(2 * Math.PI * wv * k / 64);
-            if (k === 0) ctx.moveTo(placeX(p), wy);
-            else ctx.lineTo(placeX(p), wy);
-          }
-          ctx.stroke();
-          ctx.restore();
-        } else {
-          // Solid notes as bands along the line
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 8;
-          ctx.beginPath();
-          for (let k = 0; k <= 8; k++) {
-            const p = i - 0.4 + 0.1 * k;
-            if (k === 0) ctx.moveTo(placeX(p), graphTrajectoryToY(line(p)));
-            else ctx.lineTo(placeX(p), graphTrajectoryToY(line(p)));
-          }
-          ctx.stroke();
+          l.forEach(([lx, ly], k) => k ? ctx.lineTo(lx, ly) : ctx.moveTo(lx, ly));
+          if (vbr) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.2;
+            ctx.lineJoin = 'round';
+            ctx.globalAlpha = isCurrentNote ? 1 : 0.85;
+            ctx.stroke();
+          } else ctx.fill();
         }
 
         ctx.globalAlpha = 1;
       }
+
+      cancelAnimationFrame(WEAVE.raf);
+      if (again) WEAVE.raf = requestAnimationFrame(drawVisualization);
 
       // Draw current position indicator
       if ((isPlaying || hasSeeked) && currentNoteIndex < allNotes.length) {
