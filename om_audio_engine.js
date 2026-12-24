@@ -165,7 +165,7 @@ function glide(notes) {
   return notes;
 }
 
-// An om's notes in order, each step's voice: its type (smad nndl grat meta) and each voice's pick, {sng: 'bd.sld', ...},
+// An om's notes in order, each step's voice: its type (smad nndl grat meta) and each voice's pick, {sng: 'bu.sld', ...},
 // its base, its row's first, if unpicked; depth deep, each step's note again at half the time, and again, on the one tune (len),
 // and on the way back the shortest first, so the om reads the same both ways
 function omNotes(type, picks = {}, depth = 1) {
@@ -182,7 +182,7 @@ function omNotes(type, picks = {}, depth = 1) {
   return glide(notes);
 }
 
-// An om as text, a line a step: A1: tlk_nrm.mdl.sld.oct-2.key8.scl8[-0.7]
+// An om as text, a line a step: A1: sng_nrm.mdl.sld.oct+1.key1.scl1[-0.7]
 function omText(type, picks = {}) {
   const lines = {};
   for (const n of omNotes(type, picks)) (lines[n.group] = lines[n.group] || []).push(`${n.words}[${n.trj}]`);
