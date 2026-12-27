@@ -10,8 +10,8 @@ const OM = {
  },
  "states": {
   "sng": ["fd.sld", "fd.vbr", "bu.sld", "bu.vbr", "fu.sld", "fu.vbr", "bd.sld", "bd.vbr"],
-  "ydl": ["fu.vbr", "fu.sld", "bd.vbr", "bd.sld", "fd.vbr", "fd.sld", "bu.vbr", "bu.sld"],
-  "rap": ["bu.vbr", "bu.sld", "fd.vbr", "fd.sld", "bd.vbr", "bd.sld", "fu.vbr", "fu.sld"],
+  "ydl": ["bu.vbr", "bu.sld", "fd.vbr", "fd.sld", "bd.vbr", "bd.sld", "fu.vbr", "fu.sld"],
+  "rap": ["fu.vbr", "fu.sld", "bd.vbr", "bd.sld", "fd.vbr", "fd.sld", "bu.vbr", "bu.sld"],
   "tlk": ["bd.sld", "bd.vbr", "fu.sld", "fu.vbr", "bu.sld", "bu.vbr", "fd.sld", "fd.vbr"]
  },
  "steps": [
@@ -26,14 +26,14 @@ const OM = {
    "label": "A2",
    "sound": "A",
    "trj": -0.1,
-   "voices": ["ydl"],
+   "voices": ["rap"],
    "turn": {"fd.sld": "bu.vbr", "fd.vbr": "bu.sld", "fu.sld": "bd.vbr", "fu.vbr": "bd.sld", "bu.sld": "fd.vbr", "bu.vbr": "fd.sld", "bd.sld": "fu.vbr", "bd.vbr": "fu.sld"}
   },
   {
    "label": "U1",
    "sound": "U",
    "trj": 0.0,
-   "voices": ["rap"],
+   "voices": ["ydl"],
    "turn": {"fd.sld": "bu.vbr", "fd.vbr": "bu.sld", "fu.sld": "bd.vbr", "fu.vbr": "bd.sld", "bu.sld": "fd.vbr", "bu.vbr": "fd.sld", "bd.sld": "fu.vbr", "bd.vbr": "fu.sld"}
   },
   {
@@ -54,14 +54,14 @@ const OM = {
    "label": "M2",
    "sound": "M",
    "trj": 0.1,
-   "voices": ["rap"],
+   "voices": ["ydl"],
    "turn": {"fd.sld": "fd.sld", "fd.vbr": "fd.vbr", "fu.sld": "fu.sld", "fu.vbr": "fu.vbr", "bu.sld": "bu.sld", "bu.vbr": "bu.vbr", "bd.sld": "bd.sld", "bd.vbr": "bd.vbr"}
   },
   {
    "label": "M3",
    "sound": "M",
    "trj": 0.1,
-   "voices": ["ydl"],
+   "voices": ["rap"],
    "turn": {"fd.sld": "fd.sld", "fd.vbr": "fd.vbr", "fu.sld": "fu.sld", "fu.vbr": "fu.vbr", "bu.sld": "bu.sld", "bu.vbr": "bu.vbr", "bd.sld": "bd.sld", "bd.vbr": "bd.vbr"}
   },
   {
