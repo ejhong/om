@@ -19,6 +19,7 @@ const OM = {
    "label": "A1",
    "sound": "A",
    "trj": -0.7,
+   "breath": "e",
    "voices": ["sng"],
    "turn": {"ub.sld": "ub.sld", "ub.vbr": "ub.vbr", "db.sld": "db.sld", "db.vbr": "db.vbr", "df.sld": "df.sld", "df.vbr": "df.vbr", "uf.sld": "uf.sld", "uf.vbr": "uf.vbr"}
   },
@@ -26,6 +27,7 @@ const OM = {
    "label": "A2",
    "sound": "A",
    "trj": -0.1,
+   "breath": "e",
    "voices": ["rap"],
    "turn": {"ub.sld": "df.vbr", "ub.vbr": "df.sld", "db.sld": "uf.vbr", "db.vbr": "uf.sld", "df.sld": "ub.vbr", "df.vbr": "ub.sld", "uf.sld": "db.vbr", "uf.vbr": "db.sld"}
   },
@@ -33,6 +35,7 @@ const OM = {
    "label": "U1",
    "sound": "U",
    "trj": 0.0,
+   "breath": "e",
    "voices": ["ydl"],
    "turn": {"ub.sld": "df.vbr", "ub.vbr": "df.sld", "db.sld": "uf.vbr", "db.vbr": "uf.sld", "df.sld": "ub.vbr", "df.vbr": "ub.sld", "uf.sld": "db.vbr", "uf.vbr": "db.sld"}
   },
@@ -40,6 +43,7 @@ const OM = {
    "label": "U2",
    "sound": "U",
    "trj": 0.2,
+   "breath": "e",
    "voices": ["tlk"],
    "turn": {"ub.sld": "ub.sld", "ub.vbr": "ub.vbr", "db.sld": "db.sld", "db.vbr": "db.vbr", "df.sld": "df.sld", "df.vbr": "df.vbr", "uf.sld": "uf.sld", "uf.vbr": "uf.vbr"}
   },
@@ -47,6 +51,7 @@ const OM = {
    "label": "M1",
    "sound": "M",
    "trj": 0.2,
+   "breath": "e",
    "voices": ["tlk"],
    "turn": {"ub.sld": "df.vbr", "ub.vbr": "df.sld", "db.sld": "uf.vbr", "db.vbr": "uf.sld", "df.sld": "ub.vbr", "df.vbr": "ub.sld", "uf.sld": "db.vbr", "uf.vbr": "db.sld"}
   },
@@ -54,6 +59,7 @@ const OM = {
    "label": "M2",
    "sound": "M",
    "trj": 0.1,
+   "breath": "e",
    "voices": ["ydl"],
    "turn": {"ub.sld": "ub.sld", "ub.vbr": "ub.vbr", "db.sld": "db.sld", "db.vbr": "db.vbr", "df.sld": "df.sld", "df.vbr": "df.vbr", "uf.sld": "uf.sld", "uf.vbr": "uf.vbr"}
   },
@@ -61,6 +67,7 @@ const OM = {
    "label": "M3",
    "sound": "M",
    "trj": 0.1,
+   "breath": "e",
    "voices": ["rap"],
    "turn": {"ub.sld": "ub.sld", "ub.vbr": "ub.vbr", "db.sld": "db.sld", "db.vbr": "db.vbr", "df.sld": "df.sld", "df.vbr": "df.vbr", "uf.sld": "uf.sld", "uf.vbr": "uf.vbr"}
   },
@@ -68,6 +75,7 @@ const OM = {
    "label": "M4",
    "sound": "M",
    "trj": 0.0,
+   "breath": "i",
    "voices": ["sng"],
    "turn": {"ub.sld": "df.vbr", "ub.vbr": "df.sld", "db.sld": "uf.vbr", "db.vbr": "uf.sld", "df.sld": "ub.vbr", "df.vbr": "ub.sld", "uf.sld": "db.vbr", "uf.vbr": "db.sld"}
   }

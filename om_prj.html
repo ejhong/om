@@ -681,7 +681,7 @@
         "Om is this imperishable word. Om is the universe, and this is the exposition of Om. The past, the present, and the future—all that was, all that is, all that will be—is Om. And whatever lies beyond in eternity, that too is Om."
         <span class="attribution">— Mandukya Upanishad</span>
       </div>
-      <a class="sha-link" href="https://blockstream.info/tx/8e15c1af695f866334a28b655c006a95cb363a8bd05d9ccc3e6aa3951498afba?expand">sha256:1349fc9c4a487b73d50527b941747c9cc0f0ae1c06c9a8c6e0234d09427ea971</a>
+      <a class="sha-link" href="https://blockstream.info/tx/fcf7aea57120849b99e3f2b272e6696620ed3f39877f8e2c9acf827237d8fe33?expand">sha256:0596850c00583efb79a01bb654dde987715f4ffdbfb83d5aa4f69e1f64112e4f</a>
     </div>
   </div>
 
@@ -988,7 +988,7 @@
           if (note.d) item.classList.add('sub');
           const bend = note.trj ? ` ${fmtTrj(note.trj)}` : '';
           if (note.d) item.textContent = `1/${2 ** note.d}`;  // the same note, shorter
-          else item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz</div>`;
+          else item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.silent ? 'inhale' : `${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz`}</div>`;
           item.addEventListener('click', () => playSingleNote(note));
           panel.appendChild(item);
         });
@@ -1000,6 +1000,7 @@
 
     // Single note playback (for clicking on notes)
     async function playSingleNote(note) {
+      if (note.silent) return;
       try {
         await Tone.start();
         if (currentSynthObj) {
@@ -1258,7 +1259,7 @@
         const color = VOICE_COLORS[note.voiceType] || '#8a7d6d';
 
         ctx.fillStyle = color;
-        ctx.globalAlpha = isCurrentNote ? 1.0 : 0.7;
+        ctx.globalAlpha = (isCurrentNote ? 1.0 : 0.7) * (note.silent ? 0.4 : 1);  // the inhale faint
 
         // A ribbon along the line: sld solid, vbr woven of strings that slide as it sounds
         const vbr = note.articulation === 'vbr', w = cell(i);
@@ -1272,7 +1273,7 @@
             ctx.strokeStyle = color;
             ctx.lineWidth = 1.2;
             ctx.lineJoin = 'round';
-            ctx.globalAlpha = isCurrentNote ? 1 : 0.85;
+            ctx.globalAlpha = (isCurrentNote ? 1 : 0.85) * (note.silent ? 0.4 : 1);
             ctx.stroke();
           } else ctx.fill();
         }
@@ -1417,7 +1418,7 @@
           const noteTime = (at[i] - at[startIndex]) * totalDuration;
 
           Tone.Transport.schedule((time) => {
-            if (!bufs) playNoteScheduled(note, (at[i + 1] - at[i]) * totalDuration * OM_DEFAULTS.overlapRatio, time, volume);
+            if (!bufs && !note.silent) playNoteScheduled(note, (at[i + 1] - at[i]) * totalDuration * OM_DEFAULTS.overlapRatio, time, volume);
 
             Tone.Draw.schedule(() => {
               currentNoteIndex = i;

@@ -121,6 +121,7 @@ function makeNote(n, trj, group, qdr = null) {
   return {
     words: n.words, voiceType, mode, register, articulation, qdr,
     midi: n.midi, noteName: n.note.replace(/-?\d+$/, o => +o + SING / 12), trj, group, section: group.charAt(0),
+    silent: OM.steps.some(s => s.label === group && s.breath === 'i'),  // the om's step riding the inhale (Eugene 12-28)
     frequency, startFrequency: frequency, endFrequency: frequency
   };
 }
@@ -287,10 +288,18 @@ function smooth(a, w) {  // moving average over w points, in place
   }
 }
 
+// The notes the voice sings, up to the inhale, and their time of dur
+function voiced(notes, dur) {
+  const k = notes.findIndex(n => n.silent), sum = ns => ns.reduce((x, n) => x + (n.len ?? 1), 0);
+  return k < 0 ? [notes, dur] : [notes.slice(0, k), dur * sum(notes.slice(0, k)) / sum(notes)];
+}
+
 // Notes sung by the voice into out, from t0 on ctx's clock over dur seconds, bent by bend (a place among the notes
 // to trj; the om's line unless given): a source per run of one vowel, crossfaded. Notes with their own len, a share of dur, and
 // maybe bufs are one voice held through them all: each source picks its loop up where the last one is in it, pulse on pulse
 function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
+  [notes, dur] = voiced(notes, dur);
+  if (!notes.length) return [];
   const n = notes.length, nd = dur / n, R = 200, [on, off] = VOICE.edges, own = notes[0].len != null, sum = own && notes.reduce((x, y) => x + y.len, 0);
   const ls = notes.map(x => own ? x.len / sum * dur : nd), ts = ls.map((_, i) => own ? ls.slice(0, i).reduce((x, y) => x + y, 0) : i * nd);
   const xs = ls.map((l, i) => Math.min(VOICE.xfade, l, ls[i - 1] ?? l)), fd = x => own ? x * x : x;  // into each note; in step, the
