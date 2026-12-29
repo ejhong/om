@@ -88,6 +88,8 @@
       font-size: 20px;
       font-weight: 700;
       letter-spacing: 0.5px;
+      color: inherit;
+      text-decoration: none;
     }
 
     .paper-link {
@@ -101,6 +103,11 @@
       color: var(--text-primary);
       text-decoration: underline;
       text-underline-offset: 3px;
+    }
+
+    .paper-link.on {
+      color: var(--text-primary);
+      font-weight: 600;
     }
 
     .top-links {
@@ -675,8 +682,8 @@
   <!-- Top Bar -->
   <div class="top-bar">
     <div class="title-row">
-      <div class="title">The OM Project</div>
-      <span class="top-links"><a class="paper-link" href="essay/">Essay</a><a class="paper-link" href="codex/">Codex</a><a class="paper-link" href="om_paper.html">Position paper</a></span>
+      <a class="title" href="./">The OM Project</a>
+      <span class="top-links"><a class="paper-link" href="essay/">Essay</a><a class="paper-link on" href="om_prj.html" aria-current="page">Player</a><a class="paper-link" href="codex/">Codex</a><a class="paper-link" href="om_paper.html">Paper</a></span>
     </div>
     <div class="sub-row">
       <div class="subtitle-quote">
