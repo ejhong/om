@@ -41,7 +41,7 @@ main{width:var(--w);margin:0 auto;position:relative;z-index:0}
 
 /* the screen */
 .cinema{position:relative;padding-top:30px}
-.glow{position:absolute;left:-9%;top:-1%;width:118%;height:112%;filter:blur(64px) saturate(1.35);opacity:.42;pointer-events:none;transition:opacity 1.6s;z-index:-1}
+.glow{position:absolute;left:-9%;top:14px;width:118%;height:auto;aspect-ratio:1.87;filter:blur(64px) saturate(1.35);opacity:.42;pointer-events:none;transition:opacity 1.6s;z-index:-1}
 .on .glow{opacity:.62}
 .screen{position:relative;aspect-ratio:16/9;background:#000;box-shadow:0 0 0 1px #ffffff0f,0 30px 90px #000a}
 .screen video{width:100%;height:100%;background:#000}
@@ -56,17 +56,18 @@ main{width:var(--w);margin:0 auto;position:relative;z-index:0}
 .play .dot{width:clamp(24px,2.7vw,40px);height:clamp(24px,2.7vw,40px);box-shadow:0 0 0 1px #ffd9b34d,0 0 34px 4px #d43a2280}
 .play:hover .dot{transform:scale(1.08);box-shadow:0 0 0 1px #ffd9b380,0 0 0 11px #d43a2238,0 0 46px 8px #d43a2299}
 
-.about{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 56px;padding:22px 0 0}
-h1,h2{font-size:42px;line-height:1.05;letter-spacing:-.014em}
-.meta{font-style:italic;color:var(--dim);margin-top:7px;font-size:17.5px}
-.about p+p{margin-top:9px}
-.fine{font-size:15.6px;line-height:1.42;color:var(--low)}
-.about .fine{margin-top:20px;max-width:23em}
+.cap{position:relative;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 48px;padding-top:17px}
+h1,h2{font-size:38px;line-height:1.08;letter-spacing:-.014em}
+.cap div{text-align:right}
+.cap p{font-size:19.5px;line-height:1.36}
+.meta{font-style:italic;color:var(--dim)}
+.cap .meta{font-size:17px;margin-top:2px}
+.more{font-style:italic;text-decoration:underline #6d6355 1px;text-underline-offset:.17em}
+.more:hover{text-decoration-color:var(--red);color:var(--pale)}
 
 /* the words */
-.words{padding-top:62px}
-.words h2,.next h2{font-size:33px}
-.lines{margin-top:18px;border-bottom:1px solid var(--rule)}
+.words{position:relative;padding-top:30px}
+.lines{margin-top:12px;border-bottom:1px solid var(--rule)}
 .lines li{display:grid;grid-template-columns:17px 88px minmax(0,1.35fr) minmax(0,1fr);gap:0 22px;align-items:center;border-top:1px solid var(--rule);padding:12px 14px 13px 6px;transition:background .5s}
 .lines .dot{width:13px;height:13px;margin:auto;padding:0}
 .lines .dot::after{content:'';position:absolute;inset:-15px;border-radius:50%}
@@ -80,17 +81,14 @@ h1,h2{font-size:42px;line-height:1.05;letter-spacing:-.014em}
 .lines .now{background:linear-gradient(90deg,#e3c68c1c,#e3c68c08 70%,#0000)}
 
 /* the next one */
-.next{padding:66px 0 0}
-.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.next{padding:62px 0 0}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .pics img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-.next .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 56px}
 footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;font-size:15px;color:var(--low);width:var(--w)}
 
 @media (max-width:900px){
   :root{--w:min(100vw - 40px,(100svh - 80px)*16/9)}
-  .about,.next .two{grid-template-columns:1fr;gap:14px}
-  .about .fine{max-width:none;margin-top:10px}
-  .about div:first-child{display:contents}.about h1{order:0}.about .meta{order:1;margin-top:-8px}.about div:last-child{order:2}.about .fine{order:3}
+  .cap{display:block;padding-top:14px}.cap div{text-align:left;margin-top:5px}
   .pics{grid-template-columns:1fr 1fr;gap:9px}
   .lines li{grid-template-columns:17px minmax(0,1fr);gap:3px 16px;padding:13px 4px 14px;align-items:start}
   .lines .dot{grid-row:1/4;margin:5px 0 0}
@@ -105,9 +103,9 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
   .screen{margin:0 -16px;box-shadow:none}
   .play span{gap:8px}
   .short{right:6px;bottom:2px;font-size:13.5px;gap:7px}.short .dot{width:9px;height:9px}
-  h1{font-size:34px}.words h2,.next h2{font-size:29px}
-  .about{padding-top:17px}
-  .words,.next{padding-top:44px}
+  h1,h2{font-size:32px}
+  .cap p{font-size:18px}.cap .meta{font-size:16.5px}
+  .next{padding-top:44px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -115,34 +113,24 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <body>
 <script src="https://theomproject.org/header.js" data-dark></script>
 <main>
-<section class="cinema" id="the-boy-and-death" aria-label="The Boy and Death, a film">
+<section class="film cinema" id="the-boy-and-death" aria-label="The Boy and Death, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
-    <video id="film" playsinline preload="none" poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38. Spoken in Sanskrit, with English subtitles in the picture.">
+    <video playsinline preload="none" poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38. Spoken in Sanskrit, with English subtitles in the picture.">
       <source src="the-boy-and-death.av1.mp4?v=1d" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
       <source src="the-boy-and-death.hevc.mp4?v=1d" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
-      <source src="the-boy-and-death.mp4?v=1d" type="video/mp4">
+      <source src="the-boy-and-death.mp4?v=1e" type="video/mp4">
       <a href="the-boy-and-death.mp4">Watch the film</a>
     </video>
-    <button class="play" id="play" aria-label="Play The Boy and Death, 2 minutes 38"><span><i class="dot"></i>Play</span></button>
-    <button class="short" id="short" aria-label="Play the 30-second version">or just 30 seconds<i class="dot"></i></button>
+    <button class="play" aria-label="Play The Boy and Death, 2 minutes 38"><span><i class="dot"></i>Play</span></button>
+    <button class="short" data-src="the-boy-and-death-30s.mp4?v=1" aria-label="Play the 30-second version">or just 30 seconds<i class="dot"></i></button>
   </div>
-  <div class="about dim">
-    <div>
-      <h1>The Boy and Death</h1>
-      <p class="meta">2 minutes 38, in Sanskrit with English subtitles</p>
-      <p class="fine">The pictures, the voices and the music were made with AI, mostly Midjourney, Seedance and ElevenLabs. The words weren’t. Every one of them is in the old text. The great Om near the end is a synthetic voice, built the way <a href="../essay/">the essay</a> describes.</p>
-    </div>
-    <div>
-      <p>A man is giving away everything he owns. “Who will you give me to?” asks his son, and he keeps asking, until his father loses his temper and says: to Death.</p>
-      <p>So the boy goes. Nobody’s home. He waits three nights at the door, and when Death comes back he’s ashamed to have kept a guest waiting, so he offers the boy three wishes. The third one is the trouble. The boy wants to know what happens when we die, and Death would rather give him elephants.</p>
-      <p>It’s one of the oldest stories about OM, from the <a href="../codex/katha-upanishad/">Katha Upanishad</a>, and it’s about 2,500 years old.</p>
-    </div>
+  <div class="cap dim">
+    <h1>The Boy and Death</h1>
+    <div><p>A boy waits three nights at Death’s door, and is told one word.</p>
+    <p class="meta">From the <a href="../codex/katha-upanishad/">Katha Upanishad</a>, in Sanskrit with subtitles. <button class="more" aria-expanded="false" aria-controls="words">Read the words</button></p></div>
   </div>
-</section>
-
-<section class="words dim" id="words">
-  <h2>What they say</h2>
+  <div class="words dim" id="words" hidden>
   <p class="meta">Press a red dot to hear the line.</p>
   <ol class="lines">
     <li data-a="15.4" data-z="25.2"><button class="dot" aria-label="Hear the boy ask his father"></button><span class="who">The boy</span><div><p class="sa" lang="sa">तत कस्मै मां दास्यसि</p><p class="tr" lang="sa-Latn">tata kasmai māṃ dāsyasi</p></div><p class="en">Father, who will you give me to?</p></li>
@@ -155,6 +143,7 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
     <li data-a="110.4" data-z="117.3"><button class="dot" aria-label="Hear the boy turn it all down"></button><span class="who">The boy</span><div><p class="sa" lang="sa">अपि सर्वं जीवितमल्पमेव तवैव वाहास्तव नृत्यगीते</p><p class="tr" lang="sa-Latn">api sarvaṃ jīvitam alpam eva tavaiva vāhās tava nṛtyagīte</p></div><p class="en">Even a whole life is short. Keep your horses. Keep your dancing and your song.</p></li>
     <li data-a="128.7" data-z="139.6"><button class="dot" aria-label="Hear Death say the word"></button><span class="who">Death</span><div><p class="sa" lang="sa">तत्ते पदं संग्रहेण ब्रवीम्योमित्येतत्</p><p class="tr" lang="sa-Latn">tat te padaṃ saṃgraheṇa bravīmy om ity etat</p></div><p class="en">Then I will tell you the word. It is Om.</p></li>
   </ol>
+  </div>
 </section>
 
 <section class="next dim" id="inside-an-om">
@@ -164,45 +153,47 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
     <img src="inside-light.jpg" width="1120" height="630" loading="lazy" alt="Under the sea at night, among countless dark silk bells, one is lit gold. Inside it a man on a patch of grass has opened his hands, and a small light drifts away from him">
     <img src="inside-surface.jpg" width="1120" height="630" loading="lazy" alt="Half under water, half above: below, hundreds of glowing bells; above, a plain of ribbed temple towers against a pink dawn">
   </div>
-  <div class="two">
-    <div><h2>Inside an OM</h2><p class="meta">Six minutes. Still being made.</p></div>
-    <div><p>A trip through one word, in a single shot. It starts at the bottom of the sea before dawn. Halfway there the choir stops, and you’re asked to sing. All of it is built in 3D, from code. These are the first pictures.</p></div>
-  </div>
+  <div class="cap"><h2>Inside an OM</h2><div><p>Six minutes inside one word.</p><p class="meta">Still being made.</p></div></div>
 </section>
 </main>
-<footer class="dim">© 2026 Eugene Jhong</footer>
+<footer class="dim">© 2026 Eugene Jhong. Made with AI (Midjourney, Seedance and ElevenLabs) and with code.</footer>
 <script>
-const $ = q => document.querySelector(q), film = $('#film'), box = $('.screen'), glow = $('.glow').getContext('2d'), rows = [...document.querySelectorAll('.lines li')], calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-let stop = 0, seen = true, cut = 'full'
-const cuts = { full: [...film.querySelectorAll('source')], short: [Object.assign(document.createElement('source'), { src: 'the-boy-and-death-30s.mp4?v=1', type: 'video/mp4' })] }
-const use = c => { if (cut !== c) { cut = c; film.replaceChildren(...cuts[c]); film.load() } }
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
+for (const el of document.querySelectorAll('.film')) {
+  const $ = q => el.querySelector(q), film = $('video'), box = $('.screen'), glow = $('.glow').getContext('2d'), rows = [...el.querySelectorAll('.lines li')], short = $('.short'), more = $('.more')
+  let stop = 0, seen = true, cut = 'full'
+  const cuts = { full: [...film.querySelectorAll('source')], short: short ? [Object.assign(document.createElement('source'), { src: short.dataset.src, type: 'video/mp4' })] : [] }
+  const use = c => { if (cut !== c) { cut = c; film.replaceChildren(...cuts[c]); film.load() } }
 
-// the room takes its light from the film
-const light = s => { try { glow.drawImage(s, 0, 0, 32, 18) } catch {} }
-const still = new Image(); still.onload = () => film.paused && light(still); still.src = 'the-boy-and-death.jpg'
-if (!calm) setInterval(() => film.paused || film.readyState < 2 || light(film), 110)
+  // the room takes its light from the film
+  const light = s => { try { glow.drawImage(s, 0, 0, 32, 18) } catch {} }
+  const still = new Image(); still.onload = () => film.paused && light(still); still.src = film.poster
+  if (!calm) setInterval(() => film.paused || film.readyState < 2 || light(film), 110)
+  const lights = () => { el.classList.toggle('playing', !film.paused); document.body.classList.toggle('on', !film.paused && seen) }
+  new IntersectionObserver(e => { seen = e[0].intersectionRatio > .5; film.paused || lights() }, { threshold: [0, .5, 1] }).observe(box)
 
-const lights = () => document.body.classList.toggle('on', !film.paused && seen)
-new IntersectionObserver(e => { seen = e[0].intersectionRatio > .5; lights() }, { threshold: [0, .5, 1] }).observe(box)
+  const open = () => { box.classList.add('shown'); film.controls = true }
+  const start = c => { stop = 0; use(c); open(); film.play(); film.focus({ preventScroll: true }) }
+  $('.play').onclick = () => start('full')
+  if (short) short.onclick = () => start('short')
+  film.onplay = () => { document.querySelectorAll('video').forEach(v => v === film || v.pause()); lights() }
+  film.onpause = lights
+  film.onended = () => { lights(); box.classList.remove('shown'); film.controls = false; film.load(); light(still) }
 
-function open() { box.classList.add('shown'); film.controls = true }
-const start = c => { stop = 0; use(c); open(); film.play(); film.focus({ preventScroll: true }) }
-$('#play').onclick = () => start('full')
-$('#short').onclick = () => start('short')
-film.onplay = film.onpause = lights
-film.onended = () => { lights(); box.classList.remove('shown'); film.controls = false; film.load(); light(still) }
-
-// one line at a time
-function mark() {
-  const t = film.currentTime, going = !film.paused
-  if (stop && t >= stop) { film.pause(); stop = 0 }
-  for (const r of rows) { const on = cut === 'full' && going && t >= r.dataset.a - .1 && t < +r.dataset.z; r.classList.toggle('now', on); r.firstChild.classList.toggle('go', on && !!stop) }
-}
-film.addEventListener('timeupdate', mark); film.addEventListener('pause', mark); film.addEventListener('seeking', () => { if (stop && Math.abs(film.currentTime - stop) > 30) stop = 0 })
-for (const r of rows) r.firstChild.onclick = () => {
-  if (r.firstChild.classList.contains('go')) return film.pause()
-  const a = +r.dataset.a, go = () => { film.currentTime = a; stop = +r.dataset.z; film.play() }
-  use('full'); open(); film.readyState ? go() : (film.addEventListener('loadedmetadata', go, { once: true }), film.load())
+  // the words, one line at a time
+  if (more) more.onclick = () => { const w = document.getElementById(more.getAttribute('aria-controls')); w.hidden = !w.hidden; more.setAttribute('aria-expanded', !w.hidden); more.textContent = w.hidden ? 'Read the words' : 'Hide the words'; w.hidden || w.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }) }
+  const mark = () => {
+    const t = film.currentTime, going = !film.paused
+    if (stop && t >= stop) { film.pause(); stop = 0 }
+    for (const r of rows) { const on = cut === 'full' && going && t >= r.dataset.a - .1 && t < +r.dataset.z; r.classList.toggle('now', on); r.firstChild.classList.toggle('go', on && !!stop) }
+  }
+  for (const e of ['timeupdate', 'pause']) film.addEventListener(e, mark)
+  film.addEventListener('seeking', () => { if (stop && Math.abs(film.currentTime - stop) > 30) stop = 0 })
+  for (const r of rows) r.firstChild.onclick = () => {
+    if (r.firstChild.classList.contains('go')) return film.pause()
+    const a = +r.dataset.a, go = () => { film.currentTime = a; stop = +r.dataset.z; film.play() }
+    use('full'); open(); film.readyState ? go() : (film.addEventListener('loadedmetadata', go, { once: true }), film.load())
+  }
 }
 </script>
 </body>
