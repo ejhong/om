@@ -221,7 +221,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float d=smoothstep(-1.45,.5,A);vec3 c;
     el(arc, 'path', { d: line(x, y, .5, 3.5), fill: 'none', stroke: '#ffe9c6', 'stroke-opacity': .5, 'stroke-width': 1.3 });
     el(arc, 'path', { d: line(x, y, 3.55, 8.5), fill: 'none', stroke: '#ffe9c6', 'stroke-opacity': .6, 'stroke-width': 1.3, 'stroke-dasharray': '1 6', 'stroke-linecap': 'round' });
     path = el(arc, 'path', { fill: 'none', stroke: '#fff0cf', 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-    ls = [...SEC].map((c, i) => el(arc, 'text', { x: x(i + 1), y: Q - 13, 'text-anchor': 'middle' }, c));
+    ls = [...SEC.slice(0, 4), 'breathe in'].map((c, i) => el(arc, 'text', { x: x(i < 4 ? i + 1 : 6.5), y: Q - 13, 'text-anchor': 'middle' }, c));  // the way back no letters, one breath
     sun = el(arc, 'circle', { r: 4, fill: '#fff6e0' });
     const b = $('#hear'); b.style.left = '26px'; b.style.top = `${hy}px`;
     el(arc, 'text', { x: 46, y: hy - 9 }, 'home');
@@ -236,7 +236,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float d=smoothstep(-1.45,.5,A);vec3 c;
     }
     sun.setAttribute('cx', S.x(u)); sun.setAttribute('cy', S.y(b)); sun.setAttribute('opacity', b < .06 ? .95 : 0);
     path.setAttribute('d', S.play ? line(S.x, S.y, .5, Math.min(u, 3.5), 60) : '');
-    ls.forEach((e, i) => e.setAttribute('fill-opacity', S.play && Math.floor(u + .5) === i + 1 ? 1 : i >= VOX ? .5 : .78));
+    ls.forEach((e, i) => e.setAttribute('fill-opacity', S.play && Math.min(5, Math.floor(u + .5)) === i + 1 ? 1 : i >= VOX ? .5 : .78));
   }
   size();
   addEventListener('resize', size);
@@ -283,8 +283,9 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
   el(s, 'path', { d: line(X, Y, 3.58, 8.6), fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-dasharray': '.1 5' });
   [...SEC].forEach((c, i) => {
     el(s, 'circle', { cx: X(i + 1), cy: Y(bend(i + 1)), r: 4, fill: i >= VOX ? '#faf7f2' : INK, stroke: INK, 'stroke-width': 1.5 });
-    el(s, 'text', { x: X(i + 1), y: 180, 'text-anchor': 'middle', 'fill-opacity': i >= VOX ? .5 : 1 }, c);
+    if (i < 4) el(s, 'text', { x: X(i + 1), y: 180, 'text-anchor': 'middle', 'fill-opacity': i >= VOX ? .5 : 1 }, c);
   });
+  el(s, 'text', { x: X(6.5), y: 180, 'text-anchor': 'middle', 'fill-opacity': .5 }, 'breathe in');
   const p = el(s, 'circle', { r: 7.5, fill: '#e59a35', stroke: '#fff6e2', 'stroke-width': 1.5, opacity: 0 });
   press(dot(f, `${10 / 3.5}%`, `${hy / 1.86}%`, 'Hear the bend'), 0, off => sing({ kind: 0, plan: [0, 0, 1, 0], T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); p.setAttribute('cy', Y(bend(u))); }, done: () => { off(); p.setAttribute('opacity', 0); } }));
 })();
