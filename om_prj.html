@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="night">
 <head>
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-HM4DHK3XSL"></script>
@@ -22,10 +22,21 @@
   <meta property="og:image" content="https://theomproject.org/og.jpg">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1260">
-  <meta property="og:image:alt" content="The OM Player, beside an OM drawn as eight squares, each turned inside the last, with a red dot in the middle">
+  <meta property="og:image:alt" content="The OM Player, beside an OM drawn as eight squares, each turned inside the last, drawn in lines of light around a pale dot">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://theomproject.org/og.jpg">
-  <meta name="theme-color" content="#e0dbd4">
+  <meta name="theme-color" content="#151311">
+  <script>
+    const root = document.documentElement, dark = () => root.classList.contains('night');
+    const shade = v => {  // dark or light, its bars too
+      root.classList.toggle('night', v);
+      document.querySelector('meta[name=theme-color]').content = v ? '#151311' : '#e0dbd4';
+      document.querySelector('site-header')?.toggleAttribute('dark', v);
+    };
+    const LOOK = [true, false];  // sung dark, silent light, until changed
+    try { [localStorage.sung, localStorage.silent].forEach((v, i) => { if (v) LOOK[i] = v === 'dark'; }); } catch (e) { /* private */ }
+    shade(LOOK[0]);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
@@ -35,6 +46,7 @@
   <script src="om_seal.js"></script>
   <style>
     :root {
+      color-scheme: light;
       --paper: #faf7f2; --ink: #262320; --text: #3a3632; --soft: #776a5a; --faint: #a4988a; --rule: #e0dbd4; --red: #c0321c; --glow: rgba(192, 50, 28, .18);
       --smad: #a93620; --nndl: #3d7a68; --grat: #2b5079; --meta: #a97216;
       --serif: 'Sorts Mill Goudy', 'Goudy Old Style', Georgia, serif;
@@ -42,11 +54,12 @@
       --s: min(464px, 57vh);
     }
     .night {
+      color-scheme: dark;
       --paper: #151311; --ink: #f6eee0; --text: #e2d7c5; --soft: #a99c88; --faint: #7a6f61; --rule: #2e2a25; --red: #f3e9d6; --glow: rgba(243, 233, 214, .16);
       --smad: #ef7a58; --nndl: #8fcdb4; --grat: #8fb8e6; --meta: #f0c468;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { background: var(--paper); transition: background .7s; }
+    html { background: var(--paper); transition: background .5s; }
     body { color: var(--text); font: 11px/1.5 var(--mono); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
     button, input, textarea { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; outline: 0; }
     button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -63,7 +76,7 @@
     #seal i:nth-of-type(1) { right: 100%; top: 0; margin-right: 10px; } #seal i:nth-of-type(2) { left: 100%; top: 0; margin-left: 10px; }
     #seal i:nth-of-type(3) { left: 100%; bottom: 0; margin-left: 10px; } #seal i:nth-of-type(4) { right: 100%; bottom: 0; margin-right: 10px; }
 
-    /* every red dot is a sound; at night, a moon */
+    /* every red dot plays; in the dark, a moon */
     .dot { position: absolute; left: 50%; top: 50%; width: var(--d, 17px); height: var(--d, 17px); margin: calc(var(--d, 17px) / -2) 0 0 calc(var(--d, 17px) / -2); border-radius: 50%; background: var(--red); transition: width .3s, height .3s, margin .3s, box-shadow .2s, background .5s; }
     button.dot::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; }
     .dot:hover, .om:hover .dot, li button:hover .dot { box-shadow: 0 0 0 6px var(--glow); }
@@ -109,7 +122,8 @@
     #line .dot { left: 9px; top: 45%; }
     #opts { grid-area: opts; display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 10px; }
     #opts label { display: flex; align-items: center; gap: 8px; color: var(--faint); }
-    .night .snd { opacity: .35; }
+    .hush .snd { opacity: .35; }
+    #opts .look { margin-left: auto; }
     input[type=range] { -webkit-appearance: none; appearance: none; width: 76px; height: 13px; cursor: pointer; background: linear-gradient(var(--faint), var(--faint)) center / 100% 1px no-repeat; }
     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 9px; border-radius: 50%; background: var(--soft); }
     input[type=range]::-moz-range-thumb { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--soft); }
@@ -122,6 +136,7 @@
     .om .s { position: relative; display: block; aspect-ratio: 1; --d: 13px; }
     .om .n { display: block; font-size: 20px; line-height: 1.2; color: var(--ink); margin-top: 11px; }
     .om .f { display: block; font-size: 15.5px; line-height: 1.3; font-style: italic; color: var(--soft); }
+    #lib .om + .om { margin-top: 28px; }
     #lib ul { list-style: none; margin-top: 11px; }
     #lib li, #lib li button { display: flex; align-items: center; gap: 10px; font: italic 16.5px/1.2 var(--serif); color: var(--faint); }
     #lib li { padding: 4px 0; }
@@ -142,7 +157,7 @@
       #seal i { display: none; }
       #nm { font-size: 42px; margin-top: 0; }
       #line { height: 118px; margin-top: 10px; }
-      #opts { gap: 4px 22px; margin-top: 6px; }
+      #opts { gap: 4px 22px; margin-top: 6px; } #opts .look { margin-left: 0; }
       #ad { margin-top: 26px; }
       #adr { font-size: 16px; }
       #score { grid-template-columns: 22px minmax(0, 1fr) 2px repeat(8, minmax(0, 1fr)); gap: 9px 3px; margin-top: 22px; }
@@ -159,7 +174,8 @@
   </style>
 </head>
 <body>
-  <script src="https://theomproject.org/header.js"></script>
+  <script src="https://theomproject.org/header.js" data-dark></script>
+  <script>shade(dark());</script>
   <main>
     <section id="om">
       <div id="seal"><canvas></canvas><button class="dot" aria-label="play"></button></div>
@@ -194,7 +210,7 @@ const TY = Object.keys(OM.types), calm = matchMedia('(prefers-reduced-motion: re
 
 let L = omRead('smad6600x8'), n = DEEP, ns, at, bend;  // the om: its levels and how many are used; its notes, where each starts (0 to 1), its bend there
 let sel = { k: 0, d: -1 }, over = null;  // the note picked in the score, d -1 every level's; the one under the pointer
-let night = false, speed = 1, vol = OM_DEFAULTS.defaultVolume, who = 'voice', room = true, C;
+let night, hush = false, speed = 1, vol = OM_DEFAULTS.defaultVolume, who = 'voice', room = true, C;
 let run = null, t = null, T = 6, end = null, raf = 0;  // its clock while it plays; its time, null at rest; its length; when it ended, held
 let rest = 0, grown = 0, seen = [], born = L.map(() => [0, 0, 0, 0]);  // when it came to rest; when the last bloom is over; what's drawn, and since when
 const BLOOM = 0.45, LET = [1, 0.05, 0.5];  // a petal's opening; a sung om let go: after, a level apart, each
@@ -210,20 +226,20 @@ const out = (k, d) => k * n + d, back = (k, d) => (7 - k) * n + n - 1 - d;  // a
 const same = f => { const v = L.slice(0, n).map(f); return v.every(x => x === v[0]) ? v[0] : null; };  // what every level has
 const lvs = () => sel.d < 0 ? L.slice(0, n) : [L[sel.d]];  // the levels picked
 
-// ---- how a petal stands: opening as its note is made, turned inside out on the way back; lit while it sounds, or at night is felt
+// ---- how a petal stands: opening as its note is made, turned inside out on the way back; lit while it sounds, or in silence is felt
 function stand(k, d) {
   const c = L[d].c[k], hot = over?.k === k && (over.d === d || over.d < 0) ? 0.55 : 0;
   if (t == null) { const open = calm ? 1 : ease((clock() - born[d][k]) / BLOOM); return { k: c, lit: hot, open, made: open, ph: 0 }; }
   const i = out(k, d), j = back(k, d), [a, b, a1, b1] = [at[i], at[i + 1], at[j], at[j + 1]].map(s => s * T), hz = VOICE.vbr.hz;
   const glow = (x, y) => t < x ? 0 : t < y ? 1 : Math.exp((y - t) / 0.22);
   const slid = (x, y) => t < x ? 0 : Math.min(Math.max(1, Math.ceil((y - x) * hz)), (t - x) * hz);  // to a whole stripe
-  const open = ease((t - a) / clamp(b - a, 0.16, 0.45)), let_ = end != null && !night ? 1 - ease((t - end - LET[0] - (n - 1 - d) * LET[1]) / LET[2]) : 1;
+  const open = ease((t - a) / clamp(b - a, 0.16, 0.45)), let_ = end != null && !hush ? 1 - ease((t - end - LET[0] - (n - 1 - d) * LET[1]) / LET[2]) : 1;
   const q = ease((t - a1) / clamp(b1 - a1, 0.2, 0.7)) * let_, kk = q >= 0.5 ? c ^ 3 : c;
-  let lit = night ? 0.8 * Math.max(glow(a, b), glow(a1, b1)) : ns[i].silent ? 0 : glow(a, b);
-  if (night && end != null) lit = 0.16 + 0.14 * Math.sin((t - end) * 1.1);  // what stays, breathing
+  let lit = hush ? 0.8 * Math.max(glow(a, b), glow(a1, b1)) : ns[i].silent ? 0 : glow(a, b);
+  if (hush && end != null) lit = 0.16 + 0.14 * Math.sin((t - end) * 1.1);  // what stays, breathing
   lit = Math.max(hot, lit);
   return { k: kk, lit: lit < 0.02 ? 0 : lit, made: calm ? +(open > 0) : open, open: calm ? +(open > 0) : q > 0 && q < 1 ? Math.abs(Math.cos(Math.PI * q)) : open,
-    ph: calm || !(kk & 1) ? 0 : kk === c ? (night || !ns[i].silent ? slid(a, b) : 0) : night ? slid(a1, b1) : 0 };
+    ph: calm || !(kk & 1) ? 0 : kk === c ? (hush || !ns[i].silent ? slid(a, b) : 0) : hush ? slid(a1, b1) : 0 };
 }
 
 function fit(cv) {  // a canvas at its size on the page
@@ -234,7 +250,7 @@ function fit(cv) {  // a canvas at its size on the page
   g.clearRect(0, 0, w, h);
   return [g, w, h];
 }
-const inks = () => { const s = getComputedStyle(document.documentElement); C = Object.fromEntries(['paper', 'text', 'soft', 'faint', 'red', 'serif', ...TY].map(k => [k, s.getPropertyValue('--' + k).trim()])); };
+const inks = () => { const s = getComputedStyle(root); night = dark(); C = Object.fromEntries(['paper', 'text', 'soft', 'faint', 'red', 'serif', ...TY].map(k => [k, s.getPropertyValue('--' + k).trim()])); };
 
 function drawSeal() {
   const [g, w] = fit($('#seal canvas'));
@@ -259,8 +275,8 @@ function drawLine() {
     const bk = m.back, d = m.d ?? 0, k = bk ? 7 - Math.floor(i / n) : Math.floor(i / n), [A, B] = ends(at[i], at[i + 1]), vx = B[0] - A[0], vy = B[1] - A[1], l = Math.hypot(vx, vy);
     const u = bk ? -1 : 1, top = [(A[0] + B[0]) / 2 + u * vy / 2, (A[1] + B[1]) / 2 - u * vx / 2], c = L[d].c[k], s = stand(k, d), on = t == null || !bk;
     const open = on ? s.made : ease((t - at[i] * T) / 0.2);
-    const lit = on ? (t == null || t < at[back(k, d)] * T ? s.lit : 0) : night && t >= at[i] * T ? 0.8 * Math.exp(Math.min(0, at[i + 1] * T - t) / 0.22) : 0;
-    g.globalAlpha = night || !m.silent ? 1 : 0.42;
+    const lit = on ? (t == null || t < at[back(k, d)] * T ? s.lit : 0) : hush && t >= at[i] * T ? 0.8 * Math.exp(Math.min(0, at[i + 1] * T - t) / 0.22) : 0;
+    g.globalAlpha = hush || !m.silent ? 1 : 0.42;
     if (l < 1.6) { g.fillStyle = D[L[d].t]; g.globalAlpha *= 0.5 * open; g.fillRect(Math.min(A[0], B[0]), Math.min(A[1], top[1]), Math.max(0.5, l), Math.abs(A[1] - top[1])); }
     else petal(g, top, bk ? B : A, bk ? A : B, bk ? c ^ 3 : c, L[d].t, { night, open, lit, ph: bk ? 0 : s.ph, gap: 0.8 });
   });
@@ -268,15 +284,15 @@ function drawLine() {
   if (!night) cloth(g);
   g.strokeStyle = C.text; g.lineWidth = 1.1; g.lineJoin = 'round';  // the bend
   for (const [a, b] of [[0, 0.5], [0.5, 1]]) {
-    g.globalAlpha = a || night ? 0.55 : 0.9; g.beginPath();
+    g.globalAlpha = a || hush ? 0.55 : 0.9; g.beginPath();
     for (let q = 0; q <= 240; q++) g.lineTo(...P(a + (b - a) * q / 240));
     g.stroke();
   }
   g.fillStyle = C.soft; g.textAlign = 'center'; g.font = `italic 16px ${C.serif}`;
-  OUT.forEach((st, k) => words(st.label, (k + 0.5) / 8, night || st.breath === 'e'));
-  words('inhale', 0.75, night);
+  OUT.forEach((st, k) => words(st.label, (k + 0.5) / 8, hush || st.breath === 'e'));
+  words('inhale', 0.75, hush);
   if (t != null && end == null) {  // the voice, a sun; the breath, a moon
-    const s = clamp(t / T), [x, y] = P(s), on = !night && s < 3 / 8;
+    const s = clamp(t / T), [x, y] = P(s), on = !hush && s < 3 / 8;
     g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fillStyle = on ? '#e59a35' : C.paper; g.fill();
     g.strokeStyle = on ? '#fff6e2' : night ? D.lit : '#e59a35'; g.lineWidth = 1.5; g.stroke();
   }
@@ -290,7 +306,7 @@ function tick() {
     if (t >= T + 0.7) { halt(); run = null; end = t; rest = clock(); }
   } else if (end != null) {  // done: a silent one stays; a sung one lets go
     t = end + Math.min(60, clock() - rest);
-    if (!night && t > end + LET[0] + n * LET[1] + LET[2]) t = end = null;
+    if (!hush && t > end + LET[0] + n * LET[1] + LET[2]) t = end = null;
   }
   draw();
   if (run || (end != null && t < end + 60) || clock() < grown) wake();
@@ -325,7 +341,7 @@ async function play() {
   const me = run = { now: () => 0, t0: 0 };
   T = OM_DEFAULTS.duration / speed; end = null; t = 0;
   goes(true);
-  if (night) { run.now = clock; run.t0 = clock(); }
+  if (hush) { run.now = clock; run.t0 = clock(); }
   else {
     await Tone.start();
     const cx = Tone.getContext().rawContext, vs = who === 'voice' ? await voices(ns).catch(() => null) : null;
@@ -340,7 +356,7 @@ async function play() {
 }
 async function hear(k, d) {  // a note by itself
   const m = ns[out(k, Math.max(0, d))];
-  if (night || run || m.silent) return;
+  if (hush || run || m.silent) return;
   await Tone.start();
   const b = who === 'voice' ? await loadVoice(m.type).catch(() => null) : null;
   if (run) return;
@@ -389,7 +405,7 @@ function score() {
   $$('#ways .p').forEach(b => { b.classList.toggle('on', +b.dataset.c === c); glyph(b, +b.dataset.c, ty ?? L[d].t); });
   $('#words').innerHTML = OUT.map((st, k) => {  // the level picked, as it's written
     const m = ns[out(k, d)], hz = m.silent ? 'stifled' : `${m.noteName}${sg(m.trj)} ${m.frequency.toFixed(2)}Hz`;
-    return `${st.label}  ${all && !(ty && same(l => l.c[k]) != null) ? '·' : `<b>${m.words}</b>${night ? '' : `  = ${hz}`}`}`;
+    return `${st.label}  ${all && !(ty && same(l => l.c[k]) != null) ? '·' : `<b>${m.words}</b>${hush ? '' : `  = ${hz}`}`}`;
   }).join('\n') + `\n-(${OUT.map(s => s.label).join(' ')})  = inhale`;
 }
 
@@ -451,8 +467,8 @@ function shelf() {
   const all = [...OMS, ...mine];
   $('#lib').replaceChildren(); $('#mine').replaceChildren();
   TY.forEach(ty => {
-    const c = el($('#lib'), 'div'), [base, ...os] = OMS.filter(o => omRead(o.om)[0].t === ty);
-    card(c, base);
+    const c = el($('#lib'), 'div'), [sld, vbr, ...os] = OMS.filter(o => omRead(o.om)[0].t === ty);
+    card(c, sld); card(c, vbr);
     const ul = el(c, 'ul');
     for (const f of new Set([...FOR[ty], ...os.map(o => o.name.toLowerCase())])) {
       const li = el(ul, 'li'), o = all.find(x => x.name.toLowerCase() === f), p = o ? el(li, 'button', { onclick: go(o) }) : li;
@@ -471,23 +487,28 @@ function shelf() {
 }
 
 // ---- the words of its playing
-const opt = (vs, get, put, c = '') => {
+const ons = [], opt = (vs, get, put, c = '') => {
   const p = el($('#opts'), 'div', { className: 'ws ' + c }), on = () => bs.forEach((b, i) => b.classList.toggle('on', vs[i][0] === get()));
-  const bs = vs.map(([v, s]) => el(p, 'button', { textContent: s, onclick: () => { if (v !== get()) { stop(); put(v); on(); } } }));
-  on();
+  const bs = vs.map(([v, s]) => el(p, 'button', { textContent: s, onclick: () => { if (v !== get()) { if (c !== 'look') stop(); put(v); ons.forEach(f => f()); } } }));
+  ons.push(on); on();
 };
-opt([[false, 'sung'], [true, 'silent']], () => night, v => {  // silent, the page is night
+const dress = v => {  // dark, lines of light; light, print on cloth: what's drawn fades from one to the other
+  if (v === dark()) return;
   $$('canvas').forEach(c => c.style.opacity = 0);
-  document.documentElement.classList.toggle('night', night = v);
-  $('site-header')?.toggleAttribute('dark', v); $('meta[name=theme-color]').content = v ? '#151311' : '#e0dbd4';
+  shade(v);
   setTimeout(() => { inks(); score(); shelf(); draw(); $$('canvas').forEach(c => c.style.opacity = ''); }, calm ? 0 : 280);
-});
+};
+opt([[false, 'sung'], [true, 'silent']], () => hush, v => { root.classList.toggle('hush', hush = v); score(); dress(LOOK[+v]); });
 opt([[0.25, '0.25x'], [0.5, '0.5x'], [1, '1x'], [2, '2x']], () => speed, v => speed = v);
 opt([['voice', 'voice'], ['synth', 'synth']], () => who, v => who = v, 'snd');
 opt([[true, 'room'], [false, 'dry']], () => room, v => room = v, 'snd');
 const slide = (s, o, f) => { const i = el(el($('#opts'), 'label', { textContent: s, className: 'snd' }), 'input', { type: 'range', ...o }); i.oninput = () => f(+i.value); };
 slide('vol', { min: -24, max: 24, value: vol }, v => { vol = v; loud(); });
 slide('tune', { min: -6, max: 6, step: 0.1, value: 0 }, v => { setTuning(v); build(); score(); clearTimeout(slide.t); slide.t = setTimeout(() => hear(1, 0), 160); });
+opt([[true, 'dark'], [false, 'light']], dark, v => {  // for sung or silent, whichever it's on; kept for the next visit
+  dress(LOOK[+hush] = v);
+  try { localStorage[hush ? 'silent' : 'sung'] = v ? 'dark' : 'light'; } catch (e) { /* private */ }
+}, 'look');
 
 // ---- the seal and the line under the hand
 $$('#om .dot').forEach(b => b.onclick = e => { e.stopPropagation(); play(); });
