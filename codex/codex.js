@@ -6,6 +6,7 @@
   function fold(v) { return v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   // no quotation marks or stops, but a point inside a number stays: 1.2.15
   function bare(v) { return v.replace(/(\d)\.(?=\d)/g, '$1\u0001').replace(/[\s!-\/:-@[-`{-\u00bf\u2000-\u206f\u3000-\u303f\ufe0f]+/g, ' ').replace(/\u0001/g, '.'); }
+  // a short word (om, art) is looked for at the start of a word, a longer one anywhere
   function words() { return bare(fold(s.q || '')).split(' ').filter(Boolean); }
   function load() {
     if (hay || busy) return; busy = 1;
@@ -17,7 +18,7 @@
     L.forEach(function (e) {
       var d = e.dataset, ok = any ? (!s.track || d.t === s.track) && (!s.kind || d.k === s.kind) && (!s.period || d.p === s.period) && (!s.tradition || (' ' + d.r + ' ').indexOf(' ' + s.tradition + ' ') >= 0)
         : s.all || e.classList.contains('w5');
-      if (ok && w.length) { var h = hay ? hay[e.id] || '' : bare(fold(e.textContent)); ok = w.every(function (v) { return h.indexOf(v) >= 0; }); }
+      if (ok && w.length) { var h = hay ? hay[e.id] || '' : bare(fold(e.textContent)); h = ' ' + h; ok = w.every(function (v) { return h.indexOf(v.length < 4 && v < '{' ? ' ' + v : v) >= 0; }); }
       e.hidden = !ok; if (ok) n++;
     });
     S.forEach(function (g) { g.hidden = !g.querySelector('li:not([hidden])'); });
