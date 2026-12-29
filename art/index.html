@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Art · The OM Project</title>
-<meta name="description" content="Films about OM. The Boy and Death: a boy waits three nights at Death’s door, turns down everything in the world, and is told one word.">
+<meta name="description" content="Films about OM. One man sings, and everyone else holds their breath. A boy waits three nights at Death’s door, and is told one word.">
 <meta name="author" content="Eugene Jhong">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The OM Project">
-<meta property="og:title" content="The Boy and Death">
-<meta property="og:description" content="A boy waits three nights at Death’s door, turns down everything in the world, and is told one word. A film from the Katha Upanishad.">
+<meta property="og:title" content="Films from The OM Project">
+<meta property="og:description" content="ONE OM: one man sings, and everyone else holds their breath. The Boy and Death: a boy waits three nights at Death’s door, and is told one word.">
 <meta property="og:url" content="https://theomproject.org/art/">
-<meta property="og:image" content="https://theomproject.org/art/og.jpg">
+<meta property="og:image" content="https://theomproject.org/art/og.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#151311">
 <link rel="canonical" href="https://theomproject.org/art/">
 <link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preload" as="image" href="the-boy-and-death.jpg">
+<link rel="preload" as="image" href="one-om.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@1&family=Sorts+Mill+Goudy:ital@0;1&family=Tiro+Devanagari+Sanskrit&display=swap">
 <style>
@@ -35,6 +35,7 @@ a:hover{text-decoration-color:var(--red)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2px}
 img,video,canvas{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 main{width:var(--w);margin:0 auto;position:relative;z-index:0}
 .dim{transition:opacity 1.2s}
 .on .dim{opacity:.3}.on .dim:hover,.on .dim:focus-within{opacity:1;transition-duration:.3s}
@@ -42,11 +43,13 @@ main{width:var(--w);margin:0 auto;position:relative;z-index:0}
 /* the screen */
 .cinema{position:relative;padding-top:30px}
 .glow{position:absolute;left:-9%;top:14px;width:118%;height:auto;aspect-ratio:1.87;filter:blur(64px) saturate(1.35);opacity:.42;pointer-events:none;transition:opacity 1.6s;z-index:-1}
-.on .glow{opacity:.62}
+.playing .glow{opacity:.62}
+.film+.film{padding-top:66px}.film+.film .glow{top:50px}
+.screen{transition:opacity 1.2s}.on .film:not(.playing) .screen{opacity:.3}
 .screen{position:relative;aspect-ratio:16/9;background:#000;box-shadow:0 0 0 1px #ffffff0f,0 30px 90px #000a}
 .screen video{width:100%;height:100%;background:#000}
 .play{position:absolute;inset:0;width:100%;transition:opacity .7s,visibility .7s}
-.play span{position:absolute;left:0;right:0;bottom:6.2%;display:flex;flex-direction:column;align-items:center;gap:11px;font-size:clamp(15px,1.5vw,20px);line-height:1;font-style:italic;text-shadow:0 1px 8px #000}
+.play span{position:absolute;left:0;right:0;bottom:6.2%;display:flex;flex-direction:column;align-items:center;gap:11px;font-size:clamp(15px,1.5vw,20px);line-height:1;font-style:italic;text-shadow:0 1px 8px #000,0 0 3px #000c}
 .play:focus-visible{outline-offset:-6px}
 .short{position:absolute;right:2.2%;bottom:3.6%;display:flex;align-items:center;gap:10px;padding:8px;font-size:clamp(14px,1.3vw,18px);line-height:1;font-style:italic;color:#d9cdb9;text-shadow:0 1px 8px #000;transition:opacity .7s,visibility .7s,color .25s}
 .short .dot{width:11px;height:11px;box-shadow:0 0 14px 1px #d43a2266}
@@ -57,7 +60,7 @@ main{width:var(--w);margin:0 auto;position:relative;z-index:0}
 .play:hover .dot{transform:scale(1.08);box-shadow:0 0 0 1px #ffd9b380,0 0 0 11px #d43a2238,0 0 46px 8px #d43a2299}
 
 .cap{position:relative;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 48px;padding-top:17px}
-h1,h2{font-size:38px;line-height:1.08;letter-spacing:-.014em}
+h2{font-size:38px;line-height:1.08;letter-spacing:-.014em}
 .cap div{text-align:right}
 .cap p{font-size:19.5px;line-height:1.36}
 .meta{font-style:italic;color:var(--dim)}
@@ -99,11 +102,11 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 @media (max-width:600px){
   :root{--w:calc(100vw - 32px)}
   body{font-size:17.6px}
-  .cinema{padding-top:0}
+  .cinema{padding-top:0}.film+.film{padding-top:46px}
   .screen{margin:0 -16px;box-shadow:none}
   .play span{gap:8px}
   .short{right:6px;bottom:2px;font-size:13.5px;gap:7px}.short .dot{width:9px;height:9px}
-  h1,h2{font-size:32px}
+  h2{font-size:32px}
   .cap p{font-size:18px}.cap .meta{font-size:16.5px}
   .next{padding-top:44px}
 }
@@ -113,6 +116,22 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <body>
 <script src="https://theomproject.org/header.js" data-dark></script>
 <main>
+<h1 class="sr">Art</h1>
+<section class="film cinema" id="one-om" aria-label="ONE OM, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" poster="one-om.jpg" width="1920" height="1080" aria-label="ONE OM, 46 seconds. One man sings a single Om. Nobody speaks.">
+      <source src="one-om.mp4?v=1" type="video/mp4">
+      <a href="one-om.mp4">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play ONE OM, 46 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>ONE OM</h2>
+    <div><p>One man sings, and everyone else holds their breath.</p><p class="meta">46 seconds, with a line from the Rig Veda.</p></div>
+  </div>
+</section>
+
 <section class="film cinema" id="the-boy-and-death" aria-label="The Boy and Death, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
@@ -126,7 +145,7 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
     <button class="short" data-src="the-boy-and-death-30s.mp4?v=1e" aria-label="Play the 30-second version">or just 30 seconds<i class="dot"></i></button>
   </div>
   <div class="cap dim">
-    <h1>The Boy and Death</h1>
+    <h2>The Boy and Death</h2>
     <div><p>A boy waits three nights at Death’s door, and is told one word.</p>
     <p class="meta">From the <a href="../codex/katha-upanishad/">Katha Upanishad</a>, in Sanskrit with subtitles. <button class="more" aria-expanded="false" aria-controls="words">Read the words</button></p></div>
   </div>
