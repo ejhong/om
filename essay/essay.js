@@ -12,14 +12,18 @@ function el(p, n, a = {}, t) {
   return e;
 }
 
-// ---- the bend: semitones from home at place u among the eight sections (1 to 8): level, up through home, over, and settling
+// ---- the bend: semitones from home at place u among the eight sections (1 to 8): level, up through home, over and home again,
+// then the same line turned half around; a monotone cubic through each section's own bend
+const BEND = [-1.4, 0, .4, 0, 0, -.4, 0, 1.4], RISE = BEND.slice(1).map((v, i) => v - BEND[i]);
+const TAN = BEND.map((_, i) => i && i < 7 && RISE[i - 1] * RISE[i] > 0 ? 2 * RISE[i - 1] * RISE[i] / (RISE[i - 1] + RISE[i]) : 0);
 const bend = u => {
-  const s = 1 / (1 + Math.exp((2.075 - u) / .225)), v = Math.max(0, u - 1.75) / 2.125;
-  return -1.4 * (1 - s) + .45 * v * v * Math.exp(2 * (1 - v));
+  const x = clamp(u - 1, 0, 7), i = Math.min(6, Math.floor(x)), t = x - i;
+  return mix(BEND[i], BEND[i + 1], t * t * (3 - 2 * t)) + TAN[i] * t * (1 - t) ** 2 - TAN[i + 1] * t * t * (1 - t);
 };
 const line = (X, Y, a, b, n = 120) => Array.from({ length: n + 1 }, (_, i) => { const u = mix(a, b, i / n); return `${i ? 'L' : 'M'}${X(u).toFixed(1)} ${Y(bend(u)).toFixed(2)}`; }).join('');
-const SEC = 'AAUUMMMM', KIND = [['Adapt', 'smad'], ['Body', 'nndl'], ['Mind', 'grat'], ['Soul', 'meta']];
-const STY = ['talk', 'rap', 'yodel', 'sing'], WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
+const SEC = 'AUMNNMUA', VOX = 3,  // the first three sections are heard
+  KIND = [['Adapt', 'smad'], ['Body', 'nndl'], ['Mind', 'grat'], ['Soul', 'meta']];
+const STY = ['talk', 'yodel', 'rap', 'sing'], WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
 const COL = ['#2f6787', '#55784f', '#c08a2a', '#7a4a78'], INK = '#2a2622', RED = '#c0321c', LINE = '#ddd4c6';
 
 // an OM's notes in the order they sound: on the way out each level's note, big to small; on the way back, small to big
@@ -32,7 +36,7 @@ function notes(kind, plan, depth) {
     let at = 0;
     for (const k of ks) {
       const w = 2 ** -k / all;
-      r.push({ n, k, u: n - .5 + at, w, st: i, way: back ? (c >> 1) ^ 1 : c >> 1, vib: back ? !(c & 1) : !!(c & 1), kind: (kind + k) % 4 });
+      r.push({ n, k, u: n - .5 + at, w, st: i, way: back ? (c >> 1) ^ 1 : c >> 1, vib: back ? !(c & 1) : !!(c & 1), kind });
       at += w;
     }
   }
@@ -90,7 +94,7 @@ function strand(t, buf, a, b, rate, gain, off = a) {  // one looping vowel from 
   s.start(t.t0 + a, off % buf.duration); s.stop(t.t0 + b + .02);
   t.src.push(s);
 }
-function breath(t, a, d, lv = .026) {  // a small breath in, through the nose
+function breath(t, a, d, lv = .026) {  // a breath in, through the nose
   const c = t.c, n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
   for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * (i / n) ** .7) ** 1.6;
   s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.value = lv;
@@ -101,16 +105,16 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
   const bs = new Map(await Promise.all(use.map(async k => [k, await load(KIND[k][1])])));
   if (snd.now !== t) return;
   t.t0 = t.c.currentTime + .1;
-  const sung = ns.filter(n => n.n < 8), runs = [], at = n => (n.u - .5) * D;
+  const sung = ns.filter(n => n.n <= VOX), runs = [], at = n => (n.u - .5) * D;
   for (const n of sung) {
     const r = runs.at(-1), v = SEC[n.n - 1];
     if (r && r.v === v && r.kind === n.kind) r.ns.push(n); else runs.push({ v, kind: n.kind, ns: [n] });
   }
-  const DB = { A: 0, U: -1.5, M: -4 }, end = 7 * D + .5;
+  const DB = { A: 0, U: -1.5, M: -4 }, end = VOX * D + .5;
   const cur = x => { let q = sung[0]; for (const n of sung) { if (at(n) > x) break; q = n; } return q; };
   const wob = x => { const q = cur(x); return q.vib ? ss(x - at(q), 0, .14) * ss(at(q) + q.w * D - x, 0, .08) * Math.sin(2 * Math.PI * 5.6 * x) : 0; };
   const rate = x => {
-    const q = cur(x), s = Math.max(0, x - at(q)), z = q.st === 2 ? 110 * Math.exp(-s / .045) * ss(s, 0, .012) : q.st === 0 ? -26 * clamp(s / (q.w * D)) : 0;
+    const q = cur(x), s = Math.max(0, x - at(q)), z = q.st === 1 ? 110 * Math.exp(-s / .045) * ss(s, 0, .012) : q.st === 0 ? -26 * clamp(s / (q.w * D)) : 0;
     return 2 ** ((100 * bend(.5 + x / T * 8) + 46 * wob(x) + z) / 1200);
   };
   const P = new Float64Array(Math.ceil(end * 500) + 2);  // where the voice is in its loop, so each vowel takes over pulse on pulse
@@ -122,12 +126,12 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
     const a = a0 - xa / 2, b = n ? b0 + xb / 2 : b0 + .3, fi = r.kind > 1 ? -4 : 0, bl = (o, z) => o.kind === r.kind ? z : Math.sin(Math.PI / 2 * z);
     strand(t, bs.get(r.kind)[r.v], a, b, rate, x => {
       const q = cur(x), s = Math.max(0, x - at(q));
-      let g = 10 ** ((DB[r.v] + fi - 6 + 1.2 * wob(x) + (q.st === 1 ? 3.2 * Math.exp(-s / .08) * ss(s, 0, .015) : 0) - (q.st === 0 ? 2 * clamp(s / (q.w * D)) : 0)) / 20);
+      let g = 10 ** ((DB[r.v] + fi - 6 + 1.2 * wob(x) + (q.st === 2 ? 3.2 * Math.exp(-s / .08) * ss(s, 0, .015) : 0) - (q.st === 0 ? 2 * clamp(s / (q.w * D)) : 0)) / 20);
       g *= p ? bl(p, ss(x, a, a + xa)) : ss(x, 0, .16);
       return g * (n ? bl(n, ss(b - x, 0, xb)) : ss(b - x, 0, .42));
     }, pos(a));
   });
-  breath(t, 7 * D + .16, Math.min(1.2, D));
+  breath(t, 4 * D, 3 * D);  // the way back's, as long as the voice was
   roll(t);
 }
 const MAJ = [0, 2, 4, 5, 7, 9, 11, 12];
@@ -171,7 +175,7 @@ const dot = (p, x, y, label) => { const b = document.createElement('button'); b.
 // ---- the sunrise: home is the horizon, and the sun is the voice
 (function () {
   const hero = $('#dawn .st'), cv = $('canvas', hero), arc = $('svg', hero), gl = cv.getContext('webgl', { antialias: false, alpha: false });
-  const H = .4, S = { u: 3.7, lit: 0, play: 0 }, x0 = .055, x1 = .965, X = u => mix(x0, x1, (u - .5) / 8), K = .2;
+  const H = .4, S = { u: 3, lit: 0, play: 0 }, x0 = .055, x1 = .965, X = u => mix(x0, x1, (u - .5) / 8), K = .2;
   let W = 0, Q = 0, U = null, path = null, sun = null, ls = [];
   if (gl) {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
@@ -214,10 +218,9 @@ void main(){vec2 p=gl_FragCoord.xy/R;float d=smoothstep(-1.45,.5,A);vec3 c;
     arc.replaceChildren(); arc.setAttribute('viewBox', `0 0 ${W} ${Q}`);
     const hy = Q * (1 - H), x = u => X(u) * W, y = b => hy - b * K * Q;
     el(arc, 'line', { x1: 0, x2: W, y1: hy, y2: hy, stroke: '#ffe2b0', 'stroke-opacity': .4, 'stroke-width': 1 });
-    el(arc, 'path', { d: line(x, y, .5, 7.5), fill: 'none', stroke: '#ffe9c6', 'stroke-opacity': .5, 'stroke-width': 1.3 });
-    el(arc, 'path', { d: line(x, y, 7.55, 8.5, 20), fill: 'none', stroke: '#ffe9c6', 'stroke-opacity': .6, 'stroke-width': 1.3, 'stroke-dasharray': '1 6', 'stroke-linecap': 'round' });
-    path = el(arc, 'path', { d: line(x, y, .5, 7.5), fill: 'none', stroke: '#fff0cf', 'stroke-width': 2.2, 'stroke-linecap': 'round' });
-    path.len = path.getTotalLength();
+    el(arc, 'path', { d: line(x, y, .5, 3.5), fill: 'none', stroke: '#ffe9c6', 'stroke-opacity': .5, 'stroke-width': 1.3 });
+    el(arc, 'path', { d: line(x, y, 3.55, 8.5), fill: 'none', stroke: '#ffe9c6', 'stroke-opacity': .6, 'stroke-width': 1.3, 'stroke-dasharray': '1 6', 'stroke-linecap': 'round' });
+    path = el(arc, 'path', { fill: 'none', stroke: '#fff0cf', 'stroke-width': 2.2, 'stroke-linecap': 'round' });
     ls = [...SEC].map((c, i) => el(arc, 'text', { x: x(i + 1), y: Q - 13, 'text-anchor': 'middle' }, c));
     sun = el(arc, 'circle', { r: 4, fill: '#fff6e0' });
     const b = $('#hear'); b.style.left = '26px'; b.style.top = `${hy}px`;
@@ -232,8 +235,8 @@ void main(){vec2 p=gl_FragCoord.xy/R;float d=smoothstep(-1.45,.5,A);vec3 c;
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     sun.setAttribute('cx', S.x(u)); sun.setAttribute('cy', S.y(b)); sun.setAttribute('opacity', b < .06 ? .95 : 0);
-    path.setAttribute('stroke-dasharray', `${S.play ? path.len * clamp((u - .5) / 7) : 0} ${path.len}`);
-    ls.forEach((e, i) => e.setAttribute('fill-opacity', S.play && Math.floor(u + .5) === i + 1 ? 1 : i === 7 ? .5 : .78));
+    path.setAttribute('d', S.play ? line(S.x, S.y, .5, Math.min(u, 3.5), 60) : '');
+    ls.forEach((e, i) => e.setAttribute('fill-opacity', S.play && Math.floor(u + .5) === i + 1 ? 1 : i >= VOX ? .5 : .78));
   }
   size();
   addEventListener('resize', size);
@@ -241,7 +244,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;float d=smoothstep(-1.45,.5,A);vec3 c;
   new IntersectionObserver(e => seen = e[0].isIntersecting).observe(hero);
   press($('#hear'), 0, off => {
     S.play = 1;
-    sing({ kind: 0, plan: [1, 0, 1, 0], T: 11, on: u => { S.u = clamp(u, .5, 8.45); S.lit = u < 7.5 ? 1 : 0; if (calm) frame(0); }, done: () => { off(); S.lit = S.play = 0; S.u = 3.7; if (calm) frame(0); } });
+    sing({ kind: 0, plan: [1, 0, 1, 0], T: 11, on: u => { S.u = clamp(u, .5, 8.45); S.lit = u < 3.5 ? 1 : 0; if (calm) frame(0); }, done: () => { off(); S.lit = S.play = 0; S.u = 3; if (calm) frame(0); } });
   });
 })();
 
@@ -273,14 +276,14 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
 
 // ---- the bend
 (function () {
-  const f = $('#bend .st'), s = $('svg', f), hy = 56, X = u => 12 + (u - .4) / 8.2 * 330, Y = v => hy - v * 60;
+  const f = $('#bend .st'), s = $('svg', f), hy = 88, X = u => 12 + (u - .4) / 8.2 * 330, Y = v => hy - v * 46;
   el(s, 'line', { x1: 0, x2: 350, y1: hy, y2: hy, stroke: RED, 'stroke-width': 1.3 });
   el(s, 'text', { x: 25, y: hy - 7, 'font-style': 'italic', style: 'fill:#a92a17' }, 'home');
-  el(s, 'path', { d: line(X, Y, .1, 7.45), fill: 'none', stroke: INK, 'stroke-width': 1.9, 'stroke-linecap': 'round' });
-  el(s, 'path', { d: line(X, Y, 7.55, 8.6, 20), fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-dasharray': '.1 5' });
+  el(s, 'path', { d: line(X, Y, .1, 3.5), fill: 'none', stroke: INK, 'stroke-width': 1.9, 'stroke-linecap': 'round' });
+  el(s, 'path', { d: line(X, Y, 3.58, 8.6), fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-dasharray': '.1 5' });
   [...SEC].forEach((c, i) => {
-    el(s, 'circle', { cx: X(i + 1), cy: Y(bend(i + 1)), r: 4, fill: i === 7 ? '#faf7f2' : INK, stroke: INK, 'stroke-width': 1.5 });
-    el(s, 'text', { x: X(i + 1), y: 180, 'text-anchor': 'middle', 'fill-opacity': i === 7 ? .5 : 1 }, c);
+    el(s, 'circle', { cx: X(i + 1), cy: Y(bend(i + 1)), r: 4, fill: i >= VOX ? '#faf7f2' : INK, stroke: INK, 'stroke-width': 1.5 });
+    el(s, 'text', { x: X(i + 1), y: 180, 'text-anchor': 'middle', 'fill-opacity': i >= VOX ? .5 : 1 }, c);
   });
   const p = el(s, 'circle', { r: 7.5, fill: '#e59a35', stroke: '#fff6e2', 'stroke-width': 1.5, opacity: 0 });
   press(dot(f, `${10 / 3.5}%`, `${hy / 1.86}%`, 'Hear the bend'), 0, off => sing({ kind: 0, plan: [0, 0, 1, 0], T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); p.setAttribute('cy', Y(bend(u))); }, done: () => { off(); p.setAttribute('opacity', 0); } }));
@@ -330,11 +333,11 @@ const quad = (g, x, y, s, p, ink) => p.forEach((c, i) => tile(g, x + (i & 1) * s
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => made && draw(), 160); });
 })();
 
-// ---- OMs inside OMs: beads on one breath
+// ---- OMs inside OMs: beads on a breath out and a breath in, a color a style
 $$('#strings canvas').forEach(cv => {
   const d = +cv.dataset.d, plan = [0, 3, 5, 6], b = cv.nextElementSibling, ns = notes(0, plan, d);
   function draw(u = 0) {
-    const r = Math.min(2.5, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, g = cv.getContext('2d'), hy = H * .37, x0 = 22, sw = (W - x0 - 8) / 8, X = v => x0 + (v - .5) * sw, Y = v => hy - v * H * .315, R = Math.min(sw * .32, H * .155);
+    const r = Math.min(2.5, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, g = cv.getContext('2d'), hy = H * .5, x0 = 22, sw = (W - x0 - 8) / 8, X = v => x0 + (v - .5) * sw, Y = v => hy - v * H * .24, R = Math.min(sw * .32, H * .155);
     if (cv.width !== Math.round(W * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
     b.style.left = '9px'; b.style.top = `${hy}px`;
     g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
@@ -343,10 +346,10 @@ $$('#strings canvas').forEach(cv => {
     for (let v = .5; v <= 8.5; v += .03) g.lineTo(X(v), Y(bend(v)));
     g.stroke();
     for (const n of ns) {
-      const m = n.u + n.w / 2, x = X(m), y = Y(bend(m)), q = Math.min(R * 1.8 ** -n.k, n.w * sw * .49), c = COL[n.kind];
+      const m = n.u + n.w / 2, x = X(m), y = Y(bend(m)), q = Math.min(R * 1.8 ** -n.k, n.w * sw * .49), c = COL[n.st];
       if (u >= n.u && u < n.u + n.w) { const z = q * 2 + 9, h = g.createRadialGradient(x, y, 0, x, y, z); h.addColorStop(0, 'rgba(240,150,40,.95)'); h.addColorStop(1, 'rgba(240,150,40,0)'); g.fillStyle = h; g.beginPath(); g.arc(x, y, z, 0, 7); g.fill(); }
       g.beginPath(); g.arc(x, y, q, 0, 7);
-      if (n.n === 8) { g.fillStyle = '#faf7f2'; g.fill(); g.strokeStyle = c; g.lineWidth = Math.max(1, q * .16); g.stroke(); }
+      if (n.n > VOX) { g.fillStyle = '#faf7f2'; g.fill(); g.strokeStyle = c; g.lineWidth = Math.max(1, q * .16); g.stroke(); }
       else { const h = g.createRadialGradient(x - q * .36, y - q * .42, q * .06, x, y, q * 1.05); h.addColorStop(0, '#fff4dc'); h.addColorStop(.28, c); h.addColorStop(1, '#1a120b'); g.fillStyle = h; g.fill(); }
     }
   }
@@ -356,23 +359,23 @@ $$('#strings canvas').forEach(cv => {
 
 // ---- what stays: air in the body over time, when a silent OM works and when it doesn't
 (function () {
-  const s = $('#stay svg'), X = t => 3 + t * 34.4, t1 = 4.35, t2 = 4.95;
+  const s = $('#stay svg'), X = t => 3 + t * 34.4, t1 = 2.9, t2 = 4.6, t3 = 5.7;  // the way back from t1 to t2, ordinary breath from t3
   for (const [top, ok] of [[8, 1], [118, 0]]) {
     const y = v => top + 78 - v * 66, fl = t => t < t1 ? 0 : t < t2 ? .24 * ss(t, t1, t2) : ok ? .24 : .24 * Math.exp(-(t - t2) / .8);
-    const air = t => t < .9 ? ss(t, 0, .9) : t < t1 ? 1 - .5 * (clamp((t - .9) / (t1 - .9)) + ss(t, .9, t1)) : t < t2 ? fl(t) : fl(t) + .16 * (1 - Math.cos((t - t2) / 1.02 * 2 * Math.PI));
+    const air = t => t < .7 ? ss(t, 0, .7) : t < t1 ? 1 - ss(t, .7, 2.5) : t < t2 ? ss(t, t1, t2) : t < t3 ? mix(1, fl(t), ss(t, t2 + .2, t3)) : fl(t) + .16 * (1 - Math.cos((t - t3) / 1.02 * 2 * Math.PI));
     const pl = (a, b, f, n = 160) => Array.from({ length: n + 1 }, (_, i) => { const t = mix(a, b, i / n); return `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${y(f(t)).toFixed(1)}`; }).join('');
     el(s, 'path', { d: `${pl(t1, 10, fl)}L${X(10)} ${y(0)}L${X(t1)} ${y(0)}Z`, fill: '#e59a35', 'fill-opacity': .62 });
     el(s, 'line', { x1: 0, x2: 350, y1: y(0), y2: y(0), stroke: '#cdc2b1', 'stroke-width': 1 });
     el(s, 'path', { d: pl(0, 10, air, 260), fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linejoin': 'round' });
-    el(s, 'text', { x: X(5), y: top + 13 }, ok ? 'It worked' : 'It didn’t');
-    el(s, 'text', { x: X(5), y: top + 30, class: 'c' }, ok ? 'breathing on top of what stays' : 'nothing left to ride on');
-    if (ok) el(s, 'text', { x: X(1.95), y: top + 20, class: 'c' }, 'the silent OM');
+    el(s, 'text', { x: X(5.75), y: top + 13 }, ok ? 'It worked' : 'It didn’t');
+    el(s, 'text', { x: X(5.75), y: top + 30, class: 'c' }, ok ? 'breathing over what stays' : 'nothing left to ride on');
+    if (ok) el(s, 'text', { x: X(1.95), y: top + 10, class: 'c' }, 'the silent OM');
   }
 })();
 
 // ---- the pseudocode
 (function () {
   const c = $('#src code'), e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|else|return|while|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
+  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
 })();
 addEventListener('pagehide', hush);
