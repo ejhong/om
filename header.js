@@ -4,7 +4,7 @@
 // and with data-dark after the address on a page that opens dark.
 (() => {
   const title = 'The OM Project';
-  const links = { Essay: 'essay/', Player: 'om_prj.html', Codex: 'codex/', Paper: 'om_paper.html' };
+  const links = { Essay: 'essay/', Player: 'om_prj.html', Art: 'art/', Codex: 'codex/', Paper: 'om_paper.html' };
   const quote = '“OM is this imperishable Word, OM is the Universe, and this is the exposition of OM. The past, the present and the future, all that was, all that is, all that will be, is OM. Likewise all else that may exist beyond the bounds of Time, that too is OM.”';
   const source = 'Mandukya Upanishad, translated by Sri Aurobindo';
   const hash = '0596850c00583efb79a01bb654dde987715f4ffdbfb83d5aa4f69e1f64112e4f';  // sha256
@@ -27,10 +27,12 @@ span{font-style:normal;font-size:9px;white-space:nowrap}
 .h{margin:4px 0 0 auto;color:var(--fine);font:10px/1.5 'SF Mono',Monaco,Inconsolata,'Fira Code',Menlo,Consolas,monospace}
 @media (max-width:600px){
 header{padding:8px 16px 9px}
-.t,.t:hover{font-size:15px}
-nav{gap:14px;font-size:13px}
+.a{gap:0 8px}
+.t,.t:hover{font-size:min(15px,4.1vw);white-space:nowrap}
+nav{gap:min(13px,2.5vw);font-size:min(13px,3.6vw)}
 .h{font-size:min(8px,2.1vw)}
 }
+@media (max-width:340px){.a{flex-wrap:wrap}}
 @media print{:host{display:none}}`;
 
   const me = document.currentScript, root = new URL('.', me.src).href, bare = s => s.replace(/(index)?\.html$/, '');

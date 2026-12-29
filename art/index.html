@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art · The OM Project</title>
+<meta name="description" content="Films about OM. The Boy and Death: a boy waits three nights at Death’s door, turns down everything in the world, and is told one word.">
+<meta name="author" content="Eugene Jhong">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The OM Project">
+<meta property="og:title" content="The Boy and Death">
+<meta property="og:description" content="A boy waits three nights at Death’s door, turns down everything in the world, and is told one word. A film from the Katha Upanishad.">
+<meta property="og:url" content="https://theomproject.org/art/">
+<meta property="og:image" content="https://theomproject.org/art/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#151311">
+<link rel="canonical" href="https://theomproject.org/art/">
+<link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" as="image" href="the-boy-and-death.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@1&family=Sorts+Mill+Goudy:ital@0;1&family=Tiro+Devanagari+Sanskrit&display=swap">
+<style>
+/* A dark room with one lit screen. The room takes its light from the film. Every red dot is a sound, as in the essay. */
+:root{--room:#0f0d0c;--pale:#f1e8da;--dim:#b8ab97;--low:#8d806e;--rule:#2b2622;--gold:#e3c68c;--red:#d43a22;
+--serif:'Sorts Mill Goudy','Goudy Old Style','Iowan Old Style',Palatino,Georgia,serif;--exact:'EB Garamond','Iowan Old Style',Palatino,Georgia,serif;
+--w:max(min(100vw - 64px,560px),min(100vw - 64px,(100svh - 83px - 118px)*16/9,1720px))}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--room);overflow-x:clip}
+body{margin:0;background:var(--room);color:var(--pale);font:400 18.5px/1.46 var(--serif);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p,ol,figure{margin:0;padding:0;font-weight:400}
+ol{list-style:none}
+p{text-wrap:pretty}
+a{color:inherit;text-decoration-color:#6d6355;text-decoration-thickness:1px;text-underline-offset:.17em}
+a:hover{text-decoration-color:var(--red)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2px}
+img,video,canvas{display:block}
+main{width:var(--w);margin:0 auto;position:relative;z-index:0}
+.dim{transition:opacity 1.2s}
+.on .dim{opacity:.3}.on .dim:hover,.on .dim:focus-within{opacity:1;transition-duration:.3s}
+
+/* the screen */
+.cinema{position:relative;padding-top:30px}
+.glow{position:absolute;left:-9%;top:-1%;width:118%;height:112%;filter:blur(64px) saturate(1.35);opacity:.42;pointer-events:none;transition:opacity 1.6s;z-index:-1}
+.on .glow{opacity:.62}
+.screen{position:relative;aspect-ratio:16/9;background:#000;box-shadow:0 0 0 1px #ffffff0f,0 30px 90px #000a}
+.screen video{width:100%;height:100%;background:#000}
+.play{position:absolute;inset:0;width:100%;transition:opacity .7s,visibility .7s}
+.play span{position:absolute;left:0;right:0;bottom:6.2%;display:flex;flex-direction:column;align-items:center;gap:11px;font-size:clamp(15px,1.5vw,20px);line-height:1;font-style:italic;text-shadow:0 1px 8px #000}
+.play:focus-visible{outline-offset:-6px}
+.shown .play{opacity:0;visibility:hidden}
+.dot{position:relative;display:block;width:17px;height:17px;border-radius:50%;background:var(--red);flex:none;transition:box-shadow .25s,transform .25s}
+.play .dot{width:clamp(24px,2.7vw,40px);height:clamp(24px,2.7vw,40px);box-shadow:0 0 0 1px #ffd9b34d,0 0 34px 4px #d43a2280}
+.play:hover .dot{transform:scale(1.08);box-shadow:0 0 0 1px #ffd9b380,0 0 0 11px #d43a2238,0 0 46px 8px #d43a2299}
+
+.about{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 56px;padding:22px 0 0}
+h1,h2{font-size:42px;line-height:1.05;letter-spacing:-.014em}
+.meta{font-style:italic;color:var(--dim);margin-top:7px;font-size:17.5px}
+.about p+p{margin-top:9px}
+.fine{font-size:15.6px;line-height:1.42;color:var(--low)}
+.about .fine{margin-top:20px;max-width:23em}
+
+/* the words */
+.words{padding-top:62px}
+.words h2,.next h2{font-size:33px}
+.lines{margin-top:18px;border-bottom:1px solid var(--rule)}
+.lines li{display:grid;grid-template-columns:17px 88px minmax(0,1.35fr) minmax(0,1fr);gap:0 22px;align-items:center;border-top:1px solid var(--rule);padding:12px 14px 13px 6px;transition:background .5s}
+.lines .dot{width:13px;height:13px;margin:auto;padding:0}
+.lines .dot::after{content:'';position:absolute;inset:-15px;border-radius:50%}
+.lines .dot:hover{box-shadow:0 0 0 5px #d43a2240}
+.lines .dot.go{background:var(--room);box-shadow:inset 0 0 0 2.5px var(--red),0 0 0 0 #d43a2266;animation:ring 1.5s ease-out infinite}
+@keyframes ring{to{box-shadow:inset 0 0 0 2.5px var(--red),0 0 0 13px #d43a2200}}
+.who{font-style:italic;color:var(--dim);font-size:16.5px}
+.sa{font:25px/1.42 'Tiro Devanagari Sanskrit','Kohinoor Devanagari',serif;color:var(--gold)}
+.tr{font:italic 17.5px/1.32 var(--exact);color:var(--low);margin-top:2px}
+.en{font-size:19.5px;line-height:1.36}
+.lines .now{background:linear-gradient(90deg,#e3c68c1c,#e3c68c08 70%,#0000)}
+
+/* the next one */
+.next{padding:66px 0 0}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.pics img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.next .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 56px}
+footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;font-size:15px;color:var(--low);width:var(--w)}
+
+@media (max-width:900px){
+  :root{--w:min(100vw - 40px,(100svh - 80px)*16/9)}
+  .about,.next .two{grid-template-columns:1fr;gap:14px}
+  .about .fine{max-width:none;margin-top:10px}
+  .about div:first-child{display:contents}.about h1{order:0}.about .meta{order:1;margin-top:-8px}.about div:last-child{order:2}.about .fine{order:3}
+  .pics{grid-template-columns:1fr 1fr;gap:9px}
+  .lines li{grid-template-columns:17px minmax(0,1fr);gap:3px 16px;padding:13px 4px 14px;align-items:start}
+  .lines .dot{grid-row:1/4;margin:5px 0 0}
+  .who{line-height:1.3}
+  .sa{font-size:22.5px;line-height:1.46}
+  .en{font-size:18px;margin-top:4px}
+}
+@media (max-width:600px){
+  :root{--w:calc(100vw - 32px)}
+  body{font-size:17.6px}
+  .cinema{padding-top:0}
+  .screen{margin:0 -16px;box-shadow:none}
+  .play span{gap:8px}
+  h1{font-size:34px}.words h2,.next h2{font-size:29px}
+  .about{padding-top:17px}
+  .words,.next{padding-top:44px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="https://theomproject.org/header.js" data-dark></script>
+<main>
+<section class="cinema" id="the-boy-and-death" aria-label="The Boy and Death, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video id="film" playsinline preload="none" poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38. Spoken in Sanskrit, with English subtitles in the picture.">
+      <source src="the-boy-and-death.mp4?v=1d" type="video/mp4">
+      <a href="the-boy-and-death.mp4">Watch the film</a>
+    </video>
+    <button class="play" id="play" aria-label="Play The Boy and Death"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="about dim">
+    <div>
+      <h1>The Boy and Death</h1>
+      <p class="meta">2 minutes 38, in Sanskrit with English subtitles</p>
+      <p class="fine">The pictures, the voices and the music were made with AI, mostly Midjourney, Seedance and ElevenLabs. The words weren’t. Every one of them is in the old text. The great Om near the end is a synthetic voice, built the way <a href="../essay/">the essay</a> describes.</p>
+    </div>
+    <div>
+      <p>A man is giving away everything he owns. “Who will you give me to?” asks his son, and he keeps asking, until his father loses his temper and says: to Death.</p>
+      <p>So the boy goes. Nobody’s home. He waits three nights at the door, and when Death comes back he’s ashamed to have kept a guest waiting, so he offers the boy three wishes. The third one is the trouble. The boy wants to know what happens when we die, and Death would rather give him elephants.</p>
+      <p>It’s one of the oldest stories about OM, from the <a href="../codex/katha-upanishad/">Katha Upanishad</a>, and it’s about 2,500 years old.</p>
+    </div>
+  </div>
+</section>
+
+<section class="words dim" id="words">
+  <h2>What they say</h2>
+  <p class="meta">Press a red dot to hear the line.</p>
+  <ol class="lines">
+    <li data-a="15.4" data-z="25.2"><button class="dot" aria-label="Hear the boy ask his father"></button><span class="who">The boy</span><div><p class="sa" lang="sa">तत कस्मै मां दास्यसि</p><p class="tr" lang="sa-Latn">tata kasmai māṃ dāsyasi</p></div><p class="en">Father, who will you give me to?</p></li>
+    <li data-a="27.1" data-z="30.3"><button class="dot" aria-label="Hear his father answer"></button><span class="who">His father</span><div><p class="sa" lang="sa">मृत्यवे त्वा ददामि</p><p class="tr" lang="sa-Latn">mṛtyave tvā dadāmi</p></div><p class="en">I give you to Death.</p></li>
+    <li data-a="30.5" data-z="36.9"><button class="dot" aria-label="Hear the boy on the road"></button><span class="who">The boy</span><div><p class="sa" lang="sa">सस्यमिव मर्त्यः पच्यते सस्यमिवाजायते पुनः</p><p class="tr" lang="sa-Latn">sasyam iva martyaḥ pacyate sasyam ivājāyate punaḥ</p></div><p class="en">We ripen like grain, and like grain we are born again.</p></li>
+    <li data-a="68.8" data-z="76"><button class="dot" aria-label="Hear Death offer three wishes"></button><span class="who">Death</span><div><p class="sa" lang="sa">तिस्रो रात्रीर्यदवात्सीर्गृहे मेऽनश्नन् … त्रीन्वरान्वृणीष्व</p><p class="tr" lang="sa-Latn">tisro rātrīr yad avātsīr gṛhe me ’naśnan … trīn varān vṛṇīṣva</p></div><p class="en">Three nights you waited in my house without food. Choose three wishes.</p></li>
+    <li data-a="80.7" data-z="86.3"><button class="dot" aria-label="Hear the boy’s question"></button><span class="who">The boy</span><div><p class="sa" lang="sa">येयं प्रेते विचिकित्सा मनुष्येऽस्तीत्येके नायमस्तीति चैके</p><p class="tr" lang="sa-Latn">yeyaṃ prete vicikitsā manuṣye ’stīty eke nāyam astīti caike</p></div><p class="en">When someone dies, some say “He is.” Others say “He is not.”</p></li>
+    <li data-a="86.5" data-z="93.6"><button class="dot" aria-label="Hear Death avoid the question"></button><span class="who">Death</span><div><p class="sa" lang="sa">देवैरत्रापि विचिकित्सितं पुरा … अन्यं वरं नचिकेतो वृणीष्व</p><p class="tr" lang="sa-Latn">devair atrāpi vicikitsitaṃ purā … anyaṃ varaṃ naciketo vṛṇīṣva</p></div><p class="en">Even the gods have wondered. Choose another wish, Nachiketa.</p></li>
+    <li data-a="97.9" data-z="110.3"><button class="dot" aria-label="Hear Death offer him the world"></button><span class="who">Death</span><div><p class="sa" lang="sa">शतायुषः पुत्रपौत्रान्वृणीष्वा बहून्पशून् हस्तिहिरण्यमश्वान् … नचिकेतो मरणं माऽनुप्राक्षीः</p><p class="tr" lang="sa-Latn">śatāyuṣaḥ putrapautrān vṛṇīṣvā bahūn paśūn hastihiraṇyam aśvān … naciketo maraṇaṃ mānuprākṣīḥ</p></div><p class="en">Sons who live a hundred years. Elephants, gold, horses. But don’t ask me about dying.</p></li>
+    <li data-a="110.4" data-z="117.3"><button class="dot" aria-label="Hear the boy turn it all down"></button><span class="who">The boy</span><div><p class="sa" lang="sa">अपि सर्वं जीवितमल्पमेव तवैव वाहास्तव नृत्यगीते</p><p class="tr" lang="sa-Latn">api sarvaṃ jīvitam alpam eva tavaiva vāhās tava nṛtyagīte</p></div><p class="en">Even a whole life is short. Keep your horses. Keep your dancing and your song.</p></li>
+    <li data-a="128.7" data-z="139.6"><button class="dot" aria-label="Hear Death say the word"></button><span class="who">Death</span><div><p class="sa" lang="sa">तत्ते पदं संग्रहेण ब्रवीम्योमित्येतत्</p><p class="tr" lang="sa-Latn">tat te padaṃ saṃgraheṇa bravīmy om ity etat</p></div><p class="en">Then I will tell you the word. It is Om.</p></li>
+  </ol>
+</section>
+
+<section class="next dim" id="inside-an-om">
+  <div class="pics">
+    <img src="inside-four-ways.jpg" width="1120" height="630" loading="lazy" alt="Deep under water, a stone stair, a shaft of light, a shoal of silver fish and a stair whose last steps are fish all climb to one bright place at the surface">
+    <img src="inside-held.jpg" width="1120" height="630" loading="lazy" alt="Dawn over a still sea. A great pale silk bag, closed and full of light, hangs just above its reflection. Far off, someone sits in a small boat with a lamp">
+    <img src="inside-light.jpg" width="1120" height="630" loading="lazy" alt="Under the sea at night, among countless dark silk bells, one is lit gold. Inside it a man on a patch of grass has opened his hands, and a small light drifts away from him">
+    <img src="inside-surface.jpg" width="1120" height="630" loading="lazy" alt="Half under water, half above: below, hundreds of glowing bells; above, a plain of ribbed temple towers against a pink dawn">
+  </div>
+  <div class="two">
+    <div><h2>Inside an OM</h2><p class="meta">Six minutes. Still being made.</p></div>
+    <div><p>A trip through one word, in a single shot. It starts at the bottom of the sea before dawn. Halfway there the choir stops, and you’re asked to sing. All of it is built in 3D, from code. These are the first pictures.</p></div>
+  </div>
+</section>
+</main>
+<footer class="dim">© 2026 Eugene Jhong</footer>
+<script>
+const $ = q => document.querySelector(q), film = $('#film'), box = $('.screen'), glow = $('.glow').getContext('2d'), rows = [...document.querySelectorAll('.lines li')], calm = matchMedia('(prefers-reduced-motion:reduce)').matches
+let stop = 0, seen = true
+
+// the room takes its light from the film
+const light = s => { try { glow.drawImage(s, 0, 0, 32, 18) } catch {} }
+const still = new Image(); still.onload = () => film.paused && light(still); still.src = 'the-boy-and-death.jpg'
+if (!calm) setInterval(() => film.paused || film.readyState < 2 || light(film), 110)
+
+const lights = () => document.body.classList.toggle('on', !film.paused && seen)
+new IntersectionObserver(e => { seen = e[0].intersectionRatio > .5; lights() }, { threshold: [0, .5, 1] }).observe(box)
+
+function open() { box.classList.add('shown'); film.controls = true }
+$('#play').onclick = () => { stop = 0; open(); if (film.ended) film.currentTime = 0; film.play(); film.focus({ preventScroll: true }) }
+film.onplay = film.onpause = lights
+film.onended = () => { lights(); box.classList.remove('shown'); film.controls = false; film.load(); light(still) }
+
+// one line at a time
+function mark() {
+  const t = film.currentTime, going = !film.paused
+  if (stop && t >= stop) { film.pause(); stop = 0 }
+  for (const r of rows) { const on = going && t >= r.dataset.a - .1 && t < +r.dataset.z; r.classList.toggle('now', on); r.firstChild.classList.toggle('go', on && !!stop) }
+}
+film.addEventListener('timeupdate', mark); film.addEventListener('pause', mark); film.addEventListener('seeking', () => { if (stop && Math.abs(film.currentTime - stop) > 30) stop = 0 })
+for (const r of rows) r.firstChild.onclick = () => {
+  if (r.firstChild.classList.contains('go')) return film.pause()
+  const a = +r.dataset.a, go = () => { film.currentTime = a; stop = +r.dataset.z; film.play() }
+  open(); film.readyState ? go() : (film.addEventListener('loadedmetadata', go, { once: true }), film.load())
+}
+</script>
+</body>
+</html>
