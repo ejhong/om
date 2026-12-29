@@ -590,11 +590,11 @@
             <option value="1">nest 1</option>
             <option value="2">nest 2</option>
             <option value="3">nest 3</option>
-            <option value="4" selected>nest 4</option>
+            <option value="4">nest 4</option>
             <option value="5">nest 5</option>
             <option value="6">nest 6</option>
             <option value="7">nest 7</option>
-            <option value="8">nest 8</option>
+            <option value="8" selected>nest 8</option>
           </select>
         </div>
       </div>
@@ -723,7 +723,7 @@
     let type = null;  // the om's type: smad nndl grat meta
     const picks = Object.fromEntries(OM.voices.map(v => [v, OM.states[v][0]]));  // each voice's quadrant and sld or vbr, at its base
     let groups = [];  // the om's steps: label, trj, first note, notes
-    let nest = 4;  // the om in itself: each step's note, then again at half its length, and again
+    let nest = 8;  // the om in itself: each step's note, then again at half its length, and again
     let allNotes = [];
     let at = [0];  // where each note starts, a share of the om, and its end
     let isPlaying = false;
