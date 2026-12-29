@@ -32,11 +32,6 @@ a { color: var(--bronze); text-decoration-color: var(--stone); text-underline-of
 a:hover { color: var(--ink); text-decoration-color: var(--bronze); }
 a.cite { text-decoration: none; }
 a.cite:hover { text-decoration: underline; }
-.top-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 24px; background: var(--bar); border-bottom: 1px solid var(--rule); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
-.top-bar .title { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; color: var(--ink); text-decoration: none; }
-.top-bar nav { font-size: 14px; display: flex; gap: 18px; }
-.top-bar nav a { text-decoration: none; }
-.top-bar nav a.on { color: var(--ink); font-weight: 600; }
 main { max-width: 700px; margin: 0 auto; padding: 44px 24px 96px; }
 .head .kicker { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
 h1 { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 700; font-size: 34px; line-height: 1.16; letter-spacing: -0.01em; margin: 0 0 18px; }
@@ -73,9 +68,6 @@ figcaption { font-size: 15px; line-height: 1.5; }
 li:target { background: var(--paper); }
 @media (max-width: 600px) {
   body { font-size: 16.5px; }
-  .top-bar { padding: 8px 16px; }
-  .top-bar .title { font-size: 15px; }
-  .top-bar nav { font-size: 13px; gap: 14px; }
   main { padding: 28px 16px 72px; }
   h1 { font-size: 27px; }
   h2 { font-size: 20px; }
@@ -96,7 +88,6 @@ li:target { background: var(--paper); }
 @media print {
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { background: #fff; font-size: 10.4pt; line-height: 1.52; }
-  .top-bar { display: none; }
   main { max-width: none; padding: 0; }
   a { color: inherit; text-decoration: none; }
   #references ~ ul a, .head a { color: var(--bronze); }
@@ -135,7 +126,7 @@ li:target { background: var(--paper); }
 </style>
 </head>
 <body>
-<div class="top-bar"><a class="title" href="./">The OM Project</a><nav><a href="essay/">Essay</a><a href="om_prj.html">Player</a><a href="codex/">Codex</a><a class="on" href="om_paper.html" aria-current="page">Paper</a></nav></div>
+<script src="https://theomproject.org/header.js"></script>
 <main>
 <header class="head"><p class="kicker">Position paper · preprint · not peer reviewed</p><h1>The construction of OM: voice, breath and the scaffolding of meditation</h1><p>Eugene Jhong · The OM Project, independent · 29 December 2026 · draft 10</p>
 <p><em>Written by AI (Claude Opus 5.5 and 5.6, Anthropic) under the author&#39;s direction, and refereed by a second model (Claude Fable 5.1). See <a href="#authorship-and-ai-use">Authorship and AI use</a>.</em></p>

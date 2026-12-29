@@ -15,12 +15,6 @@ a:hover{color:var(--ink);text-decoration-color:var(--bronze)}
 i{font-style:normal}
 h1,h2,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
 ul,ol{list-style:none}
-.top-bar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 24px;background:var(--rule);
-border-bottom:1px solid var(--rule);font-family:var(--sans)}
-.top-bar .title{font-size:20px;font-weight:700;letter-spacing:.5px;color:var(--text);text-decoration:none}
-.top-bar nav{font-size:14px;display:flex;gap:18px;white-space:nowrap}
-.top-bar nav a{text-decoration:none}
-.top-bar nav a.on{color:var(--ink);font-weight:600}
 .sub-bar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:9px 24px;border-bottom:1px solid var(--rule);
 font-family:var(--sans);font-size:13px}
 .sub-bar .mark{font-family:var(--serif);font-size:17px;color:var(--ink);text-decoration:none;white-space:nowrap}
@@ -274,9 +268,6 @@ border-radius:999px;padding:1px 8px;margin-left:8px;color:var(--muted);vertical-
 }
 @media (max-width:600px){
 body{font-size:17px}
-.top-bar{padding:8px 16px}
-.top-bar .title{font-size:15px}
-.top-bar nav{font-size:13px;gap:14px}
 .sub-bar{padding:8px 16px;font-size:12.5px;gap:10px}
 .sub-bar .mark{font-size:0}
 .sub-bar .mark .deva{font-size:19px;margin:0}
@@ -351,7 +342,7 @@ main{padding:0 16px 56px}
 .plc li{grid-template-columns:1fr}
 .plc .pl{grid-row:auto;margin-bottom:6px}
 }
-@media print{.top-bar,.sub-bar,.bar,.pn,footer.site{display:none}body{background:#fff}}
+@media print{.sub-bar,.bar,.pn,footer.site{display:none}body{background:#fff}}
 .deva{font-family:'Tiro Devanagari Sanskrit','Noto Serif Devanagari',var(--serif);font-size:1.04em;font-style:normal}
 .guru{font-family:'Noto Serif Gurmukhi',var(--serif);font-size:1em;font-style:normal}
 .gujr{font-family:'Noto Serif Gujarati',var(--serif);font-size:1em;font-style:normal}
