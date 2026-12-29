@@ -143,6 +143,7 @@ footer .cr{font-size:16px;color:var(--ink)}
 }
 @media (max-width:560px){
   .top-bar{padding:11px 18px}.top-bar .title{font-size:17px}.top-bar nav{gap:13px;font-size:13px}
+  .by span{display:block;margin-left:0}
   .kinds,.kinds tbody{display:block}.kinds thead{display:none}
   .kinds tr{display:grid;grid-template-columns:30px 1fr;border-top:1px solid #ddd4c6;padding:8px 0 9px}
   .kinds th,.kinds td{border:0;padding:0!important;width:auto!important;white-space:normal!important}
