@@ -117,11 +117,12 @@ function noteHz(midi, trj) {
 function makeNote(n, trj, group, qdr = null) {
   const [voiceType, rest] = n.words.split('_');
   const [mode, register, articulation] = rest.split('.');
-  const frequency = noteHz(n.midi, trj), breath = OM.steps.find(s => s.label === group)?.breath ?? 'e';
+  const frequency = noteHz(n.midi, trj), k = OM.steps.findIndex(s => s.label === group), breath = OM.steps[k]?.breath ?? 'e';
   return {
     words: n.words, voiceType, mode, register, articulation, qdr,
     midi: n.midi, noteName: n.note.replace(/-?\d+$/, o => +o + SING / 12), trj, group, section: group.match(/[AUMN]/)?.[0] ?? 'A',
-    breath, silent: breath !== 'e',  // e the breath out, sung; i in, silent; '' stifled (Eugene 12-28)
+    breath, silent: breath !== 'e',  // e the breath out, sung; i in, the way back, silent; '' stifled, +N and -A
+    back: k >= OM.steps.length / 2,  // the way back, nothing built (Eugene 12-29)
     frequency, startFrequency: frequency, endFrequency: frequency
   };
 }

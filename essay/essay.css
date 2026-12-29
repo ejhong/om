@@ -82,7 +82,7 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .kinds thead th,.kinds thead td{border:0;padding-bottom:4px;font-style:italic;color:var(--soft)}
 .kinds td:first-child{width:30px;padding-left:1px}
 .kinds tbody th{font-size:18px;line-height:1.1;color:var(--ink)}
-.kinds td:nth-child(3){white-space:nowrap}
+.kinds tbody th{white-space:nowrap}
 .kinds td:last-child{padding-right:0;width:35%}
 .ways{margin:14px 0 14px}
 .ways .ln{position:absolute;left:0;font-size:14.2px;line-height:1;font-style:italic;color:var(--soft);transform:translateY(-125%);white-space:nowrap}

@@ -131,7 +131,7 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
       return g * (n ? bl(n, ss(b - x, 0, xb)) : ss(b - x, 0, .42));
     }, pos(a));
   });
-  breath(t, 4 * D, 3 * D);  // the way back's, as long as the voice was
+  breath(t, 4 * D, 4 * D);  // the way back's, one breath
   roll(t);
 }
 const MAJ = [0, 2, 4, 5, 7, 9, 11, 12];

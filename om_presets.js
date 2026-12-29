@@ -24,7 +24,7 @@ const OM = {
    "turn": {"uf.sld": "uf.sld", "uf.vbr": "uf.vbr", "df.sld": "df.sld", "df.vbr": "df.vbr", "db.sld": "db.sld", "db.vbr": "db.vbr", "ub.sld": "ub.sld", "ub.vbr": "ub.vbr"}
   },
   {
-   "label": "+U",
+   "label": "-U",
    "sound": "U",
    "trj": 0.0,
    "breath": "e",
@@ -32,7 +32,7 @@ const OM = {
    "turn": {"uf.sld": "db.vbr", "uf.vbr": "db.sld", "df.sld": "ub.vbr", "df.vbr": "ub.sld", "db.sld": "uf.vbr", "db.vbr": "uf.sld", "ub.sld": "df.vbr", "ub.vbr": "df.sld"}
   },
   {
-   "label": "+M",
+   "label": "-M",
    "sound": "M",
    "trj": 0.2,
    "breath": "e",
@@ -56,7 +56,7 @@ const OM = {
    "turn": {"uf.sld": "db.vbr", "uf.vbr": "db.sld", "df.sld": "ub.vbr", "df.vbr": "ub.sld", "db.sld": "uf.vbr", "db.vbr": "uf.sld", "ub.sld": "df.vbr", "ub.vbr": "df.sld"}
   },
   {
-   "label": "-M",
+   "label": "+M",
    "sound": "M",
    "trj": -0.2,
    "breath": "i",
@@ -64,7 +64,7 @@ const OM = {
    "turn": {"uf.sld": "uf.sld", "uf.vbr": "uf.vbr", "df.sld": "df.sld", "df.vbr": "df.vbr", "db.sld": "db.sld", "db.vbr": "db.vbr", "ub.sld": "ub.sld", "ub.vbr": "ub.vbr"}
   },
   {
-   "label": "-U",
+   "label": "+U",
    "sound": "U",
    "trj": 0.0,
    "breath": "i",

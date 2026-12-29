@@ -12,6 +12,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The OM Project</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="description" content="Om in four voices: a pitch trajectory you can watch and hear.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The OM Project">
@@ -844,8 +845,7 @@
     let playbackTimeout = null;
     let baseDuration = OM_DEFAULTS.duration;
     let playbackSpeed = 1;
-    let startTime = 0;
-    let pausedAt = 0;
+    let share = 0;  // where the point is on the om, 0 to 1
     let playedSegments = [];
     let volume = OM_DEFAULTS.defaultVolume; // dB
     let masterVolume = null;
@@ -900,7 +900,7 @@
 
       // Update note highlighting
       document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-      const noteItem = document.querySelector(`.note-item[data-index="${noteIndex}"]`);
+      const noteItem = itemOf(noteIndex);
       if (noteItem) {
         noteItem.classList.add('playing');
         scrollNoteIntoView(noteItem, playbackSpeed <= 1);
@@ -978,6 +978,16 @@
       for (const g of groups) {
         const header = document.createElement('div');
         header.className = 'segment-header';
+        if (g.notes[0].back) {  // the way back, one move: all that's built, turned
+          header.textContent = `-(${groups.filter(x => !x.notes[0].back).map(x => x.label).join(' ')})`;
+          const item = document.createElement('div');
+          item.className = 'note-item';
+          item.dataset.index = g.start;
+          item.style.color = '#a89f94';
+          item.innerHTML = '<div class="note-sound">= inhale</div>';
+          panel.append(header, item);
+          break;
+        }
         header.innerHTML = `${g.label}<span class="trj">trj ${fmtTrj(g.trj)}</span>`;
         panel.appendChild(header);
 
@@ -989,12 +999,18 @@
           if (note.d) item.classList.add('sub');
           const bend = note.trj ? ` ${fmtTrj(note.trj)}` : '';
           if (note.d) item.textContent = `1/${2 ** note.d}`;  // the same note, shorter
-          else item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.silent ? note.breath ? 'inhale' : 'stifled' : `${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz`}</div>`;
+          else item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.silent ? 'stifled' : `${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz`}</div>`;
           item.addEventListener('click', () => playSingleNote(note));
           panel.appendChild(item);
         });
       }
     }
+
+    // A note's item, the way back's all one
+    const itemOf = (i) => {
+      const k = allNotes.findIndex(n => n.back);
+      return document.querySelector(`.note-item[data-index="${k < 0 ? i : Math.min(i, k)}"]`);
+    };
 
     // ========== AUDIO (uses om_audio_engine.js) ==========
     let currentSynthObj = null;
@@ -1223,7 +1239,7 @@
       for (let i = 0; i < allNotes.length; i++) {
         const note = allNotes[i], cur = (isPlaying || hasSeeked) && i === currentNoteIndex;
         const [o, k, c] = C4OF(note.words), bw = Math.max(2, Math.min(10, cell(i) * 0.45)), x = placeX(i) - bw / 2;
-        ctx.globalAlpha = cur ? 1 : 0.85;
+        ctx.globalAlpha = (cur ? 1 : 0.85) * (note.back ? 0.4 : 1);  // the way back isn't built
         let y = foot;
         [{ '+1': 2, '-1': 1, '-2': 0 }[o], k === '8' ? 1 : 0, c === '8' ? 1 : 0].forEach((p, j) => {
           if (!p) return;
@@ -1283,7 +1299,7 @@
       }
 
       cancelAnimationFrame(WEAVE.raf);
-      if (again) WEAVE.raf = requestAnimationFrame(drawVisualization);
+      if (again || isPlaying) WEAVE.raf = requestAnimationFrame(tick);
 
       // Draw current position indicator
       if ((isPlaying || hasSeeked) && currentNoteIndex < allNotes.length) {
@@ -1301,7 +1317,11 @@
       ctx.font = '9px SF Mono, Monaco, monospace';
       ctx.textAlign = 'center';
 
-      for (const g of groups) {  // over its notes' middle
+      for (const g of groups) {  // over its notes' middle; the way back no letters, one breath
+        if (g.notes[0].back) {
+          ctx.fillText('inhale', offsetX + (at[g.start] + 1) / 2 * graphWidth, offsetY + 5);
+          break;
+        }
         ctx.fillText(g.label, offsetX + (at[g.start] + at[g.start + g.notes.length]) / 2 * graphWidth, offsetY + 5);
       }
 
@@ -1347,11 +1367,19 @@
     }
 
     // ========== PLAYBACK ==========
+    // Each frame as it plays: the point, the timeline and the clock where the sound is
+    function tick() {
+      if (isPlaying) {
+        share = Math.max(0, Math.min(1, Tone.Transport.getSecondsAtTime(Tone.immediate()) * playbackSpeed / baseDuration));
+        updateTimeline();
+        updateTimeDisplay();
+      }
+      drawVisualization();
+    }
+
     function updateTimeDisplay() {
       const totalDuration = baseDuration / playbackSpeed;
-      const currentTime = isPlaying ?
-        (Date.now() - startTime) / 1000 :
-        pausedAt / 1000;
+      const currentTime = share * totalDuration;
 
       const formatTime = (s) => {
         const mins = Math.floor(s / 60);
@@ -1364,7 +1392,7 @@
     }
 
     function updateTimeline() {
-      const progress = at[currentNoteIndex] * 100;
+      const progress = share * 100;
       document.getElementById('timelineProgress').style.width = `${progress}%`;
       document.getElementById('timelineHandle').style.left = `${progress}%`;
     }
@@ -1376,15 +1404,15 @@
 
       // Always start from beginning
       currentNoteIndex = 0;
+      share = 0;
       playedSegments = [];
       if (USE_OFFLINE_RENDERING) offlinePlayer.stop();
 
       const startIndex = currentNoteIndex;
       isPlaying = true;
-      startTime = Date.now();
 
       // Scroll to current note
-      const startNoteItem = document.querySelector(`.note-item[data-index="${startIndex}"]`);
+      const startNoteItem = itemOf(startIndex);
       if (startNoteItem) {
         scrollNoteIntoView(startNoteItem, false);
       }
@@ -1426,7 +1454,7 @@
               playedSegments = allNotes.slice(0, i + 1).map((n, idx) => ({ note: n, index: idx }));
 
               document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-              const noteItem = document.querySelector(`.note-item[data-index="${i}"]`);
+              const noteItem = itemOf(i);
               if (noteItem) {
                 noteItem.classList.add('playing');
                 scrollNoteIntoView(noteItem, playbackSpeed <= 1);
@@ -1490,7 +1518,7 @@
       stopPlayback();
       if (USE_OFFLINE_RENDERING) offlinePlayer.stop();
       currentNoteIndex = 0;
-      pausedAt = 0;
+      share = 0;
       playedSegments = [];
       updateTimeline();
       updateTimeDisplay();
@@ -1508,7 +1536,7 @@
     function seekToPosition(e) {
       const rect = timeline.getBoundingClientRect();
       const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const noteIndex = allNotes.filter((_, i) => at[i + 1] <= percent).length;
+      const noteIndex = Math.min(allNotes.length - 1, allNotes.filter((_, i) => at[i + 1] <= percent).length);
 
       // Stop current playback
       if (isPlaying) {
@@ -1517,6 +1545,7 @@
 
       // Update position
       currentNoteIndex = noteIndex;
+      share = percent;
       hasSeeked = true;
       playedSegments = allNotes.slice(0, noteIndex).map((n, idx) => ({ note: n, index: idx }));
 
@@ -1527,11 +1556,12 @@
       }
 
       updateTimeline();
+      updateTimeDisplay();
       drawVisualization();
 
       // Update highlighted note in panel
       document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-      const noteItem = document.querySelector(`.note-item[data-index="${noteIndex}"]`);
+      const noteItem = itemOf(noteIndex);
       if (noteItem) {
         noteItem.classList.add('playing');
         scrollNoteIntoView(noteItem, false);
@@ -1560,10 +1590,11 @@
       if (allNotes.length === 0) return;
 
       for (const g of groups.slice(1)) {
+        if (g.notes[0].back && at[g.start] > 0.5 + 1e-9) break;  // the way back, one breath
         const marker = document.createElement('div');
         marker.className = 'segment-marker';
         marker.style.left = `${at[g.start] * 100}%`;
-        marker.dataset.label = g.label;
+        marker.dataset.label = g.notes[0].back ? 'inhale' : g.label;
         timeline.appendChild(marker);
       }
     }
