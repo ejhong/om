@@ -217,44 +217,44 @@
 STYLES = [talk, yodel, rap, sing]
 WAYS   = [straight_home, up_the_scale, up_the_key, up_both]
 TONES  = [straight, vibrato]
-SOUNDS = "AUMN"                              # one for each note you make
 
-def choose(intuition):
-    """One simple OM out of 16,384: a kind, then a way and a tone for each style."""
-    kind = intuition.pick(KINDS)
-    plan = [(style, intuition.pick(WAYS), intuition.pick(TONES)) for style in STYLES]
-    return kind, plan
+def choose():
+    """One OM, picked by feel. There are 16,384."""
+    kind  = intuition.pick(KINDS)
+    notes = [(style, intuition.pick(WAYS), intuition.pick(TONES)) for style in STYLES]
+    return kind, notes
 
-def om(levels, home, out_loud=True):
-    """levels: the big OM first, then each smaller one inside it, half as long.
-    Out loud they are all one kind, since the voice can't change. In silence, any."""
+def om(oms, out_loud):
+    """oms: the big OM first, then any smaller ones inside it.
+    Out loud they must all be one kind, since you only have one voice."""
     if not out_loud:
-        expand(face, throat, chest)          # opens the third eye
+        open_up(face, throat, chest)         # the third eye
     breathe_in()
-    for n in 1, 2, 3, 4:                     # the way out, built note by note
-        for depth, (kind, plan) in levels:   # the longest first
-            style, way, tone = plan[n - 1]
-            length = 1 / 2 ** depth
-            pitch  = home + bend(n)          # up from below, over and home
-            if n &lt;= 3:
-                ride(breath_out, kind, style, way, tone, SOUNDS[n - 1], pitch, length, sound=out_loud)
-            else:                            # N closes with "ng": built, but no sound and no breath
-                stifle(kind, style, way, tone, SOUNDS[n - 1], pitch, length)
+
+    # The way out: build it, one note at a time, on one breath.
+    for i, sound in enumerate("AUMN"):
+        for depth, (kind, notes) in enumerate(oms):
+            note = build(kind, notes[i], sound)
+            note.pitch  = home + bend(i)     # up from below, over, and home
+            note.length = 1 / 2 ** depth     # each OM inside is half as long
+            if sound == "N":
+                stifle(note)                 # built, but no sound and no air
+            else:
+                breathe_out(note, aloud=out_loud)
+
+    # The way back: one pull, and the rest happens by itself.
     close(lips)
-    pull(bag, press=(chest, throat))         # just before the breath: start it turning
-    with breath_in(through=nose):            # one breath, as big as the breath out
-        for n in 4, 3, 2, 1:                 # the rest happens by itself, the last note first
-            for depth, _ in reversed(levels):    # and the shortest first
-                turn(n, depth)               # inside out and upside down
-    keep(feeling)                            # the only thing to attend to
+    pull(bag, press=[chest, throat])         # just before the breath
+    breathe_in(through=nose)                 # it all turns inside out, last note first
+    keep(feeling)
 
-# write it out loud
-my_om = [(0, choose(intuition))]             # add a smaller one inside when you're ready
-om(my_om, home)
-
-# then run it
-while not pressure.stays:                    # the small breath you can breathe over
-    om(my_om, home, out_loud=False)
+# Find yours.
+while True:
+    my_om = [choose()]                       # add a smaller one when you're ready
+    om(my_om, out_loud=True)                 # write it
+    om(my_om, out_loud=False)                # run it
+    if pressure.stays():                     # a small breath you can breathe over
+        break                                # it worked. If not, try another
 </code></pre>
 
 <footer>
