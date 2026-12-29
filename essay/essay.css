@@ -89,6 +89,9 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .bend text,.stay text{font:16px var(--serif);fill:var(--text)}
 .stay{margin-top:3px}
 .stay .c{font-size:14px;font-style:italic;fill:var(--soft)}
+.bag .st{aspect-ratio:350/270}
+.bag .st>*{position:absolute;inset:0;width:100%;height:100%}
+.bag [role=button]{cursor:pointer}
 .cloth>div{position:relative;aspect-ratio:4;cursor:pointer}
 .cloth canvas{position:absolute;inset:0;width:100%;height:100%}
 .cloth figcaption{min-height:2.75em}
@@ -126,7 +129,7 @@ footer .cr{font-size:16px;color:var(--ink)}
   .m{float:none;width:auto;margin:14px 0 16px}
   .intro{display:flex;flex-direction:column}.intro>p{order:2}.intro>p:first-of-type{order:0}.intro>.m{order:1}
     .wide{margin:18px 0}
-  .bend,.stay{max-width:440px}
+  .bend,.stay,.bag{max-width:440px}
   .yogi,.mirror{max-width:420px}.mirror{width:auto;margin-right:0}
   .frieze>div{flex-wrap:wrap}
   .frieze a:nth-child(1){flex-basis:100%}
