@@ -565,6 +565,7 @@
     }
 
     .segment-marker::after {
+      white-space: nowrap;
       content: attr(data-label);
       position: absolute;
       top: -16px;
@@ -988,7 +989,7 @@
           if (note.d) item.classList.add('sub');
           const bend = note.trj ? ` ${fmtTrj(note.trj)}` : '';
           if (note.d) item.textContent = `1/${2 ** note.d}`;  // the same note, shorter
-          else item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.silent ? 'inhale' : `${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz`}</div>`;
+          else item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.silent ? note.breath ? 'inhale' : 'stifled' : `${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz`}</div>`;
           item.addEventListener('click', () => playSingleNote(note));
           panel.appendChild(item);
         });
@@ -1131,8 +1132,8 @@
 
       // Helper to convert trajectory to Y within graph bounds
       const graphTrajectoryToY = (traj) => {
-        const minTraj = -0.8;
-        const maxTraj = 0.8;  // symmetric around C (0)
+        const minTraj = -0.95;
+        const maxTraj = 0.95;  // symmetric around C (0)
         const range = maxTraj - minTraj;
         const normalized = (maxTraj - traj) / range;
         return offsetY + normalized * graphHeight;
@@ -1259,7 +1260,7 @@
         const color = VOICE_COLORS[note.voiceType] || '#8a7d6d';
 
         ctx.fillStyle = color;
-        ctx.globalAlpha = (isCurrentNote ? 1.0 : 0.7) * (note.silent ? 0.4 : 1);  // the inhale faint
+        ctx.globalAlpha = (isCurrentNote ? 1.0 : 0.7) * (note.silent ? 0.4 : 1);  // the silent faint
 
         // A ribbon along the line: sld solid, vbr woven of strings that slide as it sounds
         const vbr = note.articulation === 'vbr', w = cell(i);

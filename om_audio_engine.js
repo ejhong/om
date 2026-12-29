@@ -113,15 +113,15 @@ function noteHz(midi, trj) {
   return 440 * Math.pow(2, (midi + SING + tuningOffset + OM.tune * trj - 69) / 12);
 }
 
-// A note from the om's table (words sng_nrm.mdl.sld.oct+1.key1.scl1, midi, name), sung in step group (A1) bent by trj
+// A note from the om's table (words sng_nrm.mdl.sld.oct+1.key1.scl1, midi, name), sung in step group (+A) bent by trj
 function makeNote(n, trj, group, qdr = null) {
   const [voiceType, rest] = n.words.split('_');
   const [mode, register, articulation] = rest.split('.');
-  const frequency = noteHz(n.midi, trj);
+  const frequency = noteHz(n.midi, trj), breath = OM.steps.find(s => s.label === group)?.breath ?? 'e';
   return {
     words: n.words, voiceType, mode, register, articulation, qdr,
-    midi: n.midi, noteName: n.note.replace(/-?\d+$/, o => +o + SING / 12), trj, group, section: group.charAt(0),
-    silent: OM.steps.some(s => s.label === group && s.breath === 'i'),  // the om's step riding the inhale (Eugene 12-28)
+    midi: n.midi, noteName: n.note.replace(/-?\d+$/, o => +o + SING / 12), trj, group, section: group.match(/[AUMN]/)?.[0] ?? 'A',
+    breath, silent: breath !== 'e',  // e the breath out, sung; i in, silent; '' stifled (Eugene 12-28)
     frequency, startFrequency: frequency, endFrequency: frequency
   };
 }
@@ -211,7 +211,7 @@ function omNotes(type, picks = {}, depth = 1) {
   return glide(notes);
 }
 
-// An om as text, a line a step: A1: sng_nrm.mdl.sld.oct+1.key1.scl1[-0.7]
+// An om as text, a line a step: +A: sng_nrm.mdl.sld.oct+1.key1.scl1[-0.7]
 function omText(type, picks = {}) {
   const lines = {};
   for (const n of omNotes(type, picks)) (lines[n.group] = lines[n.group] || []).push(`${n.words}[${n.trj}]`);
@@ -226,7 +226,7 @@ function parseOMInput(text) {
   }
   const groups = {};
   for (const line of text.trim().split('\n')) {
-    const m = line.match(/^(\w+):\s*(.+)$/);
+    const m = line.match(/^([+-]?\w+):\s*(.+)$/);
     if (!m) continue;
     const notes = [];
     for (const spec of m[2].split(/\s+\+\s+/)) {
@@ -288,7 +288,7 @@ function smooth(a, w) {  // moving average over w points, in place
   }
 }
 
-// The notes the voice sings, up to the inhale, and their time of dur
+// The notes the voice sings, up to the first silent, and their time of dur
 function voiced(notes, dur) {
   const k = notes.findIndex(n => n.silent), sum = ns => ns.reduce((x, n) => x + (n.len ?? 1), 0);
   return k < 0 ? [notes, dur] : [notes.slice(0, k), dur * sum(notes.slice(0, k)) / sum(notes)];
