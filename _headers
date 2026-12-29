@@ -1,0 +1,3 @@
+# an edit to the header shows on the next page load
+/header.js
+  Cache-Control: no-cache
