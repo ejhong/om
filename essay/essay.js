@@ -254,13 +254,31 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
 // ---- four ways home, on one set of lines
 (function () {
   const f = $('#ways .st'), s = $('svg', f), hy = 24, oc = 70, y = v => hy - v * oc / 12, name = ['straight there', 'up the scale', 'up the key', 'up both'];
+  // ink wash: the grain of the paper, and an edge that isn't quite straight
+  const df = el(s, 'defs'), ft = el(df, 'filter', { id: 'wash', x: '-10%', y: '-10%', width: '120%', height: '120%' }), under = el(s, 'g', { filter: 'url(#wash)' });
+  el(ft, 'feTurbulence', { type: 'fractalNoise', baseFrequency: '.05 .09', numOctaves: 4, seed: 11, result: 'n' });
+  el(ft, 'feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 6, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' });
+  el(ft, 'feColorMatrix', { in: 'n', values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.9 0 0 0 -.06', result: 'g' });
+  el(ft, 'feComposite', { in: 'd', in2: 'g', operator: 'in' });
+  const fade = (id, a, q) => { const l = el(df, 'linearGradient', { id, gradientUnits: 'userSpaceOnUse', ...a }); q.forEach(([o, c, v]) => el(l, 'stop', { offset: o, 'stop-color': c, 'stop-opacity': v })); };
   [0, -12, -24].forEach((v, i) => {
     el(s, 'line', { x1: 0, x2: 570, y1: y(v), y2: y(v), stroke: v ? LINE : RED, 'stroke-width': v ? 1 : 1.3 });
     const l = document.createElement('span'); l.className = v ? 'ln' : 'ln h'; l.textContent = ['home', 'the C below', 'two Cs below'][i]; l.style.top = `${y(v) / 176 * 100}%`; f.append(l);
   });
   name.forEach((nm, w) => {
     const st = climb(w), n = st.length, hv = st.filter(q => q[2]).length, a = w * 142.5 + 6, b = w * 142.5 + 114, x = i => n === 1 ? b : mix(a, b, i / (n - 1));
-    if (hv) { let d = `M${x(0) - 3} ${y(st[0][0])}`; for (let i = 0; i <= hv; i++) d += `V${y(st[i][0])}` + (i < hv ? `H${mix(x(i), x(i + 1), .5)}` : `H${x(i)}`); el(s, 'path', { d, fill: 'none', stroke: INK, 'stroke-width': w === 3 ? 4.2 : 5.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }); }
+    if (hv) {  // the heavy way is ground to climb
+      const e = i => i < hv ? mix(x(i), x(i + 1), .5) : x(i) + (w === 3 ? 4 : 0), gx = x(hv) - x(0), gy = y(st[0][0]) - y(st[hv][0]), g = Math.hypot(gx, gy), mx = x(0) + gx / 2, my = y(st[0][0]) - gy / 2, dp = w === 3 ? 27 : 46;
+      let d = '';
+      for (let i = 0; i <= hv; i++) d += `V${y(st[i][0]).toFixed(1)}H${e(i).toFixed(1)}`;
+      fade('w' + w, { x1: mx - gy / g * 8, y1: my - gx / g * 8, x2: mx + gy / g * dp, y2: my + gx / g * dp }, [[0, INK, .95], [.24, INK, .84], [.5, INK, .4], [.78, INK, .1], [1, INK, 0]]);
+      fade('v' + w, { x1: x(0) - 16, y1: 0, x2: x(hv) + 14, y2: 0 }, [[0, '#fff', 0], [.13, '#fff', 1], [.87, '#fff', 1], [1, '#fff', 0]]);
+      el(el(df, 'mask', { id: 'm' + w, maskUnits: 'userSpaceOnUse', x: x(0) - 20, y: 0, width: 160, height: 260 }), 'rect', { x: x(0) - 20, y: 0, width: 160, height: 260, fill: `url(#v${w})` });
+      fade('l' + w, { x1: 0, y1: 160, x2: 0, y2: 182 }, [[0, '#fff', 1], [1, '#fff', 0]]);
+      el(el(df, 'mask', { id: 'n' + w, maskUnits: 'userSpaceOnUse', x: x(0) - 20, y: 0, width: 160, height: 260 }), 'rect', { x: x(0) - 20, y: 0, width: 160, height: 260, fill: `url(#l${w})` });
+      el(el(under, 'g', { mask: `url(#n${w})` }), 'path', { d: `M${x(0) - 16} ${y(st[0][0])}${d}H${x(hv) + 14}V${y(st[0][0]) + 70}H${x(0) - 16}Z`, fill: `url(#w${w})`, mask: `url(#m${w})` });
+      el(s, 'path', { d: `M${x(0) - 5} ${y(st[0][0])}${d}`, fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+    }
     if (n - 1 > hv) {
       let d = `M${x(hv)} ${y(st[hv][0])}`;
       for (let i = hv + 1; i < n; i++) { d += `Q${mix(x(i - 1), x(i), .5)} ${y(st[i][0]) - 9} ${x(i)} ${y(st[i][0])}`; el(s, 'circle', { cx: x(i - 1), cy: y(st[i - 1][0]), r: 1.9, fill: INK }); }
