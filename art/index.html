@@ -48,7 +48,10 @@ main{width:var(--w);margin:0 auto;position:relative;z-index:0}
 .play{position:absolute;inset:0;width:100%;transition:opacity .7s,visibility .7s}
 .play span{position:absolute;left:0;right:0;bottom:6.2%;display:flex;flex-direction:column;align-items:center;gap:11px;font-size:clamp(15px,1.5vw,20px);line-height:1;font-style:italic;text-shadow:0 1px 8px #000}
 .play:focus-visible{outline-offset:-6px}
-.shown .play{opacity:0;visibility:hidden}
+.short{position:absolute;right:2.2%;bottom:3.6%;display:flex;align-items:center;gap:10px;padding:8px;font-size:clamp(14px,1.3vw,18px);line-height:1;font-style:italic;color:#d9cdb9;text-shadow:0 1px 8px #000;transition:opacity .7s,visibility .7s,color .25s}
+.short .dot{width:11px;height:11px;box-shadow:0 0 14px 1px #d43a2266}
+.short:hover{color:var(--pale)}.short:hover .dot{box-shadow:0 0 0 5px #d43a2240}
+.shown .play,.shown .short{opacity:0;visibility:hidden}
 .dot{position:relative;display:block;width:17px;height:17px;border-radius:50%;background:var(--red);flex:none;transition:box-shadow .25s,transform .25s}
 .play .dot{width:clamp(24px,2.7vw,40px);height:clamp(24px,2.7vw,40px);box-shadow:0 0 0 1px #ffd9b34d,0 0 34px 4px #d43a2280}
 .play:hover .dot{transform:scale(1.08);box-shadow:0 0 0 1px #ffd9b380,0 0 0 11px #d43a2238,0 0 46px 8px #d43a2299}
@@ -101,6 +104,7 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
   .cinema{padding-top:0}
   .screen{margin:0 -16px;box-shadow:none}
   .play span{gap:8px}
+  .short{right:6px;bottom:2px;font-size:13.5px;gap:7px}.short .dot{width:9px;height:9px}
   h1{font-size:34px}.words h2,.next h2{font-size:29px}
   .about{padding-top:17px}
   .words,.next{padding-top:44px}
@@ -115,10 +119,12 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
     <video id="film" playsinline preload="none" poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38. Spoken in Sanskrit, with English subtitles in the picture.">
+      <source src="the-boy-and-death.av1.mp4?v=1d" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
       <source src="the-boy-and-death.mp4?v=1d" type="video/mp4">
       <a href="the-boy-and-death.mp4">Watch the film</a>
     </video>
-    <button class="play" id="play" aria-label="Play The Boy and Death"><span><i class="dot"></i>Play</span></button>
+    <button class="play" id="play" aria-label="Play The Boy and Death, 2 minutes 38"><span><i class="dot"></i>Play</span></button>
+    <button class="short" id="short" aria-label="Play the 30-second version">or just 30 seconds<i class="dot"></i></button>
   </div>
   <div class="about dim">
     <div>
@@ -166,7 +172,9 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <footer class="dim">© 2026 Eugene Jhong</footer>
 <script>
 const $ = q => document.querySelector(q), film = $('#film'), box = $('.screen'), glow = $('.glow').getContext('2d'), rows = [...document.querySelectorAll('.lines li')], calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-let stop = 0, seen = true
+let stop = 0, seen = true, cut = 'full'
+const cuts = { full: [...film.querySelectorAll('source')], short: [Object.assign(document.createElement('source'), { src: 'the-boy-and-death-30s.mp4?v=1', type: 'video/mp4' })] }
+const use = c => { if (cut !== c) { cut = c; film.replaceChildren(...cuts[c]); film.load() } }
 
 // the room takes its light from the film
 const light = s => { try { glow.drawImage(s, 0, 0, 32, 18) } catch {} }
@@ -177,7 +185,9 @@ const lights = () => document.body.classList.toggle('on', !film.paused && seen)
 new IntersectionObserver(e => { seen = e[0].intersectionRatio > .5; lights() }, { threshold: [0, .5, 1] }).observe(box)
 
 function open() { box.classList.add('shown'); film.controls = true }
-$('#play').onclick = () => { stop = 0; open(); if (film.ended) film.currentTime = 0; film.play(); film.focus({ preventScroll: true }) }
+const start = c => { stop = 0; use(c); open(); film.play(); film.focus({ preventScroll: true }) }
+$('#play').onclick = () => start('full')
+$('#short').onclick = () => start('short')
 film.onplay = film.onpause = lights
 film.onended = () => { lights(); box.classList.remove('shown'); film.controls = false; film.load(); light(still) }
 
@@ -185,13 +195,13 @@ film.onended = () => { lights(); box.classList.remove('shown'); film.controls = 
 function mark() {
   const t = film.currentTime, going = !film.paused
   if (stop && t >= stop) { film.pause(); stop = 0 }
-  for (const r of rows) { const on = going && t >= r.dataset.a - .1 && t < +r.dataset.z; r.classList.toggle('now', on); r.firstChild.classList.toggle('go', on && !!stop) }
+  for (const r of rows) { const on = cut === 'full' && going && t >= r.dataset.a - .1 && t < +r.dataset.z; r.classList.toggle('now', on); r.firstChild.classList.toggle('go', on && !!stop) }
 }
 film.addEventListener('timeupdate', mark); film.addEventListener('pause', mark); film.addEventListener('seeking', () => { if (stop && Math.abs(film.currentTime - stop) > 30) stop = 0 })
 for (const r of rows) r.firstChild.onclick = () => {
   if (r.firstChild.classList.contains('go')) return film.pause()
   const a = +r.dataset.a, go = () => { film.currentTime = a; stop = +r.dataset.z; film.play() }
-  open(); film.readyState ? go() : (film.addEventListener('loadedmetadata', go, { once: true }), film.load())
+  use('full'); open(); film.readyState ? go() : (film.addEventListener('loadedmetadata', go, { once: true }), film.load())
 }
 </script>
 </body>
