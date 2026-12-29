@@ -197,15 +197,15 @@ function glide(notes) {
 
 // An om's notes in order, each step's voice: its type (smad nndl grat meta) and each voice's pick, {sng: 'ub.sld', ...},
 // its base, its row's first, if unpicked; depth deep, each step's note again at half the time, and again, on the one tune (len),
-// and on the way back the shortest first, so the om reads the same both ways
+// and on the way back the shortest first, so the om reads the same both ways. Or a list of oms, {type, picks} each, outermost
+// first: one inside the last, each its own type and picks
 function omNotes(type, picks = {}, depth = 1) {
-  const notes = [];
+  const oms = Array.isArray(type) ? type : Array(depth).fill({ type, picks }), n = oms.length, notes = [];
   for (const [k, st] of OM.steps.entries()) {
     for (const v of st.voices) {
-      const s = st.turn[picks[v] || OM.states[v][0]];
-      for (let j = 0; j < depth; j++) {
-        const d = k < OM.steps.length / 2 ? j : depth - 1 - j;
-        notes.push(Object.assign(makeNote(OM.notes[type][v][s], st.trj, st.label, s.split('.')[0]), depth > 1 && { len: 2 ** -d, d }));
+      for (let j = 0; j < n; j++) {
+        const d = k < OM.steps.length / 2 ? j : n - 1 - j, om = oms[d], s = st.turn[om.picks?.[v] || OM.states[v][0]];
+        notes.push(Object.assign(makeNote(OM.notes[om.type][v][s], st.trj, st.label, s.split('.')[0]), { type: om.type }, n > 1 && { len: 2 ** -d, d }));
       }
     }
   }
@@ -301,12 +301,12 @@ function voiced(notes, dur) {
 function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
   [notes, dur] = voiced(notes, dur);
   if (!notes.length) return [];
-  const n = notes.length, nd = dur / n, R = 200, [on, off] = VOICE.edges, own = notes[0].len != null, sum = own && notes.reduce((x, y) => x + y.len, 0);
+  const n = notes.length, nd = dur / n, [on, off] = VOICE.edges, own = notes[0].len != null, sum = own && notes.reduce((x, y) => x + y.len, 0);
   const ls = notes.map(x => own ? x.len / sum * dur : nd), ts = ls.map((_, i) => own ? ls.slice(0, i).reduce((x, y) => x + y, 0) : i * nd);
   const xs = ls.map((l, i) => Math.min(VOICE.xfade, l, ls[i - 1] ?? l)), fd = x => own ? x * x : x;  // into each note; in step, the
   // two add up as they are
   const runs = [], nodes = [], lg = r => ts[r.b - 1] + ls[r.b - 1] - ts[r.a];  // a run's length
-  let was = null;  // the last source: its start, its place in its loop then, its rates
+  let was = null;  // the last source: its start, its place in its loop then, its rates and how many a second
   notes.forEach((nt, i) => {
     const r = runs[runs.length - 1];
     if (r && r.v === nt.section && r.bf === nt.bufs) r.b = i + 1;
@@ -315,7 +315,8 @@ function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
   if (own) runs.slice(1).forEach((r, i) => xs[r.a] = Math.min(VOICE.xfade, lg(runs[i]), lg(r)));  // however short its notes
   for (const r of runs) {
     const xa = xs[r.a], xb = xs[r.b], ta = r.a ? ts[r.a] - xa / 2 : 0, tb = r.b < n ? ts[r.b] + xb / 2 : dur + off;
-    const len = Math.ceil((tb - ta) * R) + 1;
+    const R = Math.max(200, Math.min(4000, 12 / (tb - ta))), len = Math.ceil((tb - ta) * R) + 1;  // finer for a nest's shortest
+    const w = k => Math.round(k * R / 200) | 1;
     const cents = new Float32Array(len), db = new Float32Array(len), vib = new Float32Array(len);
     for (let k = 0; k < len; k++) {
       const t = ta + k / R, i = own ? Math.max(0, ts.findLastIndex(x => x <= t)) : Math.max(0, Math.min(n - 1, Math.floor(t / nd))), nt = notes[i];
@@ -328,12 +329,12 @@ function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
       if (st.sag) d += st.sag * u;
       cents[k] = c; db[k] = d; vib[k] = nt.articulation === 'vbr' ? 1 : 0;
     }
-    smooth(cents, 3); smooth(db, 3); smooth(vib, 9);
+    smooth(cents, w(3)); smooth(db, w(3)); smooth(vib, w(9));
     const rate = new Float32Array(len), gain = new Float32Array(len);
     for (let k = 0; k < len; k++) {
-      const t = ta + k / R, w = vib[k] * Math.sin(2 * Math.PI * VOICE.vbr.hz * t);
-      rate[k] = Math.pow(2, (cents[k] + w * VOICE.vbr.cents) / 1200);
-      let g = Math.pow(10, (db[k] + w * VOICE.vbr.db) / 20);
+      const t = ta + k / R, v = vib[k] * Math.sin(2 * Math.PI * VOICE.vbr.hz * t);
+      rate[k] = Math.pow(2, (cents[k] + v * VOICE.vbr.cents) / 1200);
+      let g = Math.pow(10, (db[k] + v * VOICE.vbr.db) / 20);
       if (r.a) g *= fd(Math.sin(Math.PI / 2 * Math.min(1, (t - ta) / xa)));
       else g *= Math.min(1, t / on);
       if (r.b < n) g *= fd(Math.cos(Math.PI / 2 * Math.min(1, Math.max(0, (t - tb + xb) / xb))));
@@ -344,11 +345,11 @@ function scheduleVoice(ctx, out, bufs, notes, dur, t0, bend = bendLine(notes)) {
     src.buffer = (r.bf ?? bufs)[r.v];
     let at = r.a * 0.37;
     if (own && was) {
-      const k = (ta - was.ta) * R, h = Math.floor(k), q = was.rate;
-      at = was.at + (k - h) * q[h] / R;
-      for (let j = 0; j < h; j++) at += (q[j] + q[j + 1]) / 2 / R;
+      const k = (ta - was.ta) * was.R, h = Math.floor(k), q = was.rate;
+      at = was.at + (k - h) * q[h] / was.R;
+      for (let j = 0; j < h; j++) at += (q[j] + q[j + 1]) / 2 / was.R;
     }
-    was = { ta, at, rate };
+    was = { ta, at, rate, R };
     src.loop = true;
     src.connect(g);
     g.connect(out);
@@ -399,6 +400,13 @@ function voiceOut(volumeDb, room) {  // the voice's way out in Tone's context, a
   return g;
 }
 
+// The notes, each with its own type's voice (bufs), as an om nested in others of any type needs them
+async function voices(notes, who = 'voice', ctx = Tone.getContext().rawContext) {
+  const bs = {};
+  await Promise.all([...new Set(notes.map(n => n.type))].map(async t => bs[t] = await loadVoice(t, who, ctx)));
+  return notes.map(n => ({ ...n, bufs: bs[n.type] }));
+}
+
 // The om sung by the voice from time (Tone's clock); false if the type's voice isn't loaded
 function playOmVoice(bufs, notes, dur, time, volumeDb, room = true) {
   voiceNodes.push(...scheduleVoice(Tone.getContext().rawContext, voiceOut(volumeDb, room), bufs, notes, dur, time));
@@ -427,7 +435,8 @@ function stopVoice(fade = 0.05) {
 // The notes sung by a singer offline, over dur seconds, in the room unless not: two Float32Arrays at sr
 async function renderVoice(type, notes, dur, sr = 48000, room = true, who = 'voice') {
   const ctx = new OfflineAudioContext(2, Math.ceil((dur + VOICE.edges[1] + (room ? VOICE.room.sec : 0.1)) * sr), sr);
-  const bufs = await loadVoice(type, who, ctx), out = ctx.createGain();
+  const bufs = type && await loadVoice(type, who, ctx), out = ctx.createGain();  // no type: each note its own
+  if (!type) notes = await voices(notes, who, ctx);
   out.connect(ctx.destination);
   if (room) {
     const cv = voiceRoom(ctx), w = ctx.createGain();

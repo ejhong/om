@@ -10,1641 +10,520 @@
     gtag('config', 'G-HM4DHK3XSL');
   </script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The OM Project</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The OM Player</title>
   <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="description" content="Om in four voices: a pitch trajectory you can watch and hear.">
+  <meta name="description" content="Build an OM up to eight levels deep, hear it or follow it in silence, and give it a name.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The OM Project">
-  <meta property="og:title" content="The OM Project">
-  <meta property="og:description" content="Om in four voices: a pitch trajectory you can watch and hear.">
+  <meta property="og:title" content="The OM Player">
+  <meta property="og:description" content="Build an OM up to eight levels deep, hear it or follow it in silence, and give it a name.">
   <meta property="og:url" content="https://theomproject.org/om_prj">
-  <meta property="og:image" content="https://theomproject.org/og.png">
+  <meta property="og:image" content="https://theomproject.org/og.jpg">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1260">
-  <meta property="og:image:alt" content="The OM Project: four voices' pitch trajectory rising through C and returning, with the Mandukya Upanishad's line on Om">
+  <meta property="og:image:alt" content="The OM Player, beside an OM drawn as eight squares, each turned inside the last, with a red dot in the middle">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://theomproject.org/og.png">
+  <meta name="twitter:image" content="https://theomproject.org/og.jpg">
+  <meta name="theme-color" content="#e0dbd4">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-  <script src="om_audio_engine.js"></script>
   <script src="om_presets.js"></script>
+  <script src="om_audio_engine.js"></script>
+  <script src="oms.js"></script>
+  <script src="om_seal.js"></script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
     :root {
-      /* Earth/Wabi-sabi palette */
-      --bg: #faf7f2;           /* warm rice paper */
-      --panel-bg: #2a2826;     /* ink stone charcoal */
-      --accent: #9a8a78;       /* warm bronze */
-      --accent-dark: #6b5d4d;  /* deep bronze */
-      --text-primary: #3a3632; /* warm dark */
-      --text-muted: #8a7d6d;   /* muted bronze */
-      --border: #e0dbd4;       /* warm gray border */
-      --frame-bg: #f0ebe4;     /* slightly darker paper */
-      --frame-border: #c4bbb0; /* stone border */
-      --frame-accent: #a89f94; /* stone accent */
-      /* Voice colors - earth tones */
-      --tlk-color: #90989e;    /* stone gray */
-      --rap-color: #c87868;    /* terracotta */
-      --ydl-color: #7ca67c;    /* sage */
-      --sng-color: #a482ac;    /* dusty plum */
+      --paper: #faf7f2; --ink: #262320; --text: #3a3632; --soft: #776a5a; --faint: #a4988a; --rule: #e0dbd4; --red: #c0321c; --glow: rgba(192, 50, 28, .18);
+      --smad: #a93620; --nndl: #3d7a68; --grat: #2b5079; --meta: #a97216;
+      --serif: 'Sorts Mill Goudy', 'Goudy Old Style', Georgia, serif;
+      --mono: 'SF Mono', Monaco, Inconsolata, 'Fira Code', Menlo, Consolas, monospace;
+      --s: min(464px, 57vh);
     }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text-primary);
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    .night {
+      --paper: #151311; --ink: #f6eee0; --text: #e2d7c5; --soft: #a99c88; --faint: #7a6f61; --rule: #2e2a25; --red: #f3e9d6; --glow: rgba(243, 233, 214, .16);
+      --smad: #ef7a58; --nndl: #8fcdb4; --grat: #8fb8e6; --meta: #f0c468;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--paper); transition: background .7s; }
+    body { color: var(--text); font: 11px/1.5 var(--mono); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+    button, input, textarea { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; outline: 0; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 1px solid var(--soft); outline-offset: 3px; }
+    canvas { display: block; width: 100%; height: 100%; transition: opacity .28s; }
+    main { max-width: 1184px; margin: 0 auto; padding: 30px 44px 56px; }
+    .smad { color: var(--smad); } .nndl { color: var(--nndl); } .grat { color: var(--grat); } .meta { color: var(--meta); }
 
-    /* Main Content */
-    .main-content {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-      min-height: 0;
-      padding: 16px;
-      gap: 16px;
+    #om { display: grid; grid-template: "seal side" auto "line line" auto "opts opts" auto / var(--s) minmax(0, 1fr); gap: 0 64px; align-items: start; }
+    #seal { grid-area: seal; position: relative; aspect-ratio: 1; touch-action: manipulation; }
+    #seal i { position: absolute; font: italic 16px/1 var(--serif); white-space: nowrap; color: var(--faint); opacity: 0; transition: opacity .4s, color .15s; pointer-events: none; }
+    #seal.see i { opacity: 1; }
+    #seal i.on { color: var(--ink); }
+    #seal i:nth-of-type(1) { right: 100%; top: 0; margin-right: 10px; } #seal i:nth-of-type(2) { left: 100%; top: 0; margin-left: 10px; }
+    #seal i:nth-of-type(3) { left: 100%; bottom: 0; margin-left: 10px; } #seal i:nth-of-type(4) { right: 100%; bottom: 0; margin-right: 10px; }
+
+    /* every red dot is a sound; at night, a moon */
+    .dot { position: absolute; left: 50%; top: 50%; width: var(--d, 17px); height: var(--d, 17px); margin: calc(var(--d, 17px) / -2) 0 0 calc(var(--d, 17px) / -2); border-radius: 50%; background: var(--red); transition: width .3s, height .3s, margin .3s, box-shadow .2s, background .5s; }
+    button.dot::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; }
+    .dot:hover, .om:hover .dot, li button:hover .dot { box-shadow: 0 0 0 6px var(--glow); }
+    .dot:focus-visible { outline-offset: 4px; }
+    .go #om .dot { background: var(--paper); box-shadow: inset 0 0 0 3px var(--red), 0 0 0 0 var(--glow); animation: ring 1.5s ease-out infinite; }
+    @keyframes ring { to { box-shadow: inset 0 0 0 3px var(--red), 0 0 0 14px transparent; } }
+
+    /* its name, what it does, its words */
+    #side { grid-area: side; display: flex; flex-direction: column; justify-content: space-between; min-height: var(--s); }
+    #nm, #fr { display: block; width: 100%; font-family: var(--serif); text-overflow: ellipsis; }
+    #nm { font-size: 50px; line-height: 1.06; letter-spacing: -.015em; color: var(--ink); margin: -8px 0 0 -2px; }
+    #fr { font-size: 18px; line-height: 1.35; font-style: italic; color: var(--soft); }
+    ::placeholder { color: var(--faint); opacity: .75; }
+    #adr { display: block; width: 100%; resize: none; overflow: hidden; font-size: 12px; line-height: 1.55; }
+    .ws { display: flex; flex-wrap: wrap; gap: 0 14px; }
+    .ws button { color: var(--faint); padding: 3px 0; transition: color .15s; }
+    .ws button:hover { color: var(--text); }
+    .ws button.on { color: var(--ink); }
+
+    /* the score: a row a note, a column a level */
+    #score { display: grid; grid-template-columns: 50px minmax(0, 50px) 8px repeat(8, minmax(0, 50px)); gap: 7px 6px; align-items: center; }
+    #score .h { color: var(--soft); white-space: nowrap; }
+    #score .lv { color: var(--faint); font-size: 10px; line-height: 1.3; }
+    #score .lv.on { color: var(--soft); }
+    #score .ty { font-size: 10.5px; line-height: 1.2; margin-top: -6px; }
+    .p { position: relative; display: block; aspect-ratio: 2; }
+    .p canvas { position: absolute; inset: 0; }
+    .p.on::after { content: ''; position: absolute; left: 50%; bottom: -5.5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); }
+    .off { opacity: .2; }
+    #dial { display: flex; align-items: flex-end; gap: 0 28px; }
+    #kinds { display: grid; grid-template-columns: auto auto; gap: 0 14px; margin-bottom: -4px; }
+    #kinds button { opacity: .55; text-align: left; }
+    #kinds button:hover { opacity: .85; }
+    #kinds button.on { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+    #ways { flex: 1; display: flex; gap: 0 7px; min-width: 0; }
+    #ways .p { flex: 0 1 48px; min-width: 0; }
+    #ways .p:nth-child(5) { margin-left: 12px; }
+    #words { font: 10.5px/1.6 var(--mono); color: var(--soft); white-space: pre; overflow: hidden; margin-bottom: -4px; }
+    #words b { font-weight: 400; color: var(--text); }
+
+    /* the line it's sung on */
+    #line { grid-area: line; position: relative; height: 150px; margin-top: 20px; touch-action: pan-y; cursor: ew-resize; }
+    #line .dot { left: 9px; top: 45%; }
+    #opts { grid-area: opts; display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 10px; }
+    #opts label { display: flex; align-items: center; gap: 8px; color: var(--faint); }
+    .night .snd { opacity: .35; }
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 76px; height: 13px; cursor: pointer; background: linear-gradient(var(--faint), var(--faint)) center / 100% 1px no-repeat; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 9px; border-radius: 50%; background: var(--soft); }
+    input[type=range]::-moz-range-thumb { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--soft); }
+
+    /* the library */
+    h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; font: 400 30px/1.1 var(--serif); letter-spacing: -.01em; color: var(--ink); margin: 58px 0 20px; }
+    h2 small, h2 .ws { font: 10.5px/1.5 var(--mono); letter-spacing: 0; color: var(--faint); }
+    #lib { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 44px; }
+    .om { display: block; width: 100%; text-align: left; font-family: var(--serif); }
+    .om .s { position: relative; display: block; aspect-ratio: 1; --d: 13px; }
+    .om .n { display: block; font-size: 20px; line-height: 1.2; color: var(--ink); margin-top: 11px; }
+    .om .f { display: block; font-size: 15.5px; line-height: 1.3; font-style: italic; color: var(--soft); }
+    #lib ul { list-style: none; margin-top: 11px; }
+    #lib li, #lib li button { display: flex; align-items: center; gap: 10px; font: italic 16.5px/1.2 var(--serif); color: var(--faint); }
+    #lib li { padding: 4px 0; }
+    #lib li button { color: var(--ink); font-style: normal; }
+    #lib li .s { position: relative; display: block; width: 24px; height: 24px; --d: 5px; }
+    #mine { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 30px; }
+    #mine .s { --d: 9px; }
+    #mine .n { font-size: 17px; margin-top: 8px; }
+    #mine .f { font-size: 14px; }
+    #yours { display: none; } #yours.on { display: block; }
+    footer { margin-top: 60px; color: var(--faint); font-size: 9px; }
+
+    @media (max-width: 920px) {
+      main { padding: 18px 20px 48px; }
+      #om { display: flex; flex-direction: column; align-items: stretch; max-width: 520px; margin: 0 auto; }
+      #side { display: contents; }
+      #who { order: 0; } #seal { order: 1; margin-top: 14px; } #line { order: 2; } #opts { order: 3; } #ad { order: 4; } #score { order: 5; } #dial { order: 6; } #words { order: 7; }
+      #seal i { display: none; }
+      #nm { font-size: 42px; margin-top: 0; }
+      #line { height: 118px; margin-top: 10px; }
+      #opts { gap: 4px 22px; margin-top: 6px; }
+      #ad { margin-top: 26px; }
+      #adr { font-size: 16px; }
+      #score { grid-template-columns: 22px minmax(0, 1fr) 2px repeat(8, minmax(0, 1fr)); gap: 9px 3px; margin-top: 22px; }
+      #score .ty { font-size: min(10.5px, 2.6vw); margin-top: -8px; }
+      #score .h span { display: none; }
+      #dial { flex-wrap: wrap; gap: 14px 0; margin-top: 24px; }
+      #kinds { display: flex; }
+      #ways { flex: 0 0 100%; gap: 0; justify-content: space-between; }
+      #ways .p { flex: 0 0 11.8%; } #ways .p:nth-child(5) { margin-left: 0; }
+      #words { font-size: min(10.5px, 2.6vw); margin-top: 24px; }
+      #lib { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 26px; }
     }
-
-    /* Right Panel - Notes List (YouTube chat style) */
-    .notes-panel {
-      width: 250px;
-      min-width: 250px;
-      max-width: 250px;
-      background: var(--panel-bg);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
-    }
-
-    .notes-panel-header {
-      padding: 12px 16px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #c4b8a8;
-      background: #232220;
-      border-bottom: 1px solid #3a3836;
-      flex-shrink: 0;
-    }
-
-    .picks {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px 10px;
-      margin-top: 8px;
-      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
-      font-size: 10px;
-      font-weight: 400;
-    }
-
-    .picks label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-    }
-
-    .picks select {
-      font-family: inherit;
-      font-size: 10px;
-      padding: 1px 4px;
-      background: #3d3a36;
-      color: #e8e0d4;
-      border: 1px solid #4a4644;
-      border-radius: 3px;
-      cursor: pointer;
-      outline: none;
-    }
-
-    .notes-panel-content {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 8px 0;
-      background: #3d3a36;
-    }
-
-    .segment-header {
-      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
-      font-size: 11px;
-      font-weight: 600;
-      color: #c4b8a8;  /* warm sand - harmonizes with earth palette */
-      padding: 12px 12px 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .segment-header .trj {
-      font-weight: 400;
-      text-transform: none;
-      opacity: 0.7;
-      margin-left: 6px;
-    }
-
-    .note-item .note-sound {
-      opacity: 0.7;
-    }
-
-    .note-item {
-      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
-      font-size: 9px;
-      padding: 3px 12px;
-      color: #ffffff;
-      cursor: pointer;
-      transition: background 0.15s, opacity 0.15s;
-      line-height: 1.4;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Intensity based on trajectory - inline styles set background */
-    .note-item:hover {
-      filter: brightness(1.3);
-    }
-
-    .note-item.sub {  /* the note again, shorter: on one row under it */
-      display: inline-block;
-      padding: 1px 4px;
-    }
-
-    .note-item.sub:not(.sub + .sub) {
-      margin-left: 8px;
-    }
-
-    .note-item.playing {
-      filter: brightness(1.5);
-      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5);
-    }
-
-    /* Visualization Canvas */
-    .visualization {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      min-width: 0;
-      overflow: hidden;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .canvas-container {
-      flex: 1;
-      position: relative;
-      min-height: 0;
-    }
-
-    #canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .canvas-overlay {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 10;
-    }
-
-    .canvas-overlay .preset-select {
-      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
-      font-size: 10px;
-      padding: 2px 6px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      background: var(--bg);
-      color: var(--text-primary);
-      cursor: pointer;
-      outline: none;
-    }
-
-    /* Player Controls Bar (YouTube style - at bottom of video) */
-    .player-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 16px 8px 16px;
-      background: var(--frame-bg);
-      border-top: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    /* Rendering indicator */
-    .rendering-indicator {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 12px;
-      background: var(--accent);
-      color: white;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .rendering-indicator.active {
-      display: flex;
-    }
-
-    .rendering-spinner {
-      width: 12px;
-      height: 12px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Settings popup */
-    .settings-container {
-      position: relative;
-    }
-
-    .settings-btn {
-      width: 32px;
-      height: 32px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .settings-btn:hover {
-      background: var(--border);
-      color: var(--text-primary);
-    }
-
-    .settings-btn svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-    }
-
-    .settings-popup {
-      position: absolute;
-      bottom: 100%;
-      right: 0;
-      margin-bottom: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 200px;
-      z-index: 100;
-    }
-
-    .settings-popup.open {
-      display: flex;
-    }
-
-    .settings-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .settings-row label {
-      font-size: 12px;
-      color: var(--text-muted);
-      min-width: 50px;
-    }
-
-    .settings-row select,
-    .preset-select,
-    .speed-select {
-      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
-      font-size: 12px;
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: var(--bg);
-      color: var(--text-primary);
-      cursor: pointer;
-      outline: none;
-    }
-
-    .volume-slider,
-    .tuning-slider {
-      width: 100px;
-      height: 4px;
-      -webkit-appearance: none;
-      background: var(--border);
-      border-radius: 2px;
-      outline: none;
-    }
-
-    .volume-slider::-webkit-slider-thumb,
-    .tuning-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 14px;
-      height: 14px;
-      background: var(--accent-dark);
-      border-radius: 50%;
-      cursor: pointer;
-    }
-
-    .play-btn {
-      width: 36px;
-      height: 36px;
-      border: none;
-      border-radius: 50%;
-      background: var(--accent-dark);
-      color: white;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s, transform 0.1s;
-      flex-shrink: 0;
-    }
-
-    .play-btn:hover {
-      background: var(--accent);
-    }
-
-    .play-btn:active {
-      transform: scale(0.95);
-    }
-
-    .play-btn svg {
-      width: 14px;
-      height: 14px;
-      fill: currentColor;
-    }
-
-    .timeline-container {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .timeline {
-      flex: 1;
-      height: 6px;
-      background: var(--frame-border);
-      border-radius: 3px;
-      cursor: pointer;
-      position: relative;
-      overflow: visible;
-    }
-
-    .timeline-progress {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 3px;
-      width: 0%;
-      transition: width 0.05s linear;
-    }
-
-    .timeline-handle {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 14px;
-      height: 14px;
-      background: var(--accent-dark);
-      border-radius: 50%;
-      cursor: grab;
-      opacity: 1;
-      transition: opacity 0.2s;
-    }
-
-    .timeline-handle:active {
-      cursor: grabbing;
-    }
-
-    .time-display {
-      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
-      font-size: 12px;
-      color: var(--text-muted);
-      min-width: 80px;
-      flex-shrink: 0;
-    }
-
-    .speed-select {
-      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
-      font-size: 13px;
-      padding: 8px 16px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--text-primary);
-      cursor: pointer;
-      outline: none;
-      flex-shrink: 0;
-      transition: border-color 0.2s;
-    }
-
-    .speed-select:hover {
-      border-color: var(--accent);
-    }
-
-    /* Segment markers on timeline */
-    .segment-marker {
-      position: absolute;
-      top: -8px;
-      width: 1px;
-      height: 22px;
-      background: var(--frame-border);
-      pointer-events: none;
-    }
-
-    .segment-marker::after {
-      white-space: nowrap;
-      content: attr(data-label);
-      position: absolute;
-      top: -16px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
-      font-size: 9px;
-      color: var(--text-muted);
-    }
-
-    /* Scrollbar styling */
-    .notes-panel-content::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .notes-panel-content::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .notes-panel-content::-webkit-scrollbar-thumb {
-      background: #4a4644;
-      border-radius: 3px;
-    }
-
-    .notes-panel-content::-webkit-scrollbar-thumb:hover {
-      background: #5a5654;
-    }
-
-    /* Mobile responsive */
-    @media (max-width: 768px) {
-      body {
-        height: auto;
-        min-height: 100vh;
-        overflow-y: auto;
-      }
-
-      .main-content {
-        flex-direction: column;
-        padding: 8px;
-        gap: 8px;
-      }
-
-      /* Graph area - fixed height */
-      .visualization {
-        flex: none;
-        width: 100%;
-      }
-
-      .canvas-container {
-        flex: none;
-        height: 200px;
-      }
-
-      /* Notes panel - taller on mobile */
-      .notes-panel {
-        width: 100%;
-        min-width: unset;
-        max-width: unset;
-        height: 540px;
-        flex-shrink: 0;
-      }
-
-      .notes-panel-content {
-        padding-bottom: 20px;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .player-controls {
-        padding: 20px 12px 8px 12px;
-        gap: 8px;
-      }
-
-      .play-btn {
-        width: 36px;
-        height: 36px;
-      }
-
-      .time-display {
-        display: none;
-      }
-
-      .settings-popup {
-        right: 0;
-        left: auto;
-      }
-    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
   <script src="https://theomproject.org/header.js"></script>
-
-  <!-- Main Content -->
-  <div class="main-content">
-    <!-- Visualization (YouTube video style) -->
-    <div class="visualization">
-      <div class="canvas-container">
-        <canvas id="canvas"></canvas>
-        <div class="canvas-overlay">
-          <select class="preset-select" id="presetSelect">
-            <option value="smad">smad</option>
-            <option value="nndl">nndl</option>
-            <option value="grat">grat</option>
-            <option value="meta">meta</option>
-          </select>
-          <select class="preset-select" id="nestSelect" title="the om in itself: each note again at half the length, this deep">
-            <option value="1">nest 1</option>
-            <option value="2">nest 2</option>
-            <option value="3">nest 3</option>
-            <option value="4">nest 4</option>
-            <option value="5">nest 5</option>
-            <option value="6">nest 6</option>
-            <option value="7">nest 7</option>
-            <option value="8" selected>nest 8</option>
-          </select>
+  <main>
+    <section id="om">
+      <div id="seal"><canvas></canvas><button class="dot" aria-label="play"></button></div>
+      <div id="side">
+        <div id="who">
+          <input id="nm" placeholder="unnamed" aria-label="name" spellcheck="false" autocomplete="off" maxlength="40">
+          <input id="fr" placeholder="what it does" aria-label="what it does" spellcheck="false" autocomplete="off" maxlength="90">
         </div>
-      </div>
-      <!-- Player Controls Bar (YouTube style) -->
-      <div class="player-controls">
-        <button class="play-btn" id="playBtn">
-          <svg viewBox="0 0 24 24" id="playIcon">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-        </button>
-        <div class="rendering-indicator" id="renderingIndicator">
-          <div class="rendering-spinner"></div>
-          <span>Rendering...</span>
+        <div id="ad">
+          <textarea id="adr" rows="1" aria-label="its words" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div class="ws"><button id="copy">copy</button><button id="any">random</button></div>
         </div>
-        <div class="timeline-container">
-          <div class="timeline" id="timeline">
-            <div class="timeline-progress" id="timelineProgress"></div>
-            <div class="timeline-handle" id="timelineHandle"></div>
-          </div>
-          <div class="time-display" id="timeDisplay">0:00 / 0:00</div>
-        </div>
-        <!-- Settings gear -->
-        <div class="settings-container">
-          <button class="settings-btn" id="settingsBtn">
-            <svg viewBox="0 0 24 24">
-              <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-            </svg>
-          </button>
-          <div class="settings-popup" id="settingsPopup">
-            <div class="settings-row">
-              <label>Vol</label>
-              <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="75">
-            </div>
-            <div class="settings-row">
-              <label>Tune</label>
-              <input type="range" class="tuning-slider" id="tuningSlider" min="-6" max="6" value="0" step="0.1">
-            </div>
-            <div class="settings-row">
-              <label>Speed</label>
-              <select class="speed-select" id="speedSelect">
-                <option value="0.5">0.5x</option>
-                <option value="0.75">0.75x</option>
-                <option value="1" selected>1x</option>
-                <option value="1.5">1.5x</option>
-                <option value="2">2x</option>
-              </select>
-            </div>
-            <div class="settings-row">
-              <label>Voice</label>
-              <select class="speed-select" id="voiceSelect">
-                <option value="voice" selected>voice</option>
-                <option value="synth">synth</option>
-              </select>
-            </div>
-            <div class="settings-row">
-              <label>Room</label>
-              <select class="speed-select" id="roomSelect">
-                <option value="room" selected>room</option>
-                <option value="dry">dry</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <div id="score"></div>
+        <div id="dial"><div id="kinds"></div><div id="ways"></div></div>
+        <pre id="words"></pre>
       </div>
-    </div>
-
-    <!-- Notes Panel (YouTube chat style) -->
-    <div class="notes-panel" id="notesPanel">
-      <div class="notes-panel-header">
-        <div>Notes</div>
-        <div class="picks" id="picks"><!-- a pick per voice, by JS --></div>
-      </div>
-      <div class="notes-panel-content" id="notesPanelContent">
-        <!-- Populated by JS -->
-      </div>
-    </div>
-  </div>
+      <div id="line"><canvas></canvas><button class="dot" aria-label="play"></button></div>
+      <div id="opts"></div>
+    </section>
+    <h2>Library <small id="of"></small></h2>
+    <section id="lib"></section>
+    <section id="yours"><h2>Yours <span class="ws"><button id="give">copy</button></span></h2><div id="mine"></div></section>
+    <footer>© 2026 Eugene Jhong</footer>
+  </main>
 
   <script>
-    // ========== POLYFILLS ==========
-    // roundRect polyfill for older browsers (iOS Safari < 16)
-    if (!CanvasRenderingContext2D.prototype.roundRect) {
-      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
-        if (typeof r === 'number') r = [r, r, r, r];
-        const [tl, tr, br, bl] = r;
-        this.moveTo(x + tl, y);
-        this.lineTo(x + w - tr, y);
-        this.arcTo(x + w, y, x + w, y + tr, tr);
-        this.lineTo(x + w, y + h - br);
-        this.arcTo(x + w, y + h, x + w - br, y + h, br);
-        this.lineTo(x + bl, y + h);
-        this.arcTo(x, y + h, x, y + h - bl, bl);
-        this.lineTo(x, y + tl);
-        this.arcTo(x, y, x + tl, y, tl);
-        this.closePath();
-      };
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const el = (p, t, o = {}, ...cs) => { const e = Object.assign(document.createElement(t), o); e.append(...cs); p?.append(e); return e; };
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => (x = clamp(x), x * x * (3 - 2 * x));
+const TY = Object.keys(OM.types), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clock = () => performance.now() / 1000;
+
+let L = omRead('smad6600x8'), n = DEEP, ns, at, bend;  // the om: its levels and how many are used; its notes, where each starts (0 to 1), its bend there
+let sel = { k: 0, d: -1 }, over = null;  // the note picked in the score, d -1 every level's; the one under the pointer
+let night = false, speed = 1, vol = OM_DEFAULTS.defaultVolume, who = 'voice', room = true, C;
+let run = null, t = null, T = 6, end = null, raf = 0;  // its clock while it plays; its time, null at rest; its length; when it ended, held
+let rest = 0, grown = 0, seen = [], born = L.map(() => [0, 0, 0, 0]);  // when it came to rest; when the last bloom is over; what's drawn, and since when
+const BLOOM = 0.45, LET = [1, 0.05, 0.5];  // a petal's opening; a sung om let go: after, a level apart, each
+
+function build() {
+  ns = omNotes(L.slice(0, n).map(l => ({ type: l.t, picks: omPicks(l.c) })));
+  const sum = ns.reduce((x, m) => x + (m.len ?? 1), 0), line = bendLine(ns);
+  let x = 0;
+  at = [0, ...ns.map(m => (x += m.len ?? 1) / sum)];
+  bend = s => { let i = 0; while (i < ns.length - 1 && s >= at[i + 1]) i++; return line(i - 0.5 + Math.min(1 - 1e-6, (s - at[i]) / (at[i + 1] - at[i]))); };
+}
+const out = (k, d) => k * n + d, back = (k, d) => (7 - k) * n + n - 1 - d;  // a note's place on the way out, and on the way back
+const same = f => { const v = L.slice(0, n).map(f); return v.every(x => x === v[0]) ? v[0] : null; };  // what every level has
+const lvs = () => sel.d < 0 ? L.slice(0, n) : [L[sel.d]];  // the levels picked
+
+// ---- how a petal stands: opening as its note is made, turned inside out on the way back; lit while it sounds, or at night is felt
+function stand(k, d) {
+  const c = L[d].c[k], hot = over?.k === k && (over.d === d || over.d < 0) ? 0.55 : 0;
+  if (t == null) { const open = calm ? 1 : ease((clock() - born[d][k]) / BLOOM); return { k: c, lit: hot, open, made: open, ph: 0 }; }
+  const i = out(k, d), j = back(k, d), [a, b, a1, b1] = [at[i], at[i + 1], at[j], at[j + 1]].map(s => s * T), hz = VOICE.vbr.hz;
+  const glow = (x, y) => t < x ? 0 : t < y ? 1 : Math.exp((y - t) / 0.22);
+  const slid = (x, y) => t < x ? 0 : Math.min(Math.max(1, Math.ceil((y - x) * hz)), (t - x) * hz);  // to a whole stripe
+  const open = ease((t - a) / clamp(b - a, 0.16, 0.45)), let_ = end != null && !night ? 1 - ease((t - end - LET[0] - (n - 1 - d) * LET[1]) / LET[2]) : 1;
+  const q = ease((t - a1) / clamp(b1 - a1, 0.2, 0.7)) * let_, kk = q >= 0.5 ? c ^ 3 : c;
+  let lit = night ? 0.8 * Math.max(glow(a, b), glow(a1, b1)) : ns[i].silent ? 0 : glow(a, b);
+  if (night && end != null) lit = 0.16 + 0.14 * Math.sin((t - end) * 1.1);  // what stays, breathing
+  lit = Math.max(hot, lit);
+  return { k: kk, lit: lit < 0.02 ? 0 : lit, made: calm ? +(open > 0) : open, open: calm ? +(open > 0) : q > 0 && q < 1 ? Math.abs(Math.cos(Math.PI * q)) : open,
+    ph: calm || !(kk & 1) ? 0 : kk === c ? (night || !ns[i].silent ? slid(a, b) : 0) : night ? slid(a1, b1) : 0 };
+}
+
+function fit(cv) {  // a canvas at its size on the page
+  const r = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, W = Math.round(w * r), H = Math.round(h * r);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d');
+  g.setTransform(r, 0, 0, r, 0, 0);
+  g.clearRect(0, 0, w, h);
+  return [g, w, h];
+}
+const inks = () => { const s = getComputedStyle(document.documentElement); C = Object.fromEntries(['paper', 'text', 'soft', 'faint', 'red', 'serif', ...TY].map(k => [k, s.getPropertyValue('--' + k).trim()])); };
+
+function drawSeal() {
+  const [g, w] = fit($('#seal canvas'));
+  seal(g, w / 2, w / 2, w, L.slice(0, n), { night }, stand);
+  if (!night) cloth(g);
+  const s = t != null && end == null ? t / T : 1, k = over ? over.k : s >= 1 ? -1 : s < 0.5 ? Math.floor(s * 8) : 7 - Math.floor(s * 8);
+  $('#seal').classList.toggle('see', over != null || s < 1);
+  $$('#seal i').forEach((e, i) => e.classList.toggle('on', i === k));
+}
+
+const bow = () => { const h = $('#line').clientHeight; return [28, 1, h * 0.45, Math.min(64, h * 0.42)]; };  // the line's margins, where home is, a unit of bend
+function drawLine() {
+  const [g, w, h] = fit($('#line canvas')), [xa, xb, y0, amp] = bow(), D = DYE[night ? 'night' : 'day'];
+  const P = s => [xa + (w - xa - xb) * s, y0 - bend(s) * amp], words = (s, x, on) => { g.globalAlpha = on ? 1 : 0.65; g.fillText(s, P(x)[0], h - 6); g.globalAlpha = 1; };
+  const most = 2 * (y0 - 0.2 * amp) - 4, ends = (a, b) => {  // a petal's base along the line, no wider than its top fits
+    const p = P(a), q = P(b), e = Math.max(0, 1 - most / Math.hypot(q[0] - p[0], q[1] - p[1])) / 2, to = (u, v) => u.map((x, j) => x + (v[j] - x) * e);
+    return [to(p, q), to(q, p)];
+  };
+  g.strokeStyle = night ? C.faint : C.red; g.lineWidth = 0.8; g.globalAlpha = 0.6;  // home
+  g.beginPath(); g.moveTo(xa - 14, y0); g.lineTo(w - xb, y0); g.stroke();
+  ns.forEach((m, i) => {  // each note a petal as wide as it's long, up on the way out, turned over on the way back
+    const bk = m.back, d = m.d ?? 0, k = bk ? 7 - Math.floor(i / n) : Math.floor(i / n), [A, B] = ends(at[i], at[i + 1]), vx = B[0] - A[0], vy = B[1] - A[1], l = Math.hypot(vx, vy);
+    const u = bk ? -1 : 1, top = [(A[0] + B[0]) / 2 + u * vy / 2, (A[1] + B[1]) / 2 - u * vx / 2], c = L[d].c[k], s = stand(k, d), on = t == null || !bk;
+    const open = on ? s.made : ease((t - at[i] * T) / 0.2);
+    const lit = on ? (t == null || t < at[back(k, d)] * T ? s.lit : 0) : night && t >= at[i] * T ? 0.8 * Math.exp(Math.min(0, at[i + 1] * T - t) / 0.22) : 0;
+    g.globalAlpha = night || !m.silent ? 1 : 0.42;
+    if (l < 1.6) { g.fillStyle = D[L[d].t]; g.globalAlpha *= 0.5 * open; g.fillRect(Math.min(A[0], B[0]), Math.min(A[1], top[1]), Math.max(0.5, l), Math.abs(A[1] - top[1])); }
+    else petal(g, top, bk ? B : A, bk ? A : B, bk ? c ^ 3 : c, L[d].t, { night, open, lit, ph: bk ? 0 : s.ph, gap: 0.8 });
+  });
+  g.globalAlpha = 1;
+  if (!night) cloth(g);
+  g.strokeStyle = C.text; g.lineWidth = 1.1; g.lineJoin = 'round';  // the bend
+  for (const [a, b] of [[0, 0.5], [0.5, 1]]) {
+    g.globalAlpha = a || night ? 0.55 : 0.9; g.beginPath();
+    for (let q = 0; q <= 240; q++) g.lineTo(...P(a + (b - a) * q / 240));
+    g.stroke();
+  }
+  g.fillStyle = C.soft; g.textAlign = 'center'; g.font = `italic 16px ${C.serif}`;
+  OUT.forEach((st, k) => words(st.label, (k + 0.5) / 8, night || st.breath === 'e'));
+  words('inhale', 0.75, night);
+  if (t != null && end == null) {  // the voice, a sun; the breath, a moon
+    const s = clamp(t / T), [x, y] = P(s), on = !night && s < 3 / 8;
+    g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fillStyle = on ? '#e59a35' : C.paper; g.fill();
+    g.strokeStyle = on ? '#fff6e2' : night ? D.lit : '#e59a35'; g.lineWidth = 1.5; g.stroke();
+  }
+}
+const draw = () => { drawSeal(); drawLine(); };
+
+function tick() {
+  raf = 0;
+  if (run) {
+    t = Math.max(0, run.now() - run.t0);
+    if (t >= T + 0.7) { halt(); run = null; end = t; rest = clock(); }
+  } else if (end != null) {  // done: a silent one stays; a sung one lets go
+    t = end + Math.min(60, clock() - rest);
+    if (!night && t > end + LET[0] + n * LET[1] + LET[2]) t = end = null;
+  }
+  draw();
+  if (run || (end != null && t < end + 60) || clock() < grown) wake();
+}
+const wake = () => raf ||= requestAnimationFrame(tick);
+function grow(f) {  // petals open, outermost first
+  let i = 0;
+  const now = clock();
+  for (let d = 0; d < n; d++) for (let k = 0; k < 4; k++) if (f(k, d)) born[d][k] = now + 0.026 * i++;
+  if (i) grown = now + 0.026 * i + BLOOM;
+  wake();
+}
+
+// ---- playing
+let syn = [];
+function halt() {
+  stopVoice();
+  syn.forEach(s => { try { s?.dispose(); } catch (e) { /* gone */ } });
+  syn = [];
+  goes(false);
+}
+const goes = v => { document.body.classList.toggle('go', v); $$('#om .dot').forEach(b => b.ariaLabel = v ? 'stop' : 'play'); };
+function stop() {  // let go: what isn't made yet blooms
+  const s = t == null ? null : L.slice(0, n).map((l, d) => l.c.map((c, k) => { const p = stand(k, d); return p.k !== c || p.open < 0.99; }));
+  halt(); run = null; t = end = null;
+  grow((k, d) => s?.[d][k]);
+}
+const loud = () => Tone.getDestination().volume.value = vol - OM_DEFAULTS.defaultVolume;
+async function play() {
+  if (run) return stop();
+  halt();
+  const me = run = { now: () => 0, t0: 0 };
+  T = OM_DEFAULTS.duration / speed; end = null; t = 0;
+  goes(true);
+  if (night) { run.now = clock; run.t0 = clock(); }
+  else {
+    await Tone.start();
+    const cx = Tone.getContext().rawContext, vs = who === 'voice' ? await voices(ns).catch(() => null) : null;
+    if (run !== me) return;
+    const t0 = cx.currentTime + 0.12;
+    loud();
+    if (vs) playOmVoice(null, vs, T, t0, OM_DEFAULTS.defaultVolume, room);
+    else ns.forEach((m, i) => { if (!m.silent) syn.push(playNoteScheduled(m, (at[i + 1] - at[i]) * T, t0 + at[i] * T, 12)); });
+    run.now = () => cx.currentTime - (cx.outputLatency || 0); run.t0 = t0;
+  }
+  wake();
+}
+async function hear(k, d) {  // a note by itself
+  const m = ns[out(k, Math.max(0, d))];
+  if (night || run || m.silent) return;
+  await Tone.start();
+  const b = who === 'voice' ? await loadVoice(m.type).catch(() => null) : null;
+  if (run) return;
+  loud();
+  if (b) playVoiceNote(b, m, 0.55, OM_DEFAULTS.defaultVolume, room);
+  else syn.push(playNoteScheduled(m, 0.5, Tone.now() + 0.02, 12));
+}
+
+// ---- the score
+function glyph(b, c, ty) {  // a petal by itself on its button, an empty one if its levels differ
+  const [g, w, h] = fit(b.firstChild), s = Math.min(w, 2 * h), a = (w - s) / 2;
+  if (c != null) return petal(g, [w / 2, h - s / 2], [a, h], [a + s, h], c, ty, { night, gap: 0 });
+  g.strokeStyle = C.faint; g.lineWidth = 0.7;
+  g.beginPath(); g.moveTo(a + 1, h - 0.5); g.lineTo(w / 2, h - s / 2 + 0.5); g.lineTo(a + s - 1, h - 0.5); g.closePath(); g.stroke();
+}
+(() => {
+  const s = $('#score'), row = f => { for (let d = -1; d < DEEP; d++) { f(d); if (d < 0) el(s, 'div'); } };
+  el(s, 'div');
+  row(d => el(s, 'button', { className: 'lv', textContent: d < 0 ? 'all' : d + 1, onclick: () => { if (d < 0) pick(sel.k, -1); else { n = d + 1; if (sel.d >= n) sel.d = -1; set(); } } }).dataset.d = d);
+  el(s, 'div');
+  row(d => el(s, 'button', { className: 'ty', onclick: () => d < n && pick(sel.k, d) }).dataset.d = d);
+  OUT.forEach((st, k) => {
+    el(s, 'div', { className: 'h', textContent: st.label }, el(null, 'span', { textContent: ' ' + st.voices[0] }));
+    row(d => Object.assign(el(s, 'button', { className: 'p', ariaLabel: `${st.label} ${d < 0 ? 'all' : d + 1}`, onclick: () => { if (d < n) { pick(k, d); hear(k, d); } },
+      onpointerenter: () => point(d < n ? { k, d } : null), onpointerleave: () => point(null) }, el(null, 'canvas')).dataset, { d, k }));
+  });
+  TY.forEach(ty => el($('#kinds'), 'button', { className: ty, textContent: ty, onclick: () => { lvs().forEach(l => l.t = ty); set(); hear(sel.k, sel.d); } }));
+  const w = ['straight', 'scale', 'key', 'scale and key'];
+  [0, 2, 4, 6, 1, 3, 5, 7].forEach(c => el($('#ways'), 'button', { className: 'p', ariaLabel: w[c >> 1] + (c & 1 ? ', vibrato' : ''), onclick: () => way(c) }, el(null, 'canvas')).dataset.c = c);
+  OUT.forEach(st => el($('#seal'), 'i', { textContent: st.label }));
+})();
+const way = c => { lvs().forEach(l => l.c[sel.k] = c); set(); hear(sel.k, sel.d); };
+function point(o) { if (o?.k !== over?.k || o?.d !== over?.d) { over = o; wake(); } }
+function pick(k, d) { sel = { k, d }; score(); }
+
+function score() {
+  $$('#score .lv').forEach(b => { const d = +b.dataset.d; b.classList.toggle('on', d < n); b.style.color = d === sel.d ? 'var(--ink)' : ''; });
+  $$('#score .ty').forEach(b => { const d = +b.dataset.d, ty = d < 0 ? same(l => l.t) : L[d].t; b.textContent = ty ?? '·'; b.className = `ty${d >= n ? ' off' : ''} ${ty ?? ''}`; });
+  $$('#score .p').forEach(b => {
+    const d = +b.dataset.d, k = +b.dataset.k, c = d < 0 ? same(l => l.c[k]) : L[d].c[k], ty = d < 0 ? same(l => l.t) : L[d].t;
+    b.classList.toggle('on', sel.d === d && sel.k === k); b.classList.toggle('off', d >= n);
+    glyph(b, ty && c, ty);
+  });
+  const all = sel.d < 0, d = Math.max(0, sel.d), ty = all ? same(l => l.t) : L[d].t, c = all ? same(l => l.c[sel.k]) : L[d].c[sel.k], sg = x => x ? ` ${x > 0 ? '+' : ''}${x}` : '';
+  $$('#kinds button').forEach(b => b.classList.toggle('on', b.textContent === ty));
+  $$('#ways .p').forEach(b => { b.classList.toggle('on', +b.dataset.c === c); glyph(b, +b.dataset.c, ty ?? L[d].t); });
+  $('#words').innerHTML = OUT.map((st, k) => {  // the level picked, as it's written
+    const m = ns[out(k, d)], hz = m.silent ? 'stifled' : `${m.noteName}${sg(m.trj)} ${m.frequency.toFixed(2)}Hz`;
+    return `${st.label}  ${all && !(ty && same(l => l.c[k]) != null) ? '·' : `<b>${m.words}</b>${night ? '' : `  = ${hz}`}`}`;
+  }).join('\n') + `\n-(${OUT.map(s => s.label).join(' ')})  = inhale`;
+}
+
+// ---- its name and its words
+const store = { get: () => { try { return JSON.parse(localStorage.oms || '[]').filter(o => omRead(o.om)); } catch (e) { return []; } }, set: v => { try { localStorage.oms = JSON.stringify(v); } catch (e) { /* private */ } } };
+let mine = store.get().filter(o => !OMS.some(x => x.om === o.om));  // yours, until it's in the library
+const spelt = () => omSpell(L.slice(0, n)), known = w => OMS.find(o => o.om === w) || mine.find(o => o.om === w);
+function set(keep) {  // the om changed: its notes, its look, its address
+  halt(); run = null; t = end = null;
+  build(); score(); title(); size();
+  const now = L.map((l, d) => l.c.map(c => d < n ? l.t + c : null));
+  grow((k, d) => now[d][k] !== seen[d]?.[k]);
+  seen = now;
+  if (!keep) history.replaceState(null, '', '#' + spelt());
+}
+function title() {
+  const w = spelt(), o = known(w), a = $('#adr');
+  $('#nm').value = o?.name ?? ''; $('#fr').value = o?.note ?? '';
+  $('#nm').readOnly = $('#fr').readOnly = OMS.includes(o);
+  a.value = w.replace(/\./g, ' '); tall();
+}
+function tall() { const a = $('#adr'); a.style.height = 'auto'; a.style.height = a.scrollHeight + 'px'; }
+function name() {
+  const om = spelt(), nm = $('#nm').value.trim(), note = $('#fr').value.trim(), o = known(om);
+  if (OMS.includes(o)) return;
+  mine = mine.filter(x => x.om !== om);
+  if (nm || note) mine.push({ om, name: nm, ...(note && { note }), on: o?.on ?? new Date().toLocaleDateString('en-CA') });
+  store.set(mine); shelf();
+}
+function load(w, keep) {
+  const lv = omRead(w);
+  if (!lv) return false;
+  n = lv.length;
+  L = Array.from({ length: DEEP }, (_, d) => { const l = lv[Math.min(d, n - 1)]; return { t: l.t, c: [...l.c] }; });
+  sel.d = new Set(lv.map(l => l.t + l.c)).size > 1 ? 0 : -1;
+  set(keep);
+  return true;
+}
+for (const i of ['#nm', '#fr']) { $(i).addEventListener('change', name); $(i).addEventListener('keydown', e => e.key === 'Enter' && e.target.blur()); }
+$('#adr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+$('#adr').addEventListener('change', e => load(e.target.value) || title());
+const hash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; } };
+addEventListener('hashchange', () => load(hash(), true));
+const copy = (b, s) => navigator.clipboard?.writeText(s).then(() => { b.textContent = 'copied'; setTimeout(() => b.textContent = 'copy', 900); }, () => {});
+$('#copy').onclick = e => copy(e.target, location.href.split('#')[0] + '#' + spelt());
+$('#give').onclick = e => copy(e.target, mine.map(o => JSON.stringify(o)).join('\n'));
+$('#any').onclick = () => { const r = m => Math.floor(Math.random() * m); load(omSpell(L.map(() => ({ t: TY[r(4)], c: [0, 0, 0, 0].map(() => r(8)) })))); };
+
+// ---- the library
+function shelf() {
+  const faces = [], go = o => () => { load(o.om); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); play(); };
+  const face = (p, w) => { const s = el(p, 'span', { className: 's' }, el(null, 'canvas')); if (omRead(w)) el(s, 'span', { className: 'dot' }); faces.push([s, w]); };
+  const card = (p, o) => {
+    const b = el(p, 'button', { className: 'om', onclick: go(o) });
+    face(b, o.om);
+    el(b, 'span', { className: 'n', textContent: o.name || '·' });
+    if (o.note) el(b, 'span', { className: 'f', textContent: o.note });
+  };
+  const all = [...OMS, ...mine];
+  $('#lib').replaceChildren(); $('#mine').replaceChildren();
+  TY.forEach(ty => {
+    const c = el($('#lib'), 'div'), [base, ...os] = OMS.filter(o => omRead(o.om)[0].t === ty);
+    card(c, base);
+    const ul = el(c, 'ul');
+    for (const f of new Set([...FOR[ty], ...os.map(o => o.name.toLowerCase())])) {
+      const li = el(ul, 'li'), o = all.find(x => x.name.toLowerCase() === f), p = o ? el(li, 'button', { onclick: go(o) }) : li;
+      face(p, o ? o.om : ty); p.append(f);
     }
-
-    // ========== OM PRESETS loaded from om_presets.js ==========
-
-    // Voice type colors (Earth/Wabi-sabi palette)
-    const VOICE_COLORS = {
-      'tlk': '#90989e',  // stone gray - talking
-      'rap': '#c87868',  // terracotta - rap
-      'ydl': '#7ca67c',  // sage green - yodel
-      'sng': '#a482ac'   // dusty plum - singing
-    };
-
-    // Lighter voice colors for the dark notes panel
-    const NOTE_COLORS = {
-      tlk: '#a0a8b0',  // light stone
-      rap: '#e0a090',  // light terracotta
-      ydl: '#90c090',  // light sage
-      sng: '#c0a0d0'   // light plum
-    };
-
-    // A note's c4 as its words spell it: oct, key and scl
-    const C4OF = w => w.match(/oct([+-]\d)\.key(\d)\.scl(\d)$/).slice(1);
-    // A voice's pick as its note spells it, sld or vbr and the c4, the words' tail as the panel writes them
-    const WEAVE = {};  // the sounding vbr note's weave, sliding (the engine's weave)
-    const SPELL = (v, s) => OM.notes[Object.keys(OM.notes)[0]][v][s].words.split('.').slice(2).join('.');
-    const TONE = ['#5e5145', '#9a8a78', '#cbbfae'];  // a c4's oct key scl in its bar, dark to light
-    const FRAME_PAD = 40;  // the graph's frame around it, room on the left for the bars' key
-
-    // ========== STATE ==========
-    let type = null;  // the om's type: smad nndl grat meta
-    const picks = Object.fromEntries(OM.voices.map(v => [v, OM.states[v][0]]));  // each voice's quadrant and sld or vbr, at its base
-    let groups = [];  // the om's steps: label, trj, first note, notes
-    let nest = 8;  // the om in itself: each step's note, then again at half its length, and again
-    let allNotes = [];
-    let at = [0];  // where each note starts, a share of the om, and its end
-    let isPlaying = false;
-    let currentNoteIndex = 0;
-    let playbackTimeout = null;
-    let baseDuration = OM_DEFAULTS.duration;
-    let playbackSpeed = 1;
-    let share = 0;  // where the point is on the om, 0 to 1
-    let playedSegments = [];
-    let volume = OM_DEFAULTS.defaultVolume; // dB
-    let masterVolume = null;
-    let voiceMode = 'voice';  // the om sung by the voice (om_voice/), or by the synth
-    let roomOn = true;        // the voice in a small room, or dry
-
-    // Offline audio player for pre-rendered audio (disabled for now - too slow)
-    const USE_OFFLINE_RENDERING = false;
-    const offlinePlayer = new OMOfflinePlayer();
-    let needsRender = true; // Flag to track if audio needs re-rendering
-
-    // ========== AUDIO UNLOCK FOR MOBILE ==========
-    let audioUnlocked = false;
-    async function unlockAudio() {
-      if (audioUnlocked) return;
-      try {
-        await Tone.start();
-        // Also resume AudioContext if suspended
-        if (Tone.context.state !== 'running') {
-          await Tone.context.resume();
-        }
-        audioUnlocked = true;
-        console.log('Audio unlocked');
-      } catch (e) {
-        console.error('Audio unlock failed:', e);
-      }
-    }
-    // Unlock on any user interaction
-    ['touchstart', 'touchend', 'click'].forEach(event => {
-      document.addEventListener(event, unlockAudio, { once: false, passive: true });
-    });
-
-    // ========== THE OM (uses om_audio_engine.js) ==========
-    // omNotes builds the om's notes from om_presets.js
-
-    // ========== OFFLINE AUDIO RENDERING ==========
-    // Set up offline player callbacks
-    offlinePlayer.onRenderStart = () => {
-      document.getElementById('renderingIndicator').classList.add('active');
-      document.getElementById('playBtn').disabled = true;
-    };
-
-    offlinePlayer.onRenderComplete = () => {
-      document.getElementById('renderingIndicator').classList.remove('active');
-      document.getElementById('playBtn').disabled = false;
-      needsRender = false;
-    };
-
-    offlinePlayer.onProgress = (currentTime, noteIndex) => {
-      currentNoteIndex = noteIndex;
-      playedSegments = allNotes.slice(0, noteIndex + 1).map((n, idx) => ({ note: n, index: idx }));
-
-      // Update note highlighting
-      document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-      const noteItem = itemOf(noteIndex);
-      if (noteItem) {
-        noteItem.classList.add('playing');
-        scrollNoteIntoView(noteItem, playbackSpeed <= 1);
-      }
-
-      updateTimeline();
-      drawVisualization();
-    };
-
-    offlinePlayer.onPlaybackEnd = () => {
-      finishPlayback();
-    };
-
-    // Render audio with current settings
-    async function renderAudio() {
-      if (allNotes.length === 0) return;
-
-      const totalDuration = baseDuration / playbackSpeed;
-      await offlinePlayer.render(allNotes, totalDuration, {
-        volumeDb: volume,
-        overlapRatio: OM_DEFAULTS.overlapRatio
-      });
-    }
-
-    // Mark that render is needed (called when settings change)
-    function invalidateRender() {
-      needsRender = true;
-    }
-
-    // ========== SETTINGS POPUP ==========
-    const settingsBtn = document.getElementById('settingsBtn');
-    const settingsPopup = document.getElementById('settingsPopup');
-
-    settingsBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      settingsPopup.classList.toggle('open');
-    });
-
-    // Close popup when clicking outside
-    document.addEventListener('click', (e) => {
-      if (!settingsPopup.contains(e.target) && e.target !== settingsBtn) {
-        settingsPopup.classList.remove('open');
-      }
-    });
-
-    // ========== NOTES PANEL ==========
-    // Scroll note into view only when it goes off screen (page-style scrolling)
-    function scrollNoteIntoView(noteItem, smooth = false) {
-      const container = document.getElementById('notesPanelContent');
-      if (!container || !noteItem) return;
-      const containerRect = container.getBoundingClientRect();
-      const itemRect = noteItem.getBoundingClientRect();
-
-      // Check if note is visible within container
-      const isAbove = itemRect.top < containerRect.top;
-      const isBelow = itemRect.bottom > containerRect.bottom;
-
-      // Only scroll if note is off screen
-      if (isAbove || isBelow) {
-        const relativeTop = itemRect.top - containerRect.top + container.scrollTop;
-        // Scroll to put note near top of container with padding
-        const targetScroll = relativeTop - 20;
-        container.scrollTo({ top: targetScroll, behavior: 'auto' });
-      }
-    }
-
-    // trj as bmm.py writes it: -0.7, +0.2, 0
-    const fmtTrj = (t) => t > 0 ? `+${t}` : `${t}`;
-
-    // A step's header, then its notes: each note's words, then its sound as the page sings it, an octave under bmm.py's (= C3 -0.7 120.65Hz)
-    function renderNotesPanel() {
-      const panel = document.getElementById('notesPanelContent');
-      panel.innerHTML = '';
-
-      for (const g of groups) {
-        const header = document.createElement('div');
-        header.className = 'segment-header';
-        if (g.notes[0].back) {  // the way back, one move: all that's built, turned
-          header.textContent = `-(${groups.filter(x => !x.notes[0].back).map(x => x.label).join(' ')})`;
-          const item = document.createElement('div');
-          item.className = 'note-item';
-          item.dataset.index = g.start;
-          item.style.color = '#a89f94';
-          item.innerHTML = '<div class="note-sound">= inhale</div>';
-          panel.append(header, item);
-          break;
-        }
-        header.innerHTML = `${g.label}<span class="trj">trj ${fmtTrj(g.trj)}</span>`;
-        panel.appendChild(header);
-
-        g.notes.forEach((note, k) => {
-          const item = document.createElement('div');
-          item.className = 'note-item';
-          item.dataset.index = g.start + k;
-          item.style.color = NOTE_COLORS[note.voiceType] || NOTE_COLORS.tlk;
-          if (note.d) item.classList.add('sub');
-          const bend = note.trj ? ` ${fmtTrj(note.trj)}` : '';
-          if (note.d) item.textContent = `1/${2 ** note.d}`;  // the same note, shorter
-          else item.innerHTML = `<div>${note.words}</div><div class="note-sound">= ${note.silent ? 'stifled' : `${note.noteName}${bend} ${note.frequency.toFixed(2)}Hz`}</div>`;
-          item.addEventListener('click', () => playSingleNote(note));
-          panel.appendChild(item);
-        });
-      }
-    }
-
-    // A note's item, the way back's all one
-    const itemOf = (i) => {
-      const k = allNotes.findIndex(n => n.back);
-      return document.querySelector(`.note-item[data-index="${k < 0 ? i : Math.min(i, k)}"]`);
-    };
-
-    // ========== AUDIO (uses om_audio_engine.js) ==========
-    let currentSynthObj = null;
-
-    // Single note playback (for clicking on notes)
-    async function playSingleNote(note) {
-      if (note.silent) return;
-      try {
-        await Tone.start();
-        if (currentSynthObj) {
-          const prev = currentSynthObj;
-          currentSynthObj = null;
-          try {
-            const releaseTime = Math.max(0.05, prev.synth?.envelope?.release ?? 0.3);
-            prev.synth.triggerRelease(Tone.now());
-            setTimeout(() => { try { prev.dispose(); } catch(e) {} }, (releaseTime + 0.05) * 1000);
-          } catch(e) {
-            try { prev.dispose(); } catch(e) {}
-          }
-        }
-        const duration = Math.max(0.5, (baseDuration / Math.max(1, allNotes.length)) / playbackSpeed);
-        const bufs = voiceMode !== 'synth' ? await loadVoice(type, voiceMode).catch(() => null) : null;
-        if (bufs) return playVoiceNote(bufs, note, duration, volume, roomOn);
-        stopVoice();
-        // Single click is 6dB quieter to match perceived playback level (playback has overlapping notes)
-        currentSynthObj = createSynth(note, volume - 6);
-        currentSynthObj.synth.triggerAttackRelease(note.frequency, duration, undefined, calculateVelocity(note));
-      } catch (e) {
-        console.error('Audio error:', e);
-      }
-    }
-
-    // ========== VISUALIZATION ==========
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-
-    function resizeCanvas() {
-      const container = document.querySelector('.canvas-container');
-      const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      canvas.style.width = rect.width + 'px';
-      canvas.style.height = rect.height + 'px';
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
-
-      drawVisualization();
-      positionOverlay();
-    }
-
-    function positionOverlay() {
-      const container = document.querySelector('.canvas-container');
-      const rect = container.getBoundingClientRect();
-      const canvasWidth = rect.width;
-      const canvasHeight = rect.height;
-
-      // Same calculations as drawVisualization
-      const padding = 40;
-      const maxGraphHeight = 200;
-      const aspectRatio = 4;
-      let graphWidth = canvasWidth - 2 * padding;
-      let graphHeight = graphWidth / aspectRatio;
-      if (graphHeight > maxGraphHeight) {
-        graphHeight = maxGraphHeight;
-        graphWidth = graphHeight * aspectRatio;
-      }
-      if (graphHeight > canvasHeight - 2 * padding - 30) {
-        graphHeight = canvasHeight - 2 * padding - 30;
-        graphWidth = graphHeight * aspectRatio;
-      }
-      const offsetX = (canvasWidth - graphWidth) / 2;
-      const offsetY = (canvasHeight - graphHeight) / 2 - 10;
-      const framePadding = FRAME_PAD;
-      const frameTopPadding = 20;
-      const frameX = offsetX - framePadding;
-      const frameY = offsetY - frameTopPadding;
-
-      const overlay = document.querySelector('.canvas-overlay');
-      overlay.style.left = (frameX + 8) + 'px';
-      overlay.style.top = (frameY - 25) + 'px';
-    }
-
-    function trajectoryToY(traj, height, padding) {
-      const minTraj = -0.8;
-      const maxTraj = 0.2;
-      const range = maxTraj - minTraj;
-      // Invert: high trajectory = top of canvas (low Y), low trajectory = bottom
-      const normalized = (maxTraj - traj) / range;
-      return padding + normalized * (height - 2 * padding);
-    }
-
-    function drawVisualization() {
-      const container = document.querySelector('.canvas-container');
-      const rect = container.getBoundingClientRect();
-      const canvasWidth = rect.width;
-      const canvasHeight = rect.height;
-
-      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
-      if (allNotes.length === 0) {
-        ctx.fillStyle = '#8a7d6d';  // muted bronze
-        ctx.font = '14px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Pick an om to begin', canvasWidth / 2, canvasHeight / 2);
-        return;
-      }
-
-      // Fixed aspect ratio for graph (width:height = 4:1, max height 200px)
-      const maxGraphHeight = 200;
-      const aspectRatio = 4;
-      const padding = 40;
-
-      // Calculate graph dimensions
-      let graphWidth = canvasWidth - 2 * padding;
-      let graphHeight = graphWidth / aspectRatio;
-
-      // Clamp to max height
-      if (graphHeight > maxGraphHeight) {
-        graphHeight = maxGraphHeight;
-        graphWidth = graphHeight * aspectRatio;
-      }
-
-      // Also ensure it fits in available canvas height
-      if (graphHeight > canvasHeight - 2 * padding - 30) {
-        graphHeight = canvasHeight - 2 * padding - 30;
-        graphWidth = graphHeight * aspectRatio;
-      }
-
-      // Center the graph in the canvas
-      const offsetX = (canvasWidth - graphWidth) / 2;
-      const offsetY = (canvasHeight - graphHeight) / 2 - 10; // shift down to add more space above Hz/legend
-
-      // Helper to convert trajectory to Y within graph bounds
-      const graphTrajectoryToY = (traj) => {
-        const minTraj = -0.95;
-        const maxTraj = 0.95;  // symmetric around C (0)
-        const range = maxTraj - minTraj;
-        const normalized = (maxTraj - traj) / range;
-        return offsetY + normalized * graphHeight;
-      };
-
-      // Draw decorative frame around graph area
-      const framePadding = FRAME_PAD;
-      const frameTopPadding = 20; // same as sides
-      const frameX = offsetX - framePadding;
-      const frameY = offsetY - frameTopPadding;
-      const frameW = graphWidth + framePadding * 2;
-      const frameH = graphHeight + frameTopPadding + framePadding + 24; // extra for the bars
-
-      // Subtle inner background
-      ctx.fillStyle = '#f0ebe4';  // warm paper
-      ctx.beginPath();
-      ctx.roundRect(frameX, frameY, frameW, frameH, 8);
-      ctx.fill();
-
-      // Frame border
-      ctx.strokeStyle = '#c4bbb0';  // stone border
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(frameX, frameY, frameW, frameH, 8);
-      ctx.stroke();
-
-      // Corner accents
-      const accentSize = 12;
-      ctx.strokeStyle = '#a89f94';  // stone accent
-      ctx.lineWidth = 2;
-      // Top-left
-      ctx.beginPath();
-      ctx.moveTo(frameX + 4, frameY + accentSize);
-      ctx.lineTo(frameX + 4, frameY + 4);
-      ctx.lineTo(frameX + accentSize, frameY + 4);
-      ctx.stroke();
-      // Top-right
-      ctx.beginPath();
-      ctx.moveTo(frameX + frameW - accentSize, frameY + 4);
-      ctx.lineTo(frameX + frameW - 4, frameY + 4);
-      ctx.lineTo(frameX + frameW - 4, frameY + accentSize);
-      ctx.stroke();
-      // Bottom-left
-      ctx.beginPath();
-      ctx.moveTo(frameX + 4, frameY + frameH - accentSize);
-      ctx.lineTo(frameX + 4, frameY + frameH - 4);
-      ctx.lineTo(frameX + accentSize, frameY + frameH - 4);
-      ctx.stroke();
-      // Bottom-right
-      ctx.beginPath();
-      ctx.moveTo(frameX + frameW - accentSize, frameY + frameH - 4);
-      ctx.lineTo(frameX + frameW - 4, frameY + frameH - 4);
-      ctx.lineTo(frameX + frameW - 4, frameY + frameH - accentSize);
-      ctx.stroke();
-
-      // Draw baseline C (trajectory = 0) - solid line
-      const baselineY = graphTrajectoryToY(0);
-      ctx.strokeStyle = '#6b5d4d';  // deep bronze
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(offsetX, baselineY);
-      ctx.lineTo(offsetX + graphWidth, baselineY);
-      ctx.stroke();
-
-      // Label for baseline (different color from lines)
-      ctx.fillStyle = '#8a7d6d';  // muted bronze
-      ctx.font = '10px SF Mono, Monaco, monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText('C', offsetX - 8, baselineY + 3);
-
-      // Each note's c4 as its words spell it: a bar under the note from c2 up to c4, its oct's octave, then key8's and scl8's; each
-      // note in the middle of its own cell
-      const cell = (i) => (at[i + 1] - at[i]) * graphWidth, placeX = (p) => {
-        const i = Math.max(0, Math.min(allNotes.length - 1, Math.floor(p + 0.5)));
-        return offsetX + at[i] * graphWidth + (p + 0.5 - i) * cell(i);
-      };
-      const u = 11, foot = offsetY + graphHeight + 38;
-      ctx.font = '9px SF Mono, Monaco, monospace';
-      ctx.textAlign = 'left';
-      ['oct', 'key', 'scl'].forEach((r, k) => {  // the key, stacked as the bars stack them
-        const y = foot - 2 - k * 9;
-        ctx.fillStyle = TONE[k];
-        ctx.fillRect(offsetX - 35, y - 6, 5, 6);
-        ctx.fillStyle = '#8a7d6d';
-        ctx.fillText(r, offsetX - 28, y);
-      });
-      for (let i = 0; i < allNotes.length; i++) {
-        const note = allNotes[i], cur = (isPlaying || hasSeeked) && i === currentNoteIndex;
-        const [o, k, c] = C4OF(note.words), bw = Math.max(2, Math.min(10, cell(i) * 0.45)), x = placeX(i) - bw / 2;
-        ctx.globalAlpha = (cur ? 1 : 0.85) * (note.back ? 0.4 : 1);  // the way back isn't built
-        let y = foot;
-        [{ '+1': 2, '-1': 1, '-2': 0 }[o], k === '8' ? 1 : 0, c === '8' ? 1 : 0].forEach((p, j) => {
-          if (!p) return;
-          ctx.fillStyle = TONE[j];
-          ctx.fillRect(x, y - p * u + 1, bw, p * u - 1);
-          y -= p * u;
-        });
-        ctx.fillStyle = VOICE_COLORS[note.voiceType] || '#8a7d6d';  // its voice, a cap at c4
-        ctx.fillRect(x, foot - 2 * u - 2, bw, 2);
-        ctx.globalAlpha = 1;
-      }
-
-      // Draw the bend: one smooth line through the steps' trj, the line the notes glide along
-      const line = bendLine(allNotes);
-      if (allNotes.length > 1) {
-        ctx.strokeStyle = '#6b5d4d';  // deep bronze
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        for (let k = 0, p = -0.5; p <= allNotes.length - 0.5 + 1e-9; k++, p = k * 0.05 - 0.5) {
-          const x = placeX(p), y = graphTrajectoryToY(line(p));
-          if (k === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-
-      // Draw all notes on the line (always visible, highlight current)
-      let again = false;  // a weave sliding: drawn again next frame
-      for (let i = 0; i < allNotes.length; i++) {
-        const note = allNotes[i];
-        const isCurrentNote = (isPlaying || hasSeeked) && i === currentNoteIndex;
-
-        // Use original color, just brighter opacity for current note
-        const color = VOICE_COLORS[note.voiceType] || '#8a7d6d';
-
-        ctx.fillStyle = color;
-        ctx.globalAlpha = (isCurrentNote ? 1.0 : 0.7) * (note.silent ? 0.4 : 1);  // the silent faint
-
-        // A ribbon along the line: sld solid, vbr woven of strings that slide as it sounds
-        const vbr = note.articulation === 'vbr', w = cell(i);
-        const slid = isCurrentNote ? weave(WEAVE, vbr ? note : null, isPlaying) : 0;
-        if (isCurrentNote && vbr && WEAVE.end) again = true;
-        for (const l of ribbon(s => { const p = i - 0.5 + (1 - 1e-6) * s; return [placeX(p), graphTrajectoryToY(line(p))]; },
-          w, ribbonH(w, 53, 10), vbr, 12, vbr ? slid : 0)) {
-          ctx.beginPath();
-          l.forEach(([lx, ly], k) => k ? ctx.lineTo(lx, ly) : ctx.moveTo(lx, ly));
-          if (vbr) {
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 1.2;
-            ctx.lineJoin = 'round';
-            ctx.globalAlpha = (isCurrentNote ? 1 : 0.85) * (note.silent ? 0.4 : 1);
-            ctx.stroke();
-          } else ctx.fill();
-        }
-
-        ctx.globalAlpha = 1;
-      }
-
-      cancelAnimationFrame(WEAVE.raf);
-      if (again || isPlaying) WEAVE.raf = requestAnimationFrame(tick);
-
-      // Draw current position indicator
-      if ((isPlaying || hasSeeked) && currentNoteIndex < allNotes.length) {
-        const x = placeX(currentNoteIndex);
-        ctx.strokeStyle = '#9a8a78';  // warm bronze
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x, offsetY - 10);
-        ctx.lineTo(x, offsetY + graphHeight + 10);
-        ctx.stroke();
-      }
-
-      // Draw segment labels (muted bronze)
-      ctx.fillStyle = '#8a7d6d';
-      ctx.font = '9px SF Mono, Monaco, monospace';
-      ctx.textAlign = 'center';
-
-      for (const g of groups) {  // over its notes' middle; the way back no letters, one breath
-        if (g.notes[0].back) {
-          ctx.fillText('inhale', offsetX + (at[g.start] + 1) / 2 * graphWidth, offsetY + 5);
-          break;
-        }
-        ctx.fillText(g.label, offsetX + (at[g.start] + at[g.start + g.notes.length]) / 2 * graphWidth, offsetY + 5);
-      }
-
-      // Hz display above frame (offset right to make room for the type's and nest's menus): the type's pitch as the page sings it, c3 or c4, tuned
-      const baseHz = noteHz(OM.notes[type][OM.voices[0]][OM.states[OM.voices[0]][0]].midi, 0);
-      ctx.font = '10px SF Mono, Monaco, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#8a7d6d';
-      const menus = document.querySelector('.canvas-overlay').offsetWidth + 16, hz = baseHz.toFixed(1) + ' Hz';
-      if (menus + 60 + 50 * OM.voices.length < frameW) ctx.fillText(hz, frameX + menus, frameY - 11);
-      else {  // a phone: no room by the legend, in the frame's corner
-        ctx.textAlign = 'right';
-        ctx.fillText(hz, frameX + frameW - 14, frameY + frameH - 10);
-      }
-
-      // Voice color legend above top right corner of frame
-      const legendItems = OM.voices.map(v => ({ color: VOICE_COLORS[v], label: v }));
-      const itemWidth = 50;
-      const dotWidth = 20;
-      const dotHeight = 10;
-      const legendWidth = legendItems.length * itemWidth;
-      let legendX = frameX + frameW - legendWidth;
-      const legendY = frameY - 12;
-
-      ctx.textAlign = 'left';
-      for (const item of legendItems) {
-        // Draw color dot
-        ctx.fillStyle = item.color;
-        ctx.beginPath();
-        ctx.roundRect(legendX, legendY - dotHeight + 3, dotWidth, dotHeight, 2);
-        ctx.fill();
-        // Draw label
-        ctx.fillStyle = '#8a7d6d';
-        ctx.fillText(item.label, legendX + dotWidth + 4, legendY + 3);
-        legendX += itemWidth;
-      }
-
-      // Copyright below frame, bottom right
-      ctx.fillStyle = '#a09990';
-      ctx.font = '9px SF Mono, Monaco, monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText('© 2026 Eugene Jhong', frameX + frameW - 8, frameY + frameH + 12);
-    }
-
-    // ========== PLAYBACK ==========
-    // Each frame as it plays: the point, the timeline and the clock where the sound is
-    function tick() {
-      if (isPlaying) {
-        share = Math.max(0, Math.min(1, Tone.Transport.getSecondsAtTime(Tone.immediate()) * playbackSpeed / baseDuration));
-        updateTimeline();
-        updateTimeDisplay();
-      }
-      drawVisualization();
-    }
-
-    function updateTimeDisplay() {
-      const totalDuration = baseDuration / playbackSpeed;
-      const currentTime = share * totalDuration;
-
-      const formatTime = (s) => {
-        const mins = Math.floor(s / 60);
-        const secs = Math.floor(s % 60);
-        return `${mins}:${secs.toString().padStart(2, '0')}`;
-      };
-
-      document.getElementById('timeDisplay').textContent =
-        `${formatTime(Math.min(currentTime, totalDuration))} / ${formatTime(totalDuration)}`;
-    }
-
-    function updateTimeline() {
-      const progress = share * 100;
-      document.getElementById('timelineProgress').style.width = `${progress}%`;
-      document.getElementById('timelineHandle').style.left = `${progress}%`;
-    }
-
-    async function startPlayback() {
-      if (allNotes.length === 0) return;
-
-      await Tone.start();
-
-      // Always start from beginning
-      currentNoteIndex = 0;
-      share = 0;
-      playedSegments = [];
-      if (USE_OFFLINE_RENDERING) offlinePlayer.stop();
-
-      const startIndex = currentNoteIndex;
-      isPlaying = true;
-
-      // Scroll to current note
-      const startNoteItem = itemOf(startIndex);
-      if (startNoteItem) {
-        scrollNoteIntoView(startNoteItem, false);
-      }
-
-      // Highlight starting note
-      document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-      if (startNoteItem) startNoteItem.classList.add('playing');
-
-      document.getElementById('playIcon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-
-      const totalDuration = baseDuration / playbackSpeed;
-      const bufs = voiceMode !== 'synth' ? await loadVoice(type, voiceMode).catch(() => null) : null;
-
-      if (USE_OFFLINE_RENDERING) {
-        // Offline mode: render if needed, then play buffer
-        if (needsRender) {
-          await renderAudio();
-        }
-        const seekTime = (startIndex / allNotes.length) * totalDuration;
-        offlinePlayer.play(seekTime);
-      } else {
-        // Real-time mode: schedule notes with Transport
-        Tone.Transport.stop();
-        Tone.Transport.cancel();
-        Tone.Transport.position = 0;
-
-        const noteCount = allNotes.length;
-        if (bufs) Tone.Transport.schedule((time) => playOmVoice(bufs, allNotes, totalDuration, time, volume, roomOn), 0);
-
-        for (let i = startIndex; i < noteCount; i++) {
-          const note = allNotes[i];
-          const noteTime = (at[i] - at[startIndex]) * totalDuration;
-
-          Tone.Transport.schedule((time) => {
-            if (!bufs && !note.silent) playNoteScheduled(note, (at[i + 1] - at[i]) * totalDuration * OM_DEFAULTS.overlapRatio, time, volume);
-
-            Tone.Draw.schedule(() => {
-              currentNoteIndex = i;
-              playedSegments = allNotes.slice(0, i + 1).map((n, idx) => ({ note: n, index: idx }));
-
-              document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-              const noteItem = itemOf(i);
-              if (noteItem) {
-                noteItem.classList.add('playing');
-                scrollNoteIntoView(noteItem, playbackSpeed <= 1);
-              }
-
-              updateTimeline();
-              drawVisualization();
-            }, time);
-          }, noteTime);
-        }
-
-        Tone.Transport.start();
-
-        const remainingDuration = (1 - at[startIndex]) * totalDuration;
-        if (playbackTimeout) clearTimeout(playbackTimeout);
-        playbackTimeout = setTimeout(() => {
-          if (isPlaying) finishPlayback();
-        }, (remainingDuration + 1) * 1000);
-      }
-    }
-
-    function finishPlayback() {
-      // Stop playback but preserve the visualization
-      isPlaying = false;
-      if (playbackTimeout) {
-        clearTimeout(playbackTimeout);
-        playbackTimeout = null;
-      }
-
-      if (!USE_OFFLINE_RENDERING) {
-        Tone.Transport.stop();
-        Tone.Transport.cancel();
-        Tone.Transport.position = 0;
-      }
-      stopVoice();
-
-      document.getElementById('playIcon').innerHTML = '<path d="M8 5v14l11-7z"/>';
-      document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-    }
-
-    function stopPlayback() {
-      isPlaying = false;
-      if (playbackTimeout) {
-        clearTimeout(playbackTimeout);
-        playbackTimeout = null;
-      }
-
-      if (USE_OFFLINE_RENDERING) {
-        offlinePlayer.pause();
-      } else {
-        Tone.Transport.stop();
-        Tone.Transport.cancel();
-        Tone.Transport.position = 0;
-      }
-      stopVoice();
-
-      document.getElementById('playIcon').innerHTML = '<path d="M8 5v14l11-7z"/>';
-    }
-
-    function resetPlayback() {
-      stopPlayback();
-      if (USE_OFFLINE_RENDERING) offlinePlayer.stop();
-      currentNoteIndex = 0;
-      share = 0;
-      playedSegments = [];
-      updateTimeline();
-      updateTimeDisplay();
-      drawVisualization();
-
-      document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-    }
-
-    // ========== EVENT HANDLERS ==========
-    // Timeline seeking (click and drag)
-    const timeline = document.getElementById('timeline');
-    let isDragging = false;
-    let hasSeeked = false;  // track if user has seeked
-
-    function seekToPosition(e) {
-      const rect = timeline.getBoundingClientRect();
-      const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const noteIndex = Math.min(allNotes.length - 1, allNotes.filter((_, i) => at[i + 1] <= percent).length);
-
-      // Stop current playback
-      if (isPlaying) {
-        stopPlayback();
-      }
-
-      // Update position
-      currentNoteIndex = noteIndex;
-      share = percent;
-      hasSeeked = true;
-      playedSegments = allNotes.slice(0, noteIndex).map((n, idx) => ({ note: n, index: idx }));
-
-      // Update offline player position (if using offline mode)
-      if (USE_OFFLINE_RENDERING) {
-        const totalDuration = baseDuration / playbackSpeed;
-        offlinePlayer.pausedAt = (noteIndex / allNotes.length) * totalDuration;
-      }
-
-      updateTimeline();
-      updateTimeDisplay();
-      drawVisualization();
-
-      // Update highlighted note in panel
-      document.querySelectorAll('.note-item.playing').forEach(el => el.classList.remove('playing'));
-      const noteItem = itemOf(noteIndex);
-      if (noteItem) {
-        noteItem.classList.add('playing');
-        scrollNoteIntoView(noteItem, false);
-      }
-    }
-
-    timeline.addEventListener('mousedown', (e) => {
-      isDragging = true;
-      seekToPosition(e);
-    });
-
-    document.addEventListener('mousemove', (e) => {
-      if (isDragging) {
-        seekToPosition(e);
-      }
-    });
-
-    document.addEventListener('mouseup', () => {
-      isDragging = false;
-    });
-
-    function addSegmentMarkers() {
-      const timeline = document.getElementById('timeline');
-      timeline.querySelectorAll('.segment-marker').forEach(m => m.remove());
-
-      if (allNotes.length === 0) return;
-
-      for (const g of groups.slice(1)) {
-        if (g.notes[0].back && at[g.start] > 0.5 + 1e-9) break;  // the way back, one breath
-        const marker = document.createElement('div');
-        marker.className = 'segment-marker';
-        marker.style.left = `${at[g.start] * 100}%`;
-        marker.dataset.label = g.notes[0].back ? 'inhale' : g.label;
-        timeline.appendChild(marker);
-      }
-    }
-
-    document.getElementById('playBtn').addEventListener('click', async () => {
-      await Tone.start();
-      if (isPlaying) {
-        stopPlayback();
-      } else {
-        startPlayback();
-      }
-    });
-
-    document.getElementById('speedSelect').addEventListener('change', (e) => {
-      playbackSpeed = parseFloat(e.target.value);
-      updateTimeDisplay();
-      invalidateRender(); // Speed affects duration, need to re-render
-    });
-
-    document.getElementById('voiceSelect').addEventListener('change', (e) => {
-      voiceMode = e.target.value;
-      if (isPlaying) stopPlayback();
-      if (voiceMode !== 'synth') loadVoice(type, voiceMode).catch(() => {});
-    });
-
-    document.getElementById('roomSelect').addEventListener('change', (e) => {
-      roomOn = e.target.value === 'room';
-      if (isPlaying) stopPlayback();
-    });
-
-    document.getElementById('volumeSlider').addEventListener('input', (e) => {
-      volume = (e.target.value / 100) * 48 - 24; // Map 0-100 to -24 to +24 dB
-      invalidateRender(); // Volume is baked into render
-    });
-
-    // Play a preview tone for tuning (sounds like mdl/sld voice)
-    let tuningTone = null;
-    let tuningEffects = [];
-    let tuningDebounceTimer = null;
-
-    function playTuningPreview(semitones) {
-      // Debounce: wait for user to pause before playing
-      if (tuningDebounceTimer) {
-        clearTimeout(tuningDebounceTimer);
-      }
-      tuningDebounceTimer = setTimeout(() => {
-        doPlayTuningPreview(semitones);
-      }, 150);
-    }
-
-    async function doPlayTuningPreview(semitones) {
-      await Tone.start();
-      const bufs = voiceMode !== 'synth' && allNotes.length ? await loadVoice(type, voiceMode).catch(() => null) : null;
-      if (bufs) return playVoiceNote(bufs, { ...allNotes[0], trj: 0, voiceType: 'sng', articulation: 'sld' }, 0.4, volume - 6, roomOn);
-
-      // Stop any existing preview
-      if (tuningTone) {
-        tuningTone.dispose();
-        tuningTone = null;
-      }
-      tuningEffects.forEach(e => e.dispose());
-      tuningEffects = [];
-
-      // The type's pitch as the page sings it, tuned
-      const freq = noteHz(OM.notes[type][OM.voices[0]][OM.states[OM.voices[0]][0]].midi, 0);
-
-      // Use FMSynth similar to tlk/mdl/sld voice
-      tuningTone = new Tone.FMSynth({
-        harmonicity: 2,
-        modulationIndex: 6,
-        oscillator: { type: 'sine' },
-        envelope: { attack: 0.15, decay: 0.1, sustain: 0.6, release: 0.3 },
-        modulation: { type: 'triangle' },
-        modulationEnvelope: { attack: 0.1, decay: 0.1, sustain: 0.4, release: 0.3 }
-      });
-
-      // Modal gain boost
-      const gain = new Tone.Gain(1.5);
-      tuningEffects.push(gain);
-
-      tuningTone.chain(gain, Tone.Destination);
-      tuningTone.volume.value = volume - 12; // quieter than main playback
-      tuningTone.triggerAttackRelease(freq, 0.4);
-
-      // Clean up after note finishes
-      setTimeout(() => {
-        if (tuningTone) {
-          tuningTone.dispose();
-          tuningTone = null;
-        }
-        tuningEffects.forEach(e => e.dispose());
-        tuningEffects = [];
-      }, 600);
-    }
-
-    document.getElementById('tuningSlider').addEventListener('input', (e) => {
-      const semitones = parseFloat(e.target.value);
-      setTuning(semitones);
-      // Re-parse notes with new tuning and redraw (Hz shown on canvas)
-      document.getElementById('presetSelect').dispatchEvent(new Event('change'));
-      // Play preview tone
-      playTuningPreview(semitones);
-    });
-
-    // The om's steps as its notes fall: label, trj, index of the first note, the notes
-    function stepGroups(notes) {
-      const gs = [];
-      notes.forEach((n, i) => {
-        if (!gs.length || gs[gs.length - 1].label !== n.group) gs.push({ label: n.group, trj: n.trj, start: i, notes: [] });
-        gs[gs.length - 1].notes.push(n);
-      });
-      return gs;
-    }
-
-    // A pick per voice: its quadrant of c4 and sld or vbr, listed as its row, its base first
-    for (const v of OM.voices) {
-      const label = document.createElement('label');
-      label.innerHTML = `<span style="color: ${NOTE_COLORS[v]}">${v}</span>`;
-      const sel = document.createElement('select');
-      sel.innerHTML = OM.states[v].map(s => `<option value="${s}">${SPELL(v, s)}</option>`).join('');
-      sel.value = picks[v];
-      sel.addEventListener('change', () => {
-        picks[v] = sel.value;
-        document.getElementById('presetSelect').dispatchEvent(new Event('change'));
-      });
-      label.appendChild(sel);
-      document.getElementById('picks').appendChild(label);
-    }
-
-    document.getElementById('presetSelect').addEventListener('change', (e) => {
-      resetPlayback();
-      type = e.target.value;
-      nest = +document.getElementById('nestSelect').value;
-      if (voiceMode !== 'synth') loadVoice(type, voiceMode).catch(() => {});
-      allNotes = omNotes(type, picks, nest);
-      const sum = allNotes.reduce((x, n) => x + (n.len ?? 1), 0);
-      let x = 0;
-      at = [0, ...allNotes.map(n => (x += n.len ?? 1) / sum)];
-      groups = stepGroups(allNotes);
-
-      // Show full graph immediately
-      playedSegments = allNotes.map((n, idx) => ({ note: n, index: idx }));
-
-      renderNotesPanel();
-      addSegmentMarkers();
-      drawVisualization();
-      updateTimeDisplay();
-      invalidateRender(); // New notes, need to re-render
-
-      // Scroll notes panel to top
-      const notesPanelContent = document.getElementById('notesPanelContent');
-      if (notesPanelContent) notesPanelContent.scrollTop = 0;
-    });
-
-    document.getElementById('nestSelect').addEventListener('change', () => {
-      document.getElementById('presetSelect').dispatchEvent(new Event('change'));
-    });
-
-    // ========== INIT ==========
-    window.addEventListener('resize', resizeCanvas);
-
-    // Initialize
-    document.getElementById('presetSelect').dispatchEvent(new Event('change'));
-    setTimeout(resizeCanvas, 0);
+  });
+  mine.forEach(o => card($('#mine'), o));
+  $('#yours').classList.toggle('on', mine.length > 0);
+  $('#of').textContent = `${OMS.length} of ${(BigInt(TY.length * 8 ** 4) ** BigInt(DEEP)).toLocaleString('en')}`;
+  faces.forEach(([s, w]) => {
+    const [g, x] = fit(s.firstChild), lv = omRead(w);
+    if (!lv) { g.lineWidth = 0.6; g.globalAlpha = 0.6; return blank(g, x / 2, x / 2, x - 1, 3, C[w]); }
+    seal(g, x / 2, x / 2, x, lv, { night, gap: x > 60 ? 0.8 : 0.4 });
+    if (!night && x > 60) cloth(g);
+  });
+}
+
+// ---- the words of its playing
+const opt = (vs, get, put, c = '') => {
+  const p = el($('#opts'), 'div', { className: 'ws ' + c }), on = () => bs.forEach((b, i) => b.classList.toggle('on', vs[i][0] === get()));
+  const bs = vs.map(([v, s]) => el(p, 'button', { textContent: s, onclick: () => { if (v !== get()) { stop(); put(v); on(); } } }));
+  on();
+};
+opt([[false, 'sung'], [true, 'silent']], () => night, v => {  // silent, the page is night
+  $$('canvas').forEach(c => c.style.opacity = 0);
+  document.documentElement.classList.toggle('night', night = v);
+  $('site-header')?.toggleAttribute('dark', v); $('meta[name=theme-color]').content = v ? '#151311' : '#e0dbd4';
+  setTimeout(() => { inks(); score(); shelf(); draw(); $$('canvas').forEach(c => c.style.opacity = ''); }, calm ? 0 : 280);
+});
+opt([[0.25, '0.25x'], [0.5, '0.5x'], [1, '1x'], [2, '2x']], () => speed, v => speed = v);
+opt([['voice', 'voice'], ['synth', 'synth']], () => who, v => who = v, 'snd');
+opt([[true, 'room'], [false, 'dry']], () => room, v => room = v, 'snd');
+const slide = (s, o, f) => { const i = el(el($('#opts'), 'label', { textContent: s, className: 'snd' }), 'input', { type: 'range', ...o }); i.oninput = () => f(+i.value); };
+slide('vol', { min: -24, max: 24, value: vol }, v => { vol = v; loud(); });
+slide('tune', { min: -6, max: 6, step: 0.1, value: 0 }, v => { setTuning(v); build(); score(); clearTimeout(slide.t); slide.t = setTimeout(() => hear(1, 0), 160); });
+
+// ---- the seal and the line under the hand
+$$('#om .dot').forEach(b => b.onclick = e => { e.stopPropagation(); play(); });
+function under(e) {  // the note under the pointer, in the seal
+  const r = $('#seal').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (let d = 0; d < n; d++) for (let k = 0; k < 4; k++) {
+    const [c, a, b] = corner(r.width / 2, r.width / 2, r.width, k, d), l = (a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2, on = q => ((x - c[0]) * (q[0] - c[0]) + (y - c[1]) * (q[1] - c[1])) / l;
+    if (on(a) >= 0 && on(b) >= 0 && on(a) + on(b) <= 1) return { k, d };
+  }
+  return null;
+}
+$('#seal').addEventListener('pointermove', e => e.pointerType === 'mouse' && point(e.target.classList.contains('dot') ? null : under(e)));
+$('#seal').addEventListener('pointerleave', () => point(null));
+$('#seal').addEventListener('click', e => { const o = under(e); if (o) { pick(o.k, o.d); hear(o.k, o.d); } });
+let held = false;  // the line dragged: the om as it stands there
+const seek = e => { const r = $('#line').getBoundingClientRect(), [a, b] = bow(); if (run) halt(); run = end = null; T = OM_DEFAULTS.duration / speed; t = clamp((e.clientX - r.left - a) / (r.width - a - b)) * T; wake(); };
+$('#line').addEventListener('pointerdown', e => { if (!e.target.classList.contains('dot')) { held = true; seek(e); } });
+addEventListener('pointermove', e => held && seek(e));
+for (const i of ['pointerup', 'pointercancel']) addEventListener(i, () => held = false);
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+  if (e.key === ' ' && !e.target.closest?.('button:not(.dot)')) { e.preventDefault(); play(); }
+  else if (e.key === 'Escape') stop();
+  else if (mv) { e.preventDefault(); pick(clamp(sel.k + mv[0], 0, 3), clamp(sel.d + mv[1], -1, n - 1)); }
+  else if (/^[0-7]$/.test(e.key)) way(+e.key);
+});
+
+const size = () => $('#seal').style.setProperty('--d', clamp($('#seal').clientWidth * Math.SQRT1_2 ** n * 0.55, 15, 24) + 'px');
+let fits = 0;
+addEventListener('resize', () => { cancelAnimationFrame(fits); fits = requestAnimationFrame(() => { size(); tall(); score(); shelf(); draw(); }); });
+addEventListener('pagehide', () => stopVoice());
+inks();
+if (!load(hash(), true)) set(true);
+shelf();
+document.fonts?.ready.then(() => { tall(); wake(); });
   </script>
 </body>
 </html>
