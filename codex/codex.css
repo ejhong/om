@@ -43,7 +43,7 @@ section[id],div[id],h2[id]{scroll-margin-top:18px}
 .wall{padding:44px max(24px,calc((100vw - 1320px)/2)) 62px}
 .row{display:flex;gap:32px;margin-top:40px}
 .row:first-child{margin-top:0;align-items:center}
-.row .ti{flex:1.16 1 0;min-width:0;align-self:center;padding-right:12px}
+.row .ti{flex:1.9 1 0;min-width:0;align-self:center;padding-right:12px}
 .row figure{flex:var(--a) 1 0;min-width:0}
 .row a{text-decoration:none}
 .row a>span{display:block;overflow:hidden}
@@ -111,12 +111,12 @@ h2 small,h3 small{font-size:.62em;color:var(--soft);margin-left:.3em;letter-spac
 .more{margin-top:26px;font-style:italic;font-size:19px;color:var(--rub);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:#dba99c}
 
 /* what an entry opens on: a picture */
-.thing{padding:40px 24px 46px;text-align:center}
+.thing{padding:32px 24px 38px;text-align:center}
 .spot{background:radial-gradient(closest-side,#ffe6b81f,#ffe6b80b 62%,#0000);width:fit-content;max-width:100%;margin:0 auto;padding:0 min(12vw,130px)}
 .hung{width:fit-content;max-width:100%;margin:0 auto}
 .spot a,.hung a{display:block}
-.obj{width:min(100vw - 48px,var(--w),var(--a)*min(72vh,660px));max-width:100%;margin:0 auto}
-.hung .obj{width:min(100vw - 48px,1180px,var(--w),var(--a)*min(72vh,660px))}
+.obj{width:min(100vw - 48px,var(--w),var(--a)*min(44vh,370px));max-width:100%;margin:0 auto}
+.hung .obj{width:min(100vw - 48px,720px,var(--w),var(--a)*min(44vh,370px))}
 /* a verse, on facing pages */
 .verse{padding:44px max(24px,calc((100vw - 1176px)/2)) 56px}
 .lab{font-style:italic;color:var(--dim);font-size:18.6px;margin-bottom:22px}
@@ -167,7 +167,7 @@ h2 small,h3 small{font-size:.62em;color:var(--soft);margin-left:.3em;letter-spac
 .v-supported{color:#a9c48b}
 .v-mixed,.v-tradition{color:var(--gold)}
 .thing.claim{padding-top:14px}
-.thing.claim .obj{width:min(100vw - 48px,var(--w),var(--a)*min(58vh,540px))}
+.thing.claim .obj{width:min(100vw - 48px,var(--w),var(--a)*min(37vh,320px))}
 .thing.claim .say{margin-top:20px}
 
 /* the reading */
@@ -215,8 +215,8 @@ article>h2:first-child{margin-top:0}
 .near h2,.sheets h2{font-size:19.5px;line-height:1.25;letter-spacing:0;font-style:italic;color:var(--rub)}
 .near>div{display:flex;flex-wrap:wrap;gap:24px 22px;margin-top:10px}
 .near>div+div{margin-top:26px}
-.near a{flex:var(--a,1.2) 1 0;min-width:140px;max-width:460px;text-decoration:none}
-.near .n1 a,.near .n2 a{max-width:300px}
+.near a{flex:var(--a,1.2) 1 0;min-width:140px;max-width:320px;text-decoration:none}
+.near .n1 a,.near .n2 a{max-width:260px}
 .near .ps a{flex-basis:calc(var(--a)*110px);min-width:0;max-width:calc(var(--a)*200px)}
 .near .ts{display:grid;grid-template-columns:repeat(4,1fr)}
 .near .ts a{min-width:0}
@@ -341,7 +341,7 @@ footer.site{border-top:1px solid var(--rule);padding:20px 24px 38px;font-size:14
 .row .ti,.wall>.ti{flex:1 1 100%;padding:0;order:0}
 .row .big{width:100%}
 .row .two{width:calc((100% - 14.5px)*var(--a)/var(--s))}
-.lit.big a>span{padding:0 8%}
+.lit.big a>span{padding:0 17%}
 .row figcaption{font-size:14.2px;margin-top:7px}
 .ti h1{font-size:clamp(40px,12.6vw,60px)}
 .ti .sub{font-size:20px;margin-top:8px}
@@ -366,7 +366,7 @@ footer.site{border-top:1px solid var(--rule);padding:20px 24px 38px;font-size:14
 .cat li a,.tl li a,.cat li.w4 a,.cat li.w5 a,.tl li.w4 a,.tl li.w5 a{padding:0}
 .cat li.w5 a{font-size:20.5px}
 .thing{padding:20px 18px 26px}
-.obj,.hung .obj,.thing.claim .obj{width:min(100vw - 36px,var(--w),var(--a)*68vh)}
+.obj,.hung .obj,.thing.claim .obj{width:min(100vw - 36px,var(--w),var(--a)*31vh)}
 .spot{padding:0 5vw}
 .verse{padding:26px 18px 34px}
 .v{grid-template-columns:minmax(0,1fr);gap:6px 0;padding:14px 0 17px}
