@@ -100,6 +100,10 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .strings p span{display:block;font-size:14.2px;color:var(--soft);margin-top:2px}
 .strings canvas{width:100%;height:78px}
 .strings figcaption{margin-top:10px}
+.eight>div{display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
+.eight a{text-decoration:none;font-size:17px;line-height:1.2;color:var(--ink)}
+.eight img{width:100%;margin-bottom:6px}
+.eight a i{display:block;font-size:14.2px;color:var(--soft)}
 .mirror{width:270px;margin-right:calc(-1*(var(--g) + 270px))}
 .mirror img{border-radius:2px}
 .yogi img{width:100%;aspect-ratio:1500/1790;object-fit:cover;object-position:50% 34%}
@@ -136,6 +140,7 @@ footer .cr{font-size:16px;color:var(--ink)}
   .voices>div{gap:18px}
   .cloth>div{aspect-ratio:1}
   .strings>div{grid-template-columns:1fr;gap:2px;margin-top:8px}
+  .eight>div{grid-template-columns:repeat(4,1fr);gap:18px 12px}
   .strings p span{display:inline;margin-left:8px}
   .strings canvas{height:66px}
   .plain{aspect-ratio:1.7}

@@ -26,17 +26,18 @@ const SEC = 'AUMNNMUA', VOX = 3,  // the first three sections are heard
 const STY = ['talk', 'yodel', 'rap', 'sing'], WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
 const COL = ['#2f6787', '#55784f', '#c08a2a', '#7a4a78'], INK = '#2a2622', RED = '#c0321c', LINE = '#ddd4c6';
 
-// an OM's notes in the order they sound: on the way out each level's note, big to small; on the way back, small to big
+// an OM's notes in the order they sound: on the way out each level's note, big to small; on the way back, small to big.
+// kind and plan are every level's, or lists, a level each
 function notes(kind, plan, depth) {
   const r = [];
   for (let n = 1; n <= 8; n++) {
-    const back = n > 4, i = back ? 8 - n : n - 1, c = plan[i], ks = [...Array(depth).keys()];
+    const back = n > 4, i = back ? 8 - n : n - 1, ks = [...Array(depth).keys()];
     if (back) ks.reverse();
     const all = 2 - 2 ** (1 - depth);
     let at = 0;
     for (const k of ks) {
-      const w = 2 ** -k / all;
-      r.push({ n, k, u: n - .5 + at, w, st: i, way: back ? (c >> 1) ^ 1 : c >> 1, vib: back ? !(c & 1) : !!(c & 1), kind });
+      const w = 2 ** -k / all, c = (plan[k]?.length ? plan[k] : plan)[i];
+      r.push({ n, k, u: n - .5 + at, w, st: i, way: back ? (c >> 1) ^ 1 : c >> 1, vib: back ? !(c & 1) : !!(c & 1), kind: kind[k] ?? kind });
       at += w;
     }
   }
@@ -376,6 +377,9 @@ $$('#strings canvas').forEach(cv => {
   press(b, 0, off => sing({ kind: 0, plan, depth: d, T: 8 + 2.4 * (d - 1), on: draw, done: () => { off(); draw(); } }));
   draw(); addEventListener('resize', () => draw());
 });
+
+// ---- a mixed OM: every kind, straight and then with vibrato, one inside the next
+press(dot($('#mixed .st'), '50%', '50%', 'Hear a mixed OM'), 0, off => sing({ kind: [0, 1, 2, 3, 0, 1, 2, 3], plan: [0, 1].flatMap(v => Array(4).fill([6 + v, 6 + v, v, v])), depth: 8, T: 16, done: off }));
 
 // ---- what stays: air in the body over time, when a silent OM works and when it doesn't
 (function () {

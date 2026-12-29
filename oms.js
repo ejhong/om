@@ -1,7 +1,7 @@
 // The library, and how an om is written. An om's words are its levels, outermost first, each a type and four digits, its notes A U M N
 // as sung on the way out (the way back is each reversed): a note's way home, 0 straight, 2 up the scale, 4 up the key, 6 up both, and
 // 1 more with vibrato. smad6600x8 is one word eight deep. Needs om_presets.js
-const OMS = [  // the oms known by name: add one here. Each type's first two are its plain ones, straight and with vibrato
+const OMS = [  // the oms known by name: add one here. First each type's plain one, straight, then with vibrato, then those eight in one
   { om: 'smad6600x8', name: 'smad', note: 'adapt' },
   { om: 'nndl6600x8', name: 'nndl', note: 'body' },
   { om: 'grat6600x8', name: 'grat', note: 'mind' },
@@ -9,7 +9,8 @@ const OMS = [  // the oms known by name: add one here. Each type's first two are
   { om: 'smad7711x8', name: 'smad', note: 'adapt, with vibrato' },
   { om: 'nndl7711x8', name: 'nndl', note: 'body, with vibrato' },
   { om: 'grat7711x8', name: 'grat', note: 'mind, with vibrato' },
-  { om: 'meta7711x8', name: 'meta', note: 'soul, with vibrato' }
+  { om: 'meta7711x8', name: 'meta', note: 'soul, with vibrato' },
+  { om: 'smad6600.nndl6600.grat6600.meta6600.smad7711.nndl7711.grat7711.meta7711', name: 'mixed', note: 'all four kinds in one, only in silence' }
 ];
 const FOR = {  // what each type is for: an om by one of these names is found
   smad: ['cold', 'heat', 'pain', 'releasing knots'],
