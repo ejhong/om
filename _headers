@@ -1,3 +1,3 @@
-# an edit to the header shows on the next page load
+# an edit to the header shows on the next page load ("private", or Cloudflare makes it four hours)
 /header.js
-  Cache-Control: no-cache
+  Cache-Control: private, no-cache
