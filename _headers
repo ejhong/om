@@ -1,3 +1,6 @@
-# an edit to the header shows on the next page load ("private", or Cloudflare makes it four hours)
-/header.js
+# styles and scripts are checked on every load, so an edit shows at once
+# ("private", or Cloudflare lets browsers keep the old one for four hours)
+/*.js
+  Cache-Control: private, no-cache
+/*.css
   Cache-Control: private, no-cache
