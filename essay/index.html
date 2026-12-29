@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OM Is the Algorithm</title>
-<meta name="description" content="A programmer's guide to what's under all meditation: the history of OM, how one is built, how to do it in silence, and why it might be this way. By Eugene Jhong.">
+<meta name="description" content="OM sounds like one plain note. It has an exact structure, and the structure is what does the work. An essay by Eugene Jhong.">
 <meta name="author" content="Eugene Jhong">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="The OM Project">
@@ -13,308 +13,188 @@
 <meta property="og:url" content="https://theomproject.org/essay/">
 <meta property="og:image" content="https://theomproject.org/essay/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1022">
+<meta name="theme-color" content="#e0dbd4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a2826'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23f3eee6'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+Gurmukhi:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gurmukhi:wght@500&text=%E0%A9%B4&display=swap">
 <link rel="stylesheet" href="essay.css">
 </head>
 <body>
-<a class="skip" href="#secret">Skip to the essay</a>
-<nav class="bar" aria-label="Site">
-  <a class="home" href="../om_prj.html">The OM Project</a>
-  <svg class="read" viewBox="0 0 132 30" aria-hidden="true"></svg>
-  <span><a class="on" href="./">Essay</a><a href="../codex/">Codex</a><a href="../om_paper.html">Paper</a></span>
-</nav>
-
-<header class="hero" id="top">
-  <canvas id="sky" aria-hidden="true"></canvas>
-  <svg id="arc" aria-hidden="true"></svg>
-  <div class="ttl">
-    <h1>OM Is the Algorithm</h1>
-    <p class="sub">A programmer’s guide to what’s under all meditation</p>
-    <p class="by">Eugene Jhong <span>Draft, 28 December 2026</span></p>
-    <button class="hear" id="hear"><i></i><b>Hear one</b></button>
-  </div>
+<div class="top-bar"><a class="title" href="../om_prj.html">The OM Project</a><nav aria-label="Site"><a class="on" href="./" aria-current="page">Essay</a><a href="../codex/">Codex</a><a href="../om_paper.html">Position paper</a></nav></div>
+<div class="page">
+<nav class="toc" id="toc" aria-label="Contents"></nav>
+<main>
+<header>
+  <h1>OM Is the Algorithm</h1>
+  <p class="sub">A programmer’s guide to what’s under all meditation</p>
+  <p class="by">Eugene Jhong <span>Draft, 28 December 2026</span></p>
 </header>
 
-<main>
-<section class="open">
-  <div class="col">
-    <p class="first">There are two ways to do an OM: out loud and in silence.</p>
-    <p>Out loud is where you learn how an OM is built. In silence is where it can stay with you. When a silent OM works, it leaves a slight pressure behind, almost like a small breath, stored somewhere in your chest or your belly. You can breathe normally over the top of it. For as long as it’s there, you’re still in the state the OM put you in.</p>
-    <p>Most teaching about OM is soft. You’re told to feel it, to picture it, to let go. That works for a lot of people, and this essay is meant to go alongside it. What follows is the programmer’s version: what an OM is built from, how to put the parts together out loud, and then how to do the same thing in silence. I don’t know of anyone else who has laid it out this way.</p>
-    <p>It also makes a radical claim. I think OM is the algorithm underneath all meditation and all breathwork. The practices look different because they’re different ways of getting people there, and because they’re after different effects.</p>
-  </div>
-  <nav class="parts" aria-label="Parts">
-    <a href="#secret"><b>The Secret</b><span>What people have always heard in it</span></a>
-    <a href="#algorithm"><b>The Algorithm</b><span>How to build one out loud</span></a>
-    <a href="#silence"><b>The Silence</b><span>How to do it without a sound</span></a>
-    <a href="#question"><b>The Question</b><span>Why would it be like this?</span></a>
-  </nav>
-</section>
+<figure class="wide dawn" id="dawn">
+  <div class="st"><canvas aria-hidden="true"></canvas><svg aria-hidden="true"></svg><button class="dot" id="hear" aria-label="Hear an OM"></button></div>
+  <figcaption>An OM, drawn as a sunrise. Press the red dot to hear it. The horizon is your home note and the sun is your voice. It starts below, comes up through home and settles just above it. The last note is silent.</figcaption>
+</figure>
 
-<section class="part secret" id="secret">
-  <div class="col head">
-    <h2>The Secret</h2>
-    <p>More than a billion people know this sound. It has been chanted for nearly three thousand years, cut into stone, cast in bronze and painted in gold. If I’m right, there’s an algorithm inside it, and that makes it one of the biggest secrets we have. Maybe the biggest.</p>
-    <p>It was never well hidden. The people who loved OM kept saying there was more in it than a tone. Hold up a lamp and look.</p>
-  </div>
+<div class="intro">
+<figure class="m">
+  <a href="../codex/jain-om-five-paramesthins/"><img src="img/jain.jpg" width="1200" height="534" alt="Jain manuscript page: a red and gold grid of seated figures around a small blue panel, lines of black script, and three large red dots"></a>
+  <figcaption>A Jain page from about 1475 to 1500. The small blue panel holds a stylized <i>om</i>. The red dots mark where a string would have tied a palm-leaf book together. In this essay, every red dot is a sound.</figcaption>
+</figure>
+<p>OM sounds like one plain note, held until the breath runs out. But it has a structure, and an exact one. There are always eight sections. The second half answers the first. Whole OMs fit inside other OMs, each half as long as the one around it. And the structure does something. Build an OM one way and you get one effect. Build it another way and you get a different one, much as a lock opens for one combination and not for the rest.</p>
+<p>That’s the surprise this essay is about. Nobody expects a hum to have moving parts.</p>
+<p>There are two ways to do an OM: out loud and in silence. Out loud is where you learn how one is built. In silence is where it can stay with you. When a silent OM works, it leaves a slight pressure behind, almost like a small breath, stored somewhere in your chest or your belly. You can breathe normally over the top of it. For as long as it’s there, you’re still in the state the OM put you in.</p>
+<p>Most teaching about OM is soft. You’re told to feel it, to picture it, to let go. That works for a lot of people, and this essay is meant to go alongside it. What follows is the programmer’s version: what an OM is built from, how to put the parts together out loud, and then how to do the same thing in silence. I don’t know of anyone else who has laid it out this way.</p>
+<p>It also makes a radical claim. I think OM is the algorithm underneath all meditation and all breathwork. The practices look different because they’re different ways of getting people there, and because they’re after different effects.</p>
+</div>
 
-  <figure class="plate">
-    <div class="lamp" style="--w:1800;--h:878"><img src="img/katha.jpg" width="1800" height="878" loading="lazy" alt="Old manuscript leaf of orange-brown paper with seven lines of black Devanagari and small notes in the margins"></div>
-    <figcaption><h3>Death’s word</h3>
-      <p>A boy asks Death what becomes of us when we die. Death offers him gold, horses and a long life instead. The boy won’t take them. In the end, Death gives him a word: “that word I tell thee briefly, it is Om.”</p>
-      <p class="src"><a href="../codex/katha-1-2-15-17/">Katha Upanishad</a>, about 5th to 1st century BCE</p></figcaption>
-  </figure>
+<h2 id="secret">The Secret</h2>
+<figure class="m">
+  <a class="ul" href="../codex/katha-1-2-15-17/"><img src="img/katha.jpg" width="1200" height="586" loading="lazy" alt="Old leaf of orange-brown paper with seven lines of black Devanagari and small notes in the margins"><i style="left:39.6%;top:34.1%;width:12.4%"></i></a>
+  <figcaption>The <a href="../codex/katha-1-2-15-17/">Katha Upanishad</a>, about 5th to 1st century BCE. The boy’s story begins on this leaf. His name, Nachiketa, is underlined.</figcaption>
+</figure>
+<p>More than a billion people know this sound. It has been chanted for nearly three thousand years, cut into stone, cast in bronze and painted in gold. If I’m right, there’s an algorithm inside it, and that makes it one of the biggest secrets we have. Maybe the biggest. It was never well hidden, though. The people who loved OM kept saying there was more in it than a tone.</p>
+<p>In the Katha Upanishad, a boy asks Death what becomes of us when we die. Death offers him gold, horses and a long life instead. The boy won’t take them. In the end Death gives him a word: “that word I tell thee briefly, it is Om.” The Chandogya Upanishad, which is older still, has the gods themselves hiding from Death. They try the sacred verses first, and Death spots them there, the way a fisherman spots a fish in the water. So they go into the sound of OM, and there they “became immortal, and free from fear.”</p>
+<figure class="m">
+  <a class="ul" href="../codex/chandogya-1-4/"><img src="img/chandogya.jpg" width="1200" height="526" loading="lazy" alt="Leaf with ten lines of bold black Devanagari, the opening of the Chandogya Upanishad"><i style="left:35.5%;top:21.4%;width:14.8%"></i></a>
+  <figcaption>The first page of the <a href="../codex/chandogya-1-4/">Chandogya Upanishad</a>, about 7th to 6th century BCE, in a copy made in 1849. Underlined: <i>om, this syllable</i>.</figcaption>
+</figure>
+<p>The Mandukya, the shortest of the great Upanishads, begins, “Om!—This syllable is this whole world.” Then it does something a programmer will recognize. It takes the syllable apart. A is waking, U is dreaming, M is deep sleep, and there’s a fourth part that makes no sound at all. Hold on to that fourth part. We’ll need it.</p>
+<figure class="m">
+  <a class="ul" href="../codex/mandukya-1-2/"><img src="img/mandukya.jpg" width="1200" height="548" loading="lazy" alt="Water-stained leaf with seven lines of large black Devanagari, crowded with handwritten notes"><i style="left:50.1%;top:45.2%;width:33.5%"></i></a>
+  <figcaption>The <a href="../codex/mandukya-1-2/">Mandukya Upanishad</a>, about 1st to 2nd century CE. The underlined words are the ones quoted here.</figcaption>
+</figure>
+<p>It isn’t only the Upanishads, either. In the Bhagavad Gita, Krishna is driving a chariot when he tells the archer Arjuna what he is: the taste in water, the light of the sun and moon. “I am ‘Om’ in all the Vedas, sound in space.” Jain teachers read OM as <a href="../codex/jain-om-five-paramesthins/">five initials</a>, one for each kind of great being, folded together until only a single syllable is left. A programmer would call that compression. <a href="../codex/mul-mantar/">Sikh scripture</a> opens with <span class="ek" lang="pa">ੴ</span>, the numeral one joined to Oankar, the Punjabi form of OM. In Tibet, the six syllables of <i>om mani padme hum</i> took the shape of a person. And two guardians have stood at a temple gate in Nara, Japan, since 1203, one with his mouth open for the first of all sounds, the other with his closed for the last. Everything anyone can say lies between them. (They stand for <i>a</i> and <i>hum</i> rather than for OM itself, but it’s the same idea.)</p>
+<figure class="wide frieze">
+  <div><a href="../codex/gita-7-8/" style="--a:1.65"><img src="img/gita.jpg" width="1200" height="728" loading="lazy" alt="Painted manuscript page: blue-skinned Krishna drives Arjuna’s chariot behind white horses, beside lines of Sanskrit"></a><a href="../codex/cma-shadakshari-lokeshvara-stele/" style="--a:.94"><img src="img/stele.jpg" width="900" height="934" loading="lazy" alt="Small carved stone of a four-armed crowned figure seated in meditation, palms together, with two attendants"></a><a href="../codex/a-un/" style="--a:.74"><img src="img/guardian-open.jpg" width="700" height="1030" loading="lazy" alt="Colossal wooden temple guardian with an open, shouting mouth, one hand raised"></a><a href="../codex/a-un/" style="--a:.74"><img src="img/guardian-closed.jpg" width="700" height="978" loading="lazy" alt="Colossal wooden temple guardian with a tightly closed mouth, one arm bent across his chest"></a></div>
+  <figcaption>From left: Krishna and Arjuna, in a 19th-century copy of the <a href="../codex/gita-7-8/">Gita</a>. <a href="../codex/cma-shadakshari-lokeshvara-stele/">Shadakshari</a>, the Lord of the Six Syllables, carved in Tibet in the 1200s with his mantra beside his head. <a href="../codex/a-un/">The guardians</a> of Todai-ji: the first sound, and the last.</figcaption>
+</figure>
+<figure class="m"><a href="../codex/satchidananda-woodstock-1969/"><img src="img/woodstock.jpg" width="1200" height="698" loading="lazy" alt="Black and white photo from behind a robed man on a white platform, facing an enormous crowd that fills the whole hillside"></a><figcaption>August 1969, four months before Ginsberg took the stand: Swami Satchidananda opens <a href="../codex/satchidananda-woodstock-1969/">Woodstock</a>, where he taught the crowd to chant “Hari OM.”</figcaption></figure>
+<p>OM has even been heard in an American court. In December 1969, at the <a href="../codex/ginsberg-chicago-trial-om/">Chicago Seven trial</a>, the judge and a lawyer were arguing when the witness, the poet Allen Ginsberg, started to chant. The judge told him to step down. “He was trying to calm us both down, your Honor,” said the lawyer.</p>
+<p>These people disagreed about almost everything else. But they all found the same thing: OM is small on the outside and enormous on the inside. That’s also a good description of an algorithm.</p>
 
-  <figure class="plate flip">
-    <div class="lamp"><img src="img/chandogya.jpg" width="1800" height="788" loading="lazy" alt="Manuscript leaf with ten lines of bold black Devanagari, the opening of the Chandogya Upanishad"></div>
-    <figcaption><h3>Where the gods hid</h3>
-      <p>The gods were afraid of Death. They hid in the sacred verses, and Death spotted them there, the way a fisherman spots a fish in the water. So they went into the sound of OM, and there they “became immortal, and free from fear.”</p>
-      <p class="src"><a href="../codex/chandogya-1-4/">Chandogya Upanishad</a>, about 7th to 6th century BCE</p></figcaption>
-  </figure>
+<h2 id="algorithm">The Algorithm</h2>
+<p>Here’s how to build an OM out loud. It has only a few parts and a few rules.</p>
 
-  <figure class="plate">
-    <div class="lamp"><img src="img/mandukya.jpg" width="1800" height="822" loading="lazy" alt="Water-stained manuscript leaf with seven lines of large black Devanagari, crowded with handwritten notes"></div>
-    <figcaption><h3>The whole world</h3>
-      <p>“Om!—This syllable is this whole world.” That’s how the shortest of the great Upanishads begins. Then it takes the syllable apart. A is waking, U is dreaming, M is deep sleep, and there’s a fourth part that makes no sound.</p>
-      <p class="src"><a href="../codex/mandukya-1-2/">Mandukya Upanishad</a>, about 1st to 2nd century CE</p></figcaption>
-  </figure>
+<h3>Four kinds</h3>
+<p>Start by picking a voice. You can sing in your modal voice, which just means the one you normally talk in, or in falsetto. (Singers often call the modal voice chest voice.) And you can sing plainly, or with the dark, ringing sound of an opera singer. That makes four kinds of OM, and they do different things. This is a rough map from my own practice:</p>
+<p class="m note">These are possibilities, not treatments. If something’s wrong with your body, see a doctor. The voice you’ll hear is synthesized. It shows the structure, and yours will sound better.</p>
+<table class="kinds">
+  <thead><tr><td></td><th scope="col">Kind</th><th scope="col">Voice</th><th scope="col">Feeling</th><th scope="col">What it’s for</th></tr></thead>
+  <tbody>
+  <tr><td><button class="dot" data-k="0" aria-label="Hear the Adapt OM"></button></td><th scope="row">Adapt</th><td>modal, plain</td><td>bliss</td><td>cold, heat, pain, letting go of knots</td></tr>
+  <tr><td><button class="dot" data-k="1" aria-label="Hear the Body OM"></button></td><th scope="row">Body</th><td>modal, operatic</td><td>nonduality: no line between you and the rest</td><td>the body’s own workings: possibly bowel movements, urination, sex and the sinuses</td></tr>
+  <tr><td><button class="dot" data-k="2" aria-label="Hear the Mind OM"></button></td><th scope="row">Mind</th><td>falsetto, plain</td><td>gratitude</td><td>reaction time, games, creativity, reading and writing, intuition</td></tr>
+  <tr><td><button class="dot" data-k="3" aria-label="Hear the Soul OM"></button></td><th scope="row">Soul</th><td>falsetto, operatic</td><td>loving-kindness</td><td>love and healing</td></tr>
+  </tbody>
+</table>
+<figure class="m"><a href="../codex/yoga-sutra/"><img src="img/yogasutra.jpg" width="1200" height="518" loading="lazy" alt="Pale manuscript leaf of small black Devanagari, with one short line set apart in the middle"></a><figcaption>The <a href="../codex/yoga-sutra/">Yoga Sutra</a>, in a copy from the 1700s or 1800s. The first sutra is in the short line in the middle, with commentary all around it.</figcaption></figure>
+<p>The mind OM may go even further than intuition, into what people call psychic ability. That’s a hunch, and I can’t prove it. The <a href="../codex/yoga-sutra/">Yoga Sutras</a> are more sure of themselves. They list intuition and supernatural hearing and sight among the powers that come with deep practice, and then they call those powers “obstacles to Samadhi,” in Vivekananda’s translation. So enjoy them if they come, and don’t chase them.</p>
 
-  <figure class="plate flip">
-    <div class="lamp"><img src="img/gita.jpg" width="1416" height="858" loading="lazy" alt="Painted manuscript page: blue-skinned Krishna drives Arjuna’s chariot behind white horses, beside lines of Sanskrit"></div>
-    <figcaption><h3>On a battlefield</h3>
-      <p>Krishna, driving the chariot, tells the archer Arjuna what he is. He’s the taste in water. He’s the light of the sun and moon. “I am ‘Om’ in all the Vedas, sound in space.”</p>
-      <p class="src"><a href="../codex/gita-7-8/">Bhagavad Gita 7.8</a>, 2nd to 1st century BCE</p></figcaption>
-  </figure>
+<h3>Four ways home</h3>
+<p>Every note in an OM is the same note. Call it home. Everybody’s home is different, and you have to find yours. It’s the note where your voice comes to rest, the one you feel you could stay on all day. I’ll call it C here, because that’s what <a href="../om_prj.html">the project’s page</a> uses, but use your own.</p>
+<p>What changes from note to note is how you get home, and there are four ways. You can go straight there and sing your home C. You can climb the scale: sing the C below home, then flutter up a major scale, do-re-mi, until you land on home. That one is light and quick. You can climb the key, which starts on the same low C but feels heavier. Think of a singer warming up: a scale from C up an octave and back down, then the same scale from D, then from E. What climbs is the note you start from, until that note is home. Or you can climb both. Start two Cs below home, take the first octave by key, the heavy way, then flutter up the second.</p>
+<figure class="ways" id="ways">
+  <div class="st"><svg viewBox="0 0 570 176" aria-hidden="true"></svg></div>
+  <div class="lb"><span>straight there</span><span>up the scale</span><span>up the key</span><span>up both</span></div>
+</figure>
+<p>All four end on exactly the same pitch. Someone listening may not hear a difference, but you’ll feel one, because your body is making the note in a different way. The climb is only there to teach you. Once you know a way home, you can land on the note directly.</p>
 
-  <figure class="plate">
-    <div class="lamp"><img src="img/jain.jpg" width="1800" height="800" loading="lazy" alt="Jain manuscript page with a red and gold grid of eleven seated figures around a small blue panel, beside lines of black script and red dots"></div>
-    <figcaption><h3>Five names in one syllable</h3>
-      <p>Jain teachers read OM as five initials, one for each kind of great being, folded together until only a single syllable is left. A programmer would call that compression.</p>
-      <p class="src"><a href="../codex/jain-om-five-paramesthins/">A Jain verse</a> of about 980 CE; the page shown is from about 1475 to 1500</p></figcaption>
-  </figure>
+<h3>Four styles</h3>
+<p>There are also four styles: talking, rapping, yodeling and singing. Each one uses your breath and your throat in its own way. Say “oh” the way you would in conversation, then sing “oh” at the same pitch. The note is the same, but it doesn’t feel the same. Each style can be done straight or with vibrato, the wobble you hear in opera.</p>
 
-  <figure class="plate flip tall">
-    <div class="lamp"><img src="img/stele.jpg" width="1500" height="1558" loading="lazy" alt="Small carved stone of a four-armed crowned figure seated in meditation, palms together, with two attendants"></div>
-    <figcaption><h3>A mantra in the shape of a person</h3>
-      <p>This is the Lord of the Six Syllables, carved in Tibet in the 1200s. The six syllables are <i>om mani padme hum</i>, and they’re written beside his head in two scripts. He is the sound, sitting down.</p>
-      <p class="src"><a href="../codex/cma-shadakshari-lokeshvara-stele/">Shadakshari-Lokeshvara</a>, Cleveland Museum of Art</p></figcaption>
-  </figure>
+<h3>Out and back</h3>
+<figure class="m mirror"><a href="../codex/cma-yuan-mirror-om-mani-padme-hum/"><img src="img/mirror.jpg" width="900" height="900" loading="lazy" alt="Round green bronze mirror back with eight large petals around a central knob, one Sanskrit letter on each petal"></a><figcaption>A <a href="../codex/cma-yuan-mirror-om-mani-padme-hum/">Chinese bronze mirror</a>, 1271 to 1368. Its eight petals hold one letter each and spell “In the name of <i>Om mani padme hum</i>,” in slightly shaky Sanskrit.</figcaption></figure>
+<p>Now put the parts together. An OM always has eight sections, four going out and four coming back, run together so smoothly that they sound like one. Two are on A, two are on U, and four are on M. In the simplest OM, each section is a single note. The first four notes go out through the four styles, one each. The last four come back through them in reverse, each done the opposite way from how it went out.</p>
+<p>That eight-note OM may be the optimal one. But most people’s own OM is probably more complex, and that’s fine. Yours may have several notes in each section, so some multiple of eight in all. The right one is the one that works best for your body.</p>
 
-  <figure class="plate pair">
-    <div class="lamp"><img src="img/guardian-open.jpg" width="1100" height="1620" loading="lazy" alt="Colossal wooden temple guardian with an open, shouting mouth, one hand raised"></div>
-    <div class="lamp"><img src="img/guardian-closed.jpg" width="1100" height="1536" loading="lazy" alt="Colossal wooden temple guardian with a tightly closed mouth, one arm bent across his chest"></div>
-    <figcaption><h3>The first sound and the last</h3>
-      <p>Two guardians have stood at a temple gate in Nara since 1203. One has his mouth open, for the first of all sounds. The other has his closed, for the last. Everything anyone can say lies between them. (They stand for <i>a</i> and <i>hum</i> rather than for OM itself, but it’s the same idea.)</p>
-      <p class="src"><a href="../codex/a-un/">A and Un</a>, Todai-ji, Japan</p></figcaption>
-  </figure>
+<h3>The bend</h3>
+<figure class="m bend" id="bend">
+  <div class="st"><svg viewBox="0 0 350 186" role="img" aria-label="One smooth curve: it starts level below home, climbs through home, curves over just above it, and settles back. The last of the eight notes is silent."></svg></div>
+  <figcaption>The red line is home. The last note, the open circle, makes no sound.</figcaption>
+</figure>
+<p>Every note is home, made in one of the four ways. But you don’t hold it flat. The whole OM bends along one slow curve, laid over the top of whichever ways you chose. You start level, about a semitone and a half below home. (A semitone is one piano key to the next, counting the black ones.) The A pitches up and passes through home just as it turns into U. The U curves over, less than half a semitone above, and the M settles back toward home, closer and closer. Your voice never quite lands. It stops a hair above home, and the last of the way is silent.</p>
 
-  <div class="two">
-    <figure class="sign"><div class="ek" lang="pa" aria-label="Ik Oankar">ੴ</div>
-      <figcaption><h3>One, joined to OM</h3><p>Sikh scripture opens with this sign. It’s the numeral one, written together with Oankar, the Punjabi form of OM.</p>
-      <p class="src"><a href="../codex/mul-mantar/">The Mul Mantar</a>, before 1539</p></figcaption></figure>
-    <figure class="court">
-      <blockquote><p><b>The witness</b> O-o-m-m-m-m-m-m-m.</p><p><b>The court</b> Will you step off the witness stand?</p><p><b>Mr. Kunstler</b> He was trying to calm us both down, your Honor.</p></blockquote>
-      <figcaption><h3>And once, in court</h3><p>The witness was the poet Allen Ginsberg. The judge and the lawyer had been shouting at each other.</p>
-      <p class="src"><a href="../codex/ginsberg-chicago-trial-om/">The Chicago Seven trial</a>, December 1969</p></figcaption></figure>
-  </div>
+<h3>The silent end</h3>
+<p>The first seven notes ride a single breath out. The eighth makes no sound. Your voice stops, the breath turns around, and you make the last M in silence on a small breath in. Here’s where the Mandukya’s <a href="../codex/mandukya-8-12/">fourth part</a> comes back. I can’t say its authors meant it this way, but this OM ends where theirs does, in silence.</p>
+<figure class="m"><a href="../codex/panca-sembah/"><img src="img/bali.jpg" width="1200" height="800" loading="lazy" alt="Balinese worshippers in white, seated close together at a temple, raising joined palms to their foreheads"></a><figcaption><a href="../codex/panca-sembah/">Prayers at a temple in Bali</a>, where OM is often “Ong.”</figcaption></figure>
+<p>Some traditions have a clue about how to get there. In Bali and in Kundalini Yoga, OM is often “Ong,” ending like the word “song.” Tibetans end their best-known mantra the same way, on “hung.” And a Vedic text about as old as the first Upanishads <a href="https://archive.org/details/jstor-592488">gives a rule</a>: don’t end on a full M, and don’t stop at a bare O. Sing an O with the hum already in it. Try ending on “ng” and you’ll feel why it matters. The back of your tongue closes off your mouth, so air can only move through your nose. I’d say that’s what forces the silence, and then the breath in.</p>
 
-  <div class="col tail">
-    <p>These people disagreed about almost everything else. But they all found the same thing: OM is small on the outside and enormous on the inside. That’s also a good description of an algorithm.</p>
-  </div>
-</section>
+<h3>The combinations</h3>
+<p>Each style can go home in any of the four ways, and each way can be straight or with vibrato. So an OM is like a lock with four dials and eight settings on each: 8 × 8 × 8 × 8, or 4,096 simple versions of every kind. The way back doesn’t add any, because it’s always the opposite of the way out. Here they all are, woven into one cloth.</p>
+<figure class="wide cloth" id="cloth">
+  <div><canvas role="img" aria-label="A woven band of 4,096 small tiles, one for each simple OM"></canvas><canvas aria-hidden="true"></canvas></div>
+  <figcaption aria-live="polite">Every square is a different OM, made of four smaller squares for talk, rap, yodel and sing. The corner a shape turns on is the way home, and stripes mean vibrato. Press any square to hear it.</figcaption>
+</figure>
 
-<section class="part algo" id="algorithm">
-  <div class="col head">
-    <h2>The Algorithm</h2>
-    <p>Here’s how to build an OM out loud. It has only a few parts and a few rules.</p>
-  </div>
+<h3>OMs inside OMs</h3>
+<p>Then it gets out of hand, because an OM can hold smaller ones. After each note of the big one, you sing the same note of the small one, half as long. The small one can hold another, half as long again. On the way back the order flips, shortest note first, so the whole thing has the same shape in both directions. A programmer would call this recursion. However deep it goes, it all rides one breath and one bend, and the last notes of every level fall together at the end, in one silent breath in.</p>
+<p>Each level can be any kind of OM, in any of its 4,096 versions. Two levels deep there are about 268 million OMs. Four levels deep there are about 72 quadrillion.</p>
+<figure class="wide strings" id="strings">
+  <div><p>One OM<span>16,384 to choose from</span></p><div class="st"><canvas data-d="1" aria-hidden="true"></canvas><button class="dot" aria-label="Hear one OM"></button></div></div>
+  <div><p>One inside it<span>268 million</span></p><div class="st"><canvas data-d="2" aria-hidden="true"></canvas><button class="dot" aria-label="Hear an OM with one inside it"></button></div></div>
+  <div><p>Two inside<span>4.4 trillion</span></p><div class="st"><canvas data-d="3" aria-hidden="true"></canvas><button class="dot" aria-label="Hear an OM with two inside it"></button></div></div>
+  <div><p>Three inside<span>72 quadrillion</span></p><div class="st"><canvas data-d="4" aria-hidden="true"></canvas><button class="dot" aria-label="Hear an OM with three inside it"></button></div></div>
+  <figcaption>Each bead is a note, each string is one breath, and each color is a different kind of OM. The last beads are open because they’re silent.</figcaption>
+</figure>
+<p>The closest thing I’ve found to this is from the 1700s, in a book whose title means <a href="https://archive.org/details/Acc.No.4184-VarivasyaRahasya-1941">“The Secret of Worship.”</a> Its author, a Tantric scholar named Bhaskararaya, timed the hum that closes a sacred syllable in parts, each half as long as the one before, starting at the middle of the forehead and moving up.</p>
 
-  <div class="col">
-    <h3>Pick one of four kinds</h3>
-    <p>Start by picking a voice. You can sing in your modal voice, which just means the one you normally talk in, or in falsetto. (Singers often call the modal voice chest voice.) And you can sing plainly, or with the dark, ringing sound of an opera singer. That makes four kinds of OM, and they do different things. This is a rough map from my own practice:</p>
-  </div>
-  <div class="kinds wide" id="kinds">
-    <span class="ax x1">Modal</span><span class="ax x2">Falsetto</span><span class="ax y1">Plain</span><span class="ax y2">Operatic</span>
-    <article data-k="0"><button class="pl" aria-label="Hear the Adapt OM"><i></i></button><h4>Adapt</h4><p class="feel">Bliss</p><p>Cold, heat, pain, letting go of knots</p></article>
-    <article data-k="2"><button class="pl" aria-label="Hear the Mind OM"><i></i></button><h4>Mind</h4><p class="feel">Gratitude</p><p>Reaction time, games, creativity, reading and writing, intuition</p></article>
-    <article data-k="1"><button class="pl" aria-label="Hear the Body OM"><i></i></button><h4>Body</h4><p class="feel">Nonduality: no line between you and the rest</p><p>The body’s own workings: possibly bowel movements, urination, sex and the sinuses</p></article>
-    <article data-k="3"><button class="pl" aria-label="Hear the Soul OM"><i></i></button><h4>Soul</h4><p class="feel">Loving-kindness</p><p>Love and healing</p></article>
-  </div>
-  <div class="col">
-    <p class="note">The voice is synthesized. It shows the structure, and yours will sound better. These are possibilities, not treatments. If something’s wrong with your body, see a doctor.</p>
-    <p>The mind OM may go even further than intuition, into what people call psychic ability. That’s a hunch, and I can’t prove it. The <a href="../codex/yoga-sutra/">Yoga Sutras</a> are more sure of themselves. They list intuition and supernatural hearing and sight among the powers that come with deep practice, and then they call those powers “obstacles to Samadhi,” in Vivekananda’s translation. So enjoy them if they come, and don’t chase them.</p>
+<h3>Choosing one</h3>
+<p>Nobody can try every combination, so intuition has to be your guide. This is where the softer teaching comes back in. In <a href="../codex/kozhevnikov-2013-tummo/">tummo</a>, the Tibetan practice of inner heat, you picture a fire in your core and let the heat spread out to your limbs. A picture like that, or a few spoken words, can pick one OM out of all those. You’re translating it into the language of OM. My guess is that the heat becomes one long OM with smaller ones inside it, each working on a different part of the body.</p>
+<p>So the two views need each other. If you have an analytical mind and never got much out of “just relax,” start with the parts. If you already have a practice built on pictures, keep it. The parts may show you what the pictures are doing.</p>
 
-    <h3>Find home, four ways</h3>
-    <p>Every note in an OM is the same note. Call it home.</p>
-    <p>Everybody’s home is different, and you have to find yours. It’s the note where your voice comes to rest, the one you feel you could stay on all day. The exact pitch will vary from person to person. I’ll call it C here, because that’s what <a href="../om_prj.html">the project’s page</a> uses, but use your own.</p>
-    <p>What changes from note to note is how you get home, and there are four ways:</p>
-  </div>
-  <div class="ways wide" id="ways">
-    <button data-w="0"><svg viewBox="0 0 200 250" aria-hidden="true"></svg><b>Go straight there</b><span>Sing your home C.</span></button>
-    <button data-w="1"><svg viewBox="0 0 200 250" aria-hidden="true"></svg><b>Climb the scale</b><span>Sing the C below home, then flutter up a major scale, do-re-mi, until you land on home. It’s light and quick.</span></button>
-    <button data-w="2"><svg viewBox="0 0 200 250" aria-hidden="true"></svg><b>Climb the key</b><span>Start on the same low C. This climb feels heavier. Think of a singer warming up: a scale from C up an octave and back down, then the same scale from D, then from E. What climbs is the note you start from, until that note is home.</span></button>
-    <button data-w="3"><svg viewBox="0 0 200 250" aria-hidden="true"></svg><b>Climb both</b><span>Start two Cs below home. Take the first octave by key, the heavy way, then flutter up the second.</span></button>
-  </div>
-  <div class="col">
-    <p>All four end on exactly the same pitch. Someone listening may not hear a difference, but you’ll feel one, because your body is making the note in a different way. The climb is only there to teach you. Once you know a way home, you can land on the note directly.</p>
+<h3>Try one</h3>
+<ol>
+  <li>Find your home note, the one your voice comes to rest on.</li>
+  <li>Practice the four ways home, one at a time, until each feels like its own way of making the same note.</li>
+  <li>Practice the four styles on that note, straight and with vibrato.</li>
+  <li>Pick one of the four kinds. Breathe in, and on one breath out sing A, then U, then M, all on home. Go out through the four styles and start back.</li>
+  <li>Let the M close into “ng.” Stop your voice, and make the last note in silence, on a small breath in.</li>
+  <li>When that feels easy, put a smaller OM inside it.</li>
+</ol>
+<p>Don’t strain, and don’t hold your breath past the point of comfort. Don’t worry if the eight-note version is hard, either. I think of it as the goal, not the starting point.</p>
+<p>And how do you know a vocal OM worked? You don’t, really. There’s no test for it. Think of it as writing code: you don’t know if it works until you run it, and the silent OM is where you run it.</p>
 
-    <h3>Talk it, rap it, yodel it, sing it</h3>
-    <p>There are also four styles: talking, rapping, yodeling and singing. Each one uses your breath and your throat in its own way. Say “oh” the way you would in conversation, then sing “oh” at the same pitch. The note is the same, but it doesn’t feel the same. Each style can be done straight or with vibrato, the wobble you hear in opera.</p>
+<h2 id="silence">The Silence</h2>
+<p>Once you can build an OM out loud, try it without the voice. It’s the same OM on the same breath, only quieter and more relaxed, and I think it’s what meditation is made of.</p>
 
-    <h3>Go out and come back</h3>
-    <p>Now put the parts together. An OM always has eight sections, four going out and four coming back, run together so smoothly that they sound like one. Two are on A, two are on U, and four are on M.</p>
-    <p>In the simplest OM, each section is a single note. The first four notes go out through the four styles, one each. The last four come back through them in reverse, each done the opposite way from how it went out.</p>
-    <p>That eight-note OM may be the optimal one. But most people’s own OM is probably more complex, and that’s fine. Yours may have several notes in each section, so some multiple of eight in all. The right one is the one that works best for your body.</p>
+<h3>Open your face</h3>
+<figure class="m yogi"><img src="img/yogi.jpg" width="1100" height="1872" loading="lazy" alt="Painting of a seated yogi with wide-open eyes, raised brows and a mark between them; lotus wheels run up the middle of his body"><figcaption>From a yoga manuscript of 1899.</figcaption></figure>
+<p>What helps most here is to expand everything. Look at the yogi in this painting. His eyes are wide, his brows are up, and there isn’t a frown on him anywhere. Start with your own face. Let go of any frown, then keep going past relaxed. Raise your eyebrows a little and open your eyes wider, about a third of the way to their widest. Draw back the skin at your temples, and use your scalp to pull your ears back. It should feel like you’re giving yourself a small face-lift. (Don’t forget to blink.)</p>
+<p>Then let your jaw muscles go. Keep your tongue low at the back, so your mouth and throat feel like a cave and it seems as if you couldn’t talk. Bring your shoulder blades slightly together so your chest opens, and straighten your lower back. Many traditions talk about opening the third eye, the one between your eyebrows. I think this is how you do it.</p>
+<p>None of this is limp. It takes a little muscle to hold yourself open. But the first time I noticed I was frowning in meditation and let it go, I dropped straight into a deeper, more peaceful state.</p>
 
-    <h3>Bend it</h3>
-    <p>Every note is home, made in one of the four ways. But you don’t hold it flat. The whole OM bends along one slow curve, laid over the top of whichever ways you chose.</p>
-  </div>
-  <figure class="bend wide" id="bend">
-    <svg viewBox="0 0 1000 430" role="img" aria-label="One smooth curve: it starts level below home, climbs through home, curves over just above it, and settles back. The last of the eight notes is silent."></svg>
-    <button class="pl" aria-label="Hear the bend"><i></i></button>
-  </figure>
-  <div class="col">
-    <p>You start level, about a semitone and a half below home. (A semitone is one piano key to the next, counting the black ones.) The A pitches up and passes through home just as it turns into U. The U curves over, less than half a semitone above, and the M settles back toward home, closer and closer.</p>
-    <p>Your voice never quite lands. It stops a hair above home, and the last of the way is silent.</p>
+<h3>What stays</h3>
+<figure class="m stay" id="stay"><svg viewBox="0 0 350 212" role="img" aria-label="Two sketches of the breath over time. When a silent OM works, ordinary breathing rides on top of a small breath that stays. When it doesn’t, that small breath fades away."></svg><figcaption>How it feels, not a measurement. The pressure is slight and comfortable. If you ever feel pain, tightness or trouble breathing, stop. Chest pain that doesn’t pass needs medical help right away.</figcaption></figure>
+<p>You can tell a good silent OM by what’s left when it’s over. That’s also the only test of whether you built it right out loud. After the last note, go back to normal breathing and notice. If it worked, you feel a slight pressure that doesn’t go away, as if a little breath were stored in your chest or your abdomen. Your ordinary breathing carries on over the top of it, and the state lasts as long as the pressure does.</p>
+<p>If it didn’t work, you may have felt something on the way out, but it’s gone by the time you finish. Nothing’s wrong. Try another. You won’t feel this after a vocal OM, either. It only comes with the silent one.</p>
 
-    <h3>End in silence</h3>
-    <p>The first seven notes ride a single breath out. The eighth makes no sound. Your voice stops, the breath turns around, and you make the last M in silence on a small breath in.</p>
-    <p>The old texts left room for this. That fourth part of the Mandukya, the one after A, U and M, <a href="../codex/mandukya-8-12/">has no sound at all</a>. I can’t say its authors meant it this way, but this OM ends where theirs does, in silence.</p>
-    <p>Some traditions have a clue about how to get there. In Bali and in Kundalini Yoga, OM is often “Ong,” ending like the word “song.” Tibetans end their best-known mantra the same way, on “hung.” And a Vedic text about as old as the first Upanishads <a href="https://archive.org/details/jstor-592488">gives a rule</a>: don’t end on a full M, and don’t stop at a bare O. Sing an O with the hum already in it.</p>
-    <p>Try ending on “ng” and you’ll feel why it matters. The back of your tongue closes off your mouth, so air can only move through your nose. I’d say that’s what forces the silence, and then the breath in.</p>
+<h3>Both waves</h3>
+<p>An OM rides two waves, the breath out and the breath in. If you’re only paying attention to one of them, you’ll never get this double ride. I think that’s why so many practices begin with the breath. When you watch your breath in meditation, you learn to feel it turn. Vigorous breathwork does the same thing with more force. In Wim Hof breathing, for example, you take big, full breaths one after another until you can’t help feeling both directions. (Never do that kind in or near water. People have passed out and drowned.) Either way you pick up the rhythm, and then you have two waves to build an OM on.</p>
+<p>The <a href="../codex/chandogya-upanishad/">Chandogya</a> points at the same spot. It puts the chanting of OM at “the junction of the in-breath and the out-breath,” along with every feat of strength: “the kindling of fire by friction, the running of a race, the bending of a stiff bow.” That may be why athletes and singers have a head start. They already train the breath this closely.</p>
 
-    <h3>Count the permutations</h3>
-    <p>Each style can go home in any of the four ways, and each way can be straight or with vibrato. That’s eight options for each of four styles:</p>
-    <p class="sum">8 × 8 × 8 × 8 = 4,096</p>
-    <p>So every kind of OM comes in 4,096 simple versions. The way back doesn’t add any, because it’s always the opposite of the way out. Here they all are, woven into one cloth. Every small square is a different OM. Pick one, or build your own.</p>
-  </div>
+<h3>All day</h3>
+<p>None of this needs a cushion or closed eyes. Meditation is usually taught as something you sit down to do. You can do this with your eyes open, while you walk, wash the dishes or wait in line, on breaths you were going to take anyway. (Just not while you’re driving or swimming.)</p>
+<p class="say">Every breath is a chance to change your state of being.</p>
 
-  <div class="maker wide" id="maker">
-    <div class="weave"><canvas id="weave" role="img" aria-label="A woven pattern of 4,096 small tiles, one for each simple OM"></canvas><canvas id="mark" aria-hidden="true"></canvas></div>
-    <div class="ctl">
-      <div class="which"><canvas id="glyph" width="360" height="360" aria-hidden="true"></canvas><p><b id="num">OM 1</b><span>of 4,096</span></p></div>
-      <div class="ks" id="ks" role="group" aria-label="Kind"></div>
-      <div class="sty" id="sty"></div>
-    </div>
-    <div class="string">
-      <canvas id="mala" role="img" aria-label="Your OM as beads on a string that follows the bend, one bead for each note"></canvas>
-      <div class="run"><button class="pl" id="go" aria-label="Play your OM"><i></i></button>
-        <label><span>OMs inside OMs</span><input type="range" id="deep" min="1" max="6" value="1" step="1"><output id="dn">1 deep</output></label>
-        <p id="count"></p></div>
-    </div>
-  </div>
+<h2 id="question">The Question</h2>
+<p>This is the radical part. I think OM is the scaffolding under every kind of meditation and every kind of breathwork, whether or not anybody chants. I don’t mean they all borrowed it from the same place. I mean that when a practice works, the body is building the same thing.</p>
+<figure class="wide"><img src="img/plain.jpg" class="plain" width="2000" height="1126" loading="lazy" alt="A plain of thousands of spired temples at dawn across still water, each a different shape, their tops lit gold above blue mist"><figcaption>Every one of these towers is shaped by a different OM, and they’re all built by the same rule. Drawn in code for this essay.</figcaption></figure>
+<p>What changes is the way in. One practice starts from the breath, another from a picture, another from a phrase said over and over. What also changes is the effect they’re after, and I think that sorts by the four kinds of OM. Ice baths, heat, tummo, body scans and the deep absorption that ends in bliss go with Adapt. The nondual traditions, such as Dzogchen and Advaita Vedanta, go with Body. Gratitude practices go with Mind, and loving-kindness meditation goes with Soul. So if you already meditate, you may already be building part of an OM.</p>
+<p>It’s a big claim, and it can be tested. Record what the body does while someone sings an OM, then while the same person meditates. If the two patterns don’t match, I’m wrong about this.</p>
 
-  <div class="col">
-    <h3>Put an OM inside an OM</h3>
-    <p>Move that slider and an OM starts to hold smaller ones. After each note of the big one, you sing the same note of the small one, half as long. The small one can hold another, half as long again. On the way back the order flips, shortest note first, so the whole thing has the same shape in both directions. A programmer would call this recursion.</p>
-    <p>However deep it goes, it all rides one breath and one bend, and the last notes of every level fall together at the end, in one silent breath in.</p>
-    <p>This is where the numbers get out of hand. Each level can be any kind of OM, in any of its 4,096 versions. Two levels deep there are about 268 million OMs. Four levels deep there are about 72 quadrillion.</p>
-    <p>The closest thing I’ve found to this is from the 1700s, in a book whose title means <a href="https://archive.org/details/Acc.No.4184-VarivasyaRahasya-1941">“The Secret of Worship.”</a> Its author, a Tantric scholar named Bhaskararaya, timed the hum that closes a sacred syllable in parts, each half as long as the one before, starting at the middle of the forehead and moving up.</p>
+<h3>What nobody knows</h3>
+<p>All of this comes from one person’s practice, mine. Nobody has measured the pressure that stays, or shown that the four ways home do different things to you. I’ve written the idea up as <a href="../om_paper.html">a paper</a>, with eight predictions that could prove me wrong. The simplest test is a plain hum, just as long and just as loud. If it does everything a well-built OM does, then the structure doesn’t matter, and I’m wrong about how OM works.</p>
 
-    <h3>Let your intuition choose</h3>
-    <p>Nobody can work through that list, so intuition has to be your guide. This is where the softer teaching comes back in. In <a href="../codex/kozhevnikov-2013-tummo/">tummo</a>, the Tibetan practice of inner heat, you picture a fire in your core and let the heat spread out to your limbs. A picture like that, or a few spoken words, can pick one OM out of all those. You’re translating it into the language of OM. My guess is that the heat becomes one long OM with smaller ones inside it, each working on a different part of the body.</p>
-    <p>So the two views need each other. If you have an analytical mind and never got much out of “just relax,” start with the parts. If you already have a practice built on pictures, keep it. The parts may show you what the pictures are doing.</p>
+<h3>Who wrote it?</h3>
+<p>Look at the whole structure for a minute. There are four styles and four ways home. There are four kinds of OM, for adapting, for the body, for the mind and for the soul. Eight notes go out and come back, and each one is answered by its opposite. Then the whole thing fits inside itself, as deep as you like. None of it is decoration, either. Change a part and you change what the OM does. That should give you pause. Why would something this regular reach into our bodies and minds at all, and divide them up so evenly? If it’s an algorithm, who wrote it?</p>
+<p>I don’t think evolution could have made it. Evolution settles for what works, and this is far neater than it needs to be. You could say I’m the one who drew the pattern, so of course it looks neat, and that’s fair until other people have tested it. But if it holds up, evolutionary theorists are going to have to deal with it. I suspect the ones who have never felt an OM stay won’t even see a question.</p>
+<figure class="wide"><img src="img/absolute.jpg" width="1400" height="528" loading="lazy" alt="Painting in three panels: a plain field of gold; a seated holy man on gold; the same man above silver ground"><figcaption>“Three Aspects of the Absolute,” painted by Bulaki in Jodhpur in 1823. It begins with a field of plain gold.</figcaption></figure>
+<p>I see great beauty in it, and symmetry, and elegance. To me that points to something meaningful behind our universe.</p>
+<p>You don’t have to take my word for any of this. Learn to build one out loud. Then do it in silence, and see what stays.</p>
 
-    <h3>Try one out loud</h3>
-    <ol class="steps">
-      <li>Find your home note, the one your voice comes to rest on.</li>
-      <li>Practice the four ways home, one at a time, until each feels like its own way of making the same note.</li>
-      <li>Practice the four styles on that note, straight and with vibrato.</li>
-      <li>Pick one of the four kinds. Breathe in, and on one breath out sing A, then U, then M, all on home. Go out through the four styles and start back.</li>
-      <li>Let the M close into “ng.” Stop your voice, and make the last note in silence, on a small breath in.</li>
-      <li>When that feels easy, put a smaller OM inside it.</li>
-    </ol>
-    <p>Don’t strain, and don’t hold your breath past the point of comfort. Don’t worry if the eight-note version is hard, either. I think of it as the goal, not the starting point.</p>
-    <p>How do you know a vocal OM worked? You don’t, really. There’s no test for it. Think of it as writing code: you don’t know if it works until you run it, and the silent OM is where you run it.</p>
-  </div>
-</section>
-
-<section class="part still" id="silence">
-  <div class="col head">
-    <h2>The Silence</h2>
-    <p>Once you can build an OM out loud, try it without the voice. It’s the same OM on the same breath, only quieter and more relaxed, and I think it’s what meditation is made of.</p>
-  </div>
-
-  <div class="face wide" id="face">
-    <div class="pic"><img src="img/yogi.jpg" width="1500" height="2554" loading="lazy" alt="Painting of a seated yogi with wide-open eyes, raised brows and a mark between them; lotus wheels run up the middle of his body"></div>
-    <div class="cues">
-      <h3>Open your face</h3>
-      <p>What helps most here is to expand everything. Look at the yogi in this painting from 1899. His eyes are wide, his brows are up, and there isn’t a frown on him anywhere.</p>
-      <button data-x="50.6" data-y="30" data-z="3.1"><b>Face</b><span>Let go of any frown, then keep going past relaxed. Raise your eyebrows a little and open your eyes wider, about a third of the way to their widest. Draw back the skin at your temples, and use your scalp to pull your ears back. It should feel like you’re giving yourself a small face-lift. Don’t forget to blink.</span></button>
-      <button data-x="50.6" data-y="38" data-z="3.1"><b>Mouth and throat</b><span>Let your jaw muscles go. Keep your tongue low at the back, so your mouth and throat feel like a cave and it seems as if you couldn’t talk.</span></button>
-      <button data-x="50.6" data-y="47" data-z="2.1"><b>Chest and back</b><span>Bring your shoulder blades slightly together so your chest opens, and straighten your lower back.</span></button>
-      <button data-x="51" data-y="27" data-z="6"><b>The third eye</b><span>Many traditions talk about opening the third eye, the one between your eyebrows. I think this is how you do it.</span></button>
-    </div>
-  </div>
-  <div class="col">
-    <p>None of this is limp. It takes a little muscle to hold yourself open. But the first time I noticed I was frowning in meditation and let it go, I dropped straight into a deeper, more peaceful state.</p>
-
-    <h3>See what stays</h3>
-    <p>You can tell a good silent OM by what’s left when it’s over. That’s also the only test of whether you built it right out loud. After the last note, go back to normal breathing and notice.</p>
-  </div>
-  <figure class="ember" id="ember">
-    <canvas aria-hidden="true"></canvas>
-    <figcaption><div class="tog" role="group" aria-label="Result"><button aria-pressed="true" data-v="1">It worked</button><button aria-pressed="false" data-v="0">It didn’t</button></div>
-      <p data-v="1">You feel a slight pressure that doesn’t go away, as if a little breath were stored in your chest or your abdomen. Your ordinary breathing carries on over the top of it, and the state lasts as long as the pressure does.</p>
-      <p data-v="0" hidden>You may have felt something on the way out, but it’s gone by the time you finish. Nothing’s wrong. Try another.</p>
-      <p class="note hint">Press and hold the light to breathe in. Let go to breathe out.</p></figcaption>
-  </figure>
-  <div class="col">
-    <p>You won’t feel this after a vocal OM. It only comes with the silent one.</p>
-    <p class="note">The pressure is slight and comfortable. If you ever feel pain, tightness or trouble breathing, stop. Chest pain that doesn’t pass needs medical help right away.</p>
-
-    <h3>Ride both waves</h3>
-    <p>An OM rides two waves, the breath out and the breath in. If you’re only paying attention to one of them, you’ll never get this double ride.</p>
-    <p>I think that’s why so many practices begin with the breath. When you watch your breath in meditation, you learn to feel it turn. Vigorous breathwork does the same thing with more force. In Wim Hof breathing, for example, you take big, full breaths one after another until you can’t help feeling both directions. (Never do that kind in or near water. People have passed out and drowned.) Either way you pick up the rhythm, and then you have two waves to build an OM on.</p>
-    <p>The <a href="../codex/chandogya-upanishad/">Chandogya Upanishad</a> points at the same spot. It puts the chanting of OM at “the junction of the in-breath and the out-breath,” along with every feat of strength:</p>
-  </div>
-  <blockquote class="feats wide"><p>the kindling of fire by friction,</p><p>the running of a race,</p><p>the bending of a stiff bow</p></blockquote>
-  <div class="col">
-    <p>That may be why athletes and singers have a head start. They already train the breath this closely.</p>
-
-    <h3>Do it all day</h3>
-    <p>None of this needs a cushion or closed eyes. Meditation is usually taught as something you sit down to do. You can do this with your eyes open, while you walk, wash the dishes or wait in line, on breaths you were going to take anyway. (Just not while you’re driving or swimming.)</p>
-  </div>
-  <p class="every wide">Every breath is a chance to change your state of being.</p>
-</section>
-
-<section class="part ask" id="question">
-  <figure class="full"><img src="img/plain.jpg" width="2200" height="1238" loading="lazy" alt="A plain of thousands of spired temples at dawn across still water, each a different shape, their tops lit gold above blue mist"><figcaption>Every one of these towers is shaped by a different OM, and they’re all built by the same rule. Drawn in code for this essay.</figcaption></figure>
-  <div class="col head">
-    <h2>The Question</h2>
-    <p>This is the radical part. I think OM is the scaffolding under every kind of meditation and every kind of breathwork, whether or not anybody chants. I don’t mean they all borrowed it from the same place. I mean that when a practice works, the body is building the same thing.</p>
-    <p>What changes is the way in. One practice starts from the breath, another from a picture, another from a phrase said over and over. What also changes is the effect they’re after, and I think that sorts by the four kinds of OM:</p>
-    <dl class="sort">
-      <div data-k="0"><dt>Adapt</dt><dd>ice baths, heat, tummo, body scans, and the deep absorption that ends in bliss</dd></div>
-      <div data-k="1"><dt>Body</dt><dd>the nondual traditions, such as Dzogchen and Advaita Vedanta</dd></div>
-      <div data-k="2"><dt>Mind</dt><dd>gratitude practices</dd></div>
-      <div data-k="3"><dt>Soul</dt><dd>loving-kindness meditation</dd></div>
-    </dl>
-    <p>So if you already meditate, you may already be building part of an OM.</p>
-    <p>It’s a big claim, and it can be tested. Record what the body does while someone sings an OM, then while the same person meditates. If the two patterns don’t match, I’m wrong about this.</p>
-
-    <h3>What nobody knows yet</h3>
-    <p>All of this comes from one person’s practice, mine. Nobody has measured the pressure that stays, or shown that the four ways home do different things to you.</p>
-    <p>I’ve written the idea up as <a href="../om_paper.html">a paper</a>, with eight predictions that could prove me wrong. The simplest test is a plain hum, just as long and just as loud. If it does everything a well-built OM does, I’m wrong about how OM works.</p>
-
-    <h3>Who wrote it?</h3>
-    <p>Look at the whole pattern for a minute. There are four styles and four ways home. There are four kinds of OM, for adapting, for the body, for the mind and for the soul. Eight notes go out and come back, and each one is answered by its opposite. Then the whole thing fits inside itself, as deep as you like.</p>
-    <p>That should give you pause. Why would something this regular reach into our bodies and minds at all, and divide them up so evenly? If it’s an algorithm, who wrote it?</p>
-    <p>I don’t think evolution could have made it. Evolution settles for what works, and this is far neater than it needs to be. You could say I’m the one who drew the pattern, so of course it looks neat, and that’s fair until other people have tested it. But if it holds up, evolutionary theorists are going to have to deal with it. I suspect the ones who have never felt an OM stay won’t even see a question.</p>
-  </div>
-  <figure class="full gold"><img src="img/absolute.jpg" width="1400" height="528" loading="lazy" alt="Painting in three panels: a plain field of gold; a seated holy man on gold; the same man above silver ground"><figcaption>“Three Aspects of the Absolute,” painted by Bulaki in Jodhpur in 1823. It begins with a field of plain gold.</figcaption></figure>
-  <div class="col tail">
-    <p>I see great beauty in it, and symmetry, and elegance. To me that points to something meaningful behind our universe.</p>
-    <p class="last">You don’t have to take my word for any of this. Learn to build one out loud. Then do it in silence, and see what stays.</p>
-  </div>
-</section>
-
-<section class="part code" id="code">
-  <div class="col head"><h2>The whole thing, in pseudocode</h2></div>
-  <div class="wide"><button class="copy" id="copy">Copy</button><pre id="src"><code>KINDS  = {"Adapt": (modal, plain),    "Body": (modal, operatic),
+<h2 id="code">The whole thing, in pseudocode</h2>
+<pre class="wide" id="src" tabindex="0"><code>KINDS  = {"Adapt": (modal, plain),    "Body": (modal, operatic),
           "Mind":  (falsetto, plain), "Soul": (falsetto, operatic)}
 STYLES = [talk, rap, yodel, sing]
 WAYS   = [straight_home, up_the_scale, up_the_key, up_both]
@@ -358,22 +238,15 @@ om(my_om, home)
 # then run it
 while not pressure.stays:                    # the small breath you can breathe over
     om(my_om, home, out_loud=False)
-</code></pre></div>
-</section>
-</main>
+</code></pre>
 
 <footer>
-  <p class="cr">© 2026 Eugene Jhong · <a href="../om_prj.html">The OM Project</a></p>
-  <details><summary>Pictures and translations</summary>
-    <ul>
-      <li>Katha, Chandogya and Mandukya manuscripts: photos by Ms Sarah Welch, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons (<a href="https://commons.wikimedia.org/wiki/File:Katha_Upanishad_1.1.1_to_1.1.3_verses,_Krishna_Yajurveda.jpg">1</a>, <a href="https://commons.wikimedia.org/wiki/File:Chandogya_Upanishad_verses_1.1.1-1.1.9,_Samaveda,_Sanskrit,_Devanagari_script,_1849_CE_manuscript.jpg">2</a>, <a href="https://commons.wikimedia.org/wiki/File:Mandukya_Upanisad_verses_1-3,_Atharvaveda,_Sanskrit,_Devanagari.jpg">3</a>).</li>
-      <li>Bhagavad Gita, 19th century: <a href="https://commons.wikimedia.org/wiki/File:BhagavadGita-19th-century-Illustrated-Sanskrit-Chapter_1.20.21.jpg">British Library, Or. 13758</a>, public domain.</li>
-      <li>Jain Kalpasutra, Gujarat: <a href="https://clevelandart.org/art/1932.119.57.b">The Cleveland Museum of Art, 1932.119.57.b</a>, CC0. Shadakshari-Lokeshvara, Tibet: The Cleveland Museum of Art, 1989.4, CC0.</li>
-      <li>Guardians of Todai-ji: <i>Japanese Temples and their Treasures</i>, 1915 (<a href="https://commons.wikimedia.org/wiki/File:Todaiji_Monastery_Kongo_Rikishi_of_Nandaimon_I_(409).jpg">1</a>, <a href="https://commons.wikimedia.org/wiki/File:Todaiji_Monastery_Kongo_Rikishi_of_Nandaimon_II_(410).jpg">2</a>), public domain.</li>
-      <li><a href="https://commons.wikimedia.org/wiki/File:Sapta_Chakra,_1899.jpg">Sapta Chakra, 1899</a>, from a yoga manuscript in Braj Bhasha, public domain. <a href="https://commons.wikimedia.org/wiki/File:Three_Aspects_of_The_Absolute.jpg">Three Aspects of the Absolute</a>, Bulaki, 1823, public domain.</li>
-      <li>Translations: Max Müller (Katha, Chandogya 1.4), K. T. Telang (Gita), Robert Hume (Mandukya, Chandogya 1.3). The trial transcript is a public record.</li>
-    </ul></details>
+  <p class="cr">© 2026 Eugene Jhong</p>
+  <p><i>Pictures.</i> Katha, Chandogya and Mandukya leaves: photos by Ms Sarah Welch, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons (<a href="https://commons.wikimedia.org/wiki/File:Katha_Upanishad_1.1.1_to_1.1.3_verses,_Krishna_Yajurveda.jpg">1</a>, <a href="https://commons.wikimedia.org/wiki/File:Chandogya_Upanishad_verses_1.1.1-1.1.9,_Samaveda,_Sanskrit,_Devanagari_script,_1849_CE_manuscript.jpg">2</a>, <a href="https://commons.wikimedia.org/wiki/File:Mandukya_Upanisad_verses_1-3,_Atharvaveda,_Sanskrit,_Devanagari.jpg">3</a>), with red underlines added. Jain Kalpa-sutra, Gujarat: <a href="https://clevelandart.org/art/1932.119.57.b">The Cleveland Museum of Art, 1932.119.57.b</a>, CC0. Bhagavad Gita: <a href="https://commons.wikimedia.org/wiki/File:BhagavadGita-19th-century-Illustrated-Sanskrit-Chapter_1.20.21.jpg">British Library, Or. 13758</a>, public domain. Shadakshari-Lokeshvara: The Cleveland Museum of Art, 1989.4, CC0. Woodstock: Mark Goff, public domain. Yoga Sutra: University of Pennsylvania, Ms. Coll. 390 Item 1923, public domain. Mirror: The Cleveland Museum of Art, 1999.221, CC0. Bali: Rudywk, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons. Guardians: <i>Japanese Temples and their Treasures</i>, 1915 (<a href="https://commons.wikimedia.org/wiki/File:Todaiji_Monastery_Kongo_Rikishi_of_Nandaimon_I_(409).jpg">1</a>, <a href="https://commons.wikimedia.org/wiki/File:Todaiji_Monastery_Kongo_Rikishi_of_Nandaimon_II_(410).jpg">2</a>), public domain. <a href="https://commons.wikimedia.org/wiki/File:Sapta_Chakra,_1899.jpg">Sapta Chakra</a>, 1899, from a yoga manuscript in Braj Bhasha, public domain. <a href="https://commons.wikimedia.org/wiki/File:Three_Aspects_of_The_Absolute.jpg">Three Aspects of the Absolute</a>, public domain.</p>
+  <p><i>Translations.</i> Max Müller (Katha, Chandogya 1.4), K. T. Telang (Gita), Robert Hume (Mandukya, Chandogya 1.3). The trial transcript is a public record.</p>
 </footer>
+</main>
+</div>
 <script src="essay.js"></script>
 </body>
 </html>
