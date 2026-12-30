@@ -9,6 +9,12 @@
   const tx = 'fcf7aea57120849b99e3f2b272e6696620ed3f39877f8e2c9acf827237d8fe33';    // the Bitcoin transaction that records it
 
   const script = document.currentScript, root = new URL('.', script.src);
+  // Also refresh cached icons on generated Codex pages that share this header.
+  for (const icon of document.head.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]')) {
+    const url = new URL(icon.href);
+    url.searchParams.set('v', 'dawn');
+    icon.href = url.href;
+  }
   const clean = url => url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '');
   const here = clean(location);
   const nav = document.createElement('site-header');
@@ -58,8 +64,10 @@
     blockquote{font:400 clamp(20px,3.5vw,28px)/1.36 var(--serif);margin:0;text-wrap:pretty}
     cite{display:block;margin-top:16px;font:italic 17px/1.35 var(--serif);color:#d1c0a8}
     dialog a:hover{text-decoration:underline;text-underline-offset:4px}
-    .record{display:block;max-width:405px;margin:26px auto 0;border-top:1px solid #efbf7a45;padding-top:20px;color:var(--accent)}
-    .record small{display:block;font:12px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;margin:8px 0 0;color:#d2c3ac}
+    .record{display:block;max-width:34ch;margin:26px auto 0;border-top:1px solid #efbf7a45;padding-top:18px;
+      color:#d2c3ac;font:clamp(12px,3.3vw,14px)/1.75 ui-monospace,Menlo,monospace;letter-spacing:.025em;
+      overflow-wrap:anywhere;text-wrap:balance}
+    .record:is(:hover,:focus-visible){color:var(--accent)}
     @media(max-width:990px){.invocation span:last-child{display:none}.invocation{min-width:44px}header{grid-template-columns:1fr auto auto;gap:24px}}
     @media(max-width:745px){
       header,:host([sky]) header{height:65px;padding:0 13px 0 18px;display:flex;justify-content:space-between;gap:6px}
@@ -77,7 +85,7 @@
       :host([expanded]){background:var(--bar)}
       :host([expanded]) .menu path{d:path('M5 5L19 19M5 19L19 5')}
     }
-    @media(max-width:359px){.brand svg{display:none}header,:host([sky]) header{padding-inline:12px 7px}.tools{gap:0}.direct{margin-right:0}}
+    @media(max-width:359px){.record{letter-spacing:normal;max-width:32.5ch}.brand svg{display:none}header,:host([sky]) header{padding-inline:12px 7px}.tools{gap:0}.direct{margin-right:0}}
     @media print{:host{display:none}}
   </style>`;
   const brand = anchor(title, './', 'brand');
@@ -103,7 +111,7 @@
   box.innerHTML = `<button class="dismiss" type="button" aria-label="Close invocation">×</button>
     <div lang="sa" class="verse">ॐ इत्येतदक्षरमिदꣳ सर्वम्</div>
     <blockquote>${quote}</blockquote><cite><a href="${root}codex/mandukya-1-2/">${source}</a></cite>
-    <a class="record" href="https://blockstream.info/tx/${tx}?expand" rel="noreferrer">View the Bitcoin record<small>sha256:${hash}</small></a>`;
+    <a class="record" href="https://blockstream.info/tx/${tx}?expand" rel="noreferrer" aria-description="Bitcoin transaction">${hash}</a>`;
   heading.append(brand,list,tools);
   shadow.append(heading,box);
   const menu = tools.querySelector('.menu');
