@@ -18,20 +18,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gurmukhi:wght@500&text=%E0%A9%B4&display=swap">
-<link rel="stylesheet" href="essay.css?v=4936b635">
+<link rel="stylesheet" href="essay.css?v=885524ef">
 </head>
 <body>
 <script src="../header.js" data-sky></script>
 <div id="om-first-listen">
   <section id="dawn" class="od-sea" aria-label="Listen to one OM" aria-describedby="horizon">
     <canvas aria-hidden="true"></canvas>
+    <svg class="od-arc" aria-hidden="true"></svg>
     <h2>When the voice stops,<br><em>keep listening.</em></h2>
+    <button type="button" class="od-home" id="hear" aria-label="Hear an OM" aria-describedby="horizon"><span class="od-dot" aria-hidden="true"></span></button>
     <div class="od-control">
-      <button type="button" class="od-hear"><span class="od-dot" aria-hidden="true"></span><span class="od-label">Hear one OM</span><span class="od-duration">11 sec</span></button>
-      <button type="button" class="od-show" aria-pressed="false">Show the shape</button>
+      <button type="button" class="od-hear"><span class="od-label">Hear one OM</span><span class="od-duration">11 sec</span></button>
+      <button type="button" class="od-show" aria-pressed="true">Hide the shape</button>
     </div>
     <a class="od-enter" href="../om_prj.html?seconds=11#smad1010x8" aria-label="Open this OM in the player">Open in Player <span aria-hidden="true">↗</span></a>
-    <p class="od-announce" id="horizon">The horizon is your home note. The light begins below it, rises just above it, then turns back. After the voice stops, the light dips below home and climbs higher in silence.</p>
+    <p class="od-announce" id="horizon">Press the red dot to hear one OM. The horizon is your home note and the sun is your voice. The sun starts below home, rises above it and turns back. As you breathe in, the sun dips below home and rises higher in silence.</p>
     <div class="od-announce" aria-live="polite"></div>
   </section>
 </div>
@@ -311,7 +313,7 @@ while True:
 </footer>
 </main>
 </div>
-<script src="essay.js?v=be9e857f"></script>
+<script src="essay.js?v=927ef215"></script>
 <script src="bag.js?v=d69e84d2"></script>
 </body>
 </html>

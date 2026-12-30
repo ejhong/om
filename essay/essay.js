@@ -178,15 +178,91 @@ const dot = (p, x, y, label) => { const b = document.createElement('button'); b.
   addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); go();
 })();
 
-// ---- The horizon is home. The light keeps moving after the voice falls quiet.
+// ---- Dawn. The sun and its reflection share the original eight-section bend.
 (function () {
-  const host = document.getElementById('om-first-listen');
-  const canvas=host.querySelector('canvas'), g=canvas.getContext('2d'), hear=host.querySelector('.od-hear'), shape=host.querySelector('.od-show'), label=host.querySelector('.od-label'), info=host.querySelector('.od-announce');
-  let width=0,height=0,scale=1,marker=null,quiet=false,ran=false,playing=false,seq=0;
-  const options={shape:false};
+  const hero = $('#dawn'), cv = $('canvas', hero), arc = $('.od-arc', hero);
+  const hear = $('.od-hear', hero), home = $('#hear', hero), shape = $('.od-show', hero);
+  const label = $('.od-label', hero), info = $('[aria-live]', hero), controls = $('.od-control', hero);
+  const H = .4, X = u => mix(.055, .965, (u - .5) / 8);
+  let W, Q, K, guide, path, sun, ls, U = null;
+  let playing = false, visible = true, quiet = false, ran = false, seq = 0, place = 3;
+  let seen = true, last = 0;
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false });
+  if (gl) {
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const P = gl.createProgram();
+    gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform vec2 R;uniform float T,A,L,X,H,K;
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
+vec3 sky(vec2 p,float d){
+ float y=max(0.,(p.y-H)/(1.-H));
+ vec3 zen=mix(vec3(.022,.036,.101),vec3(.033,.068,.154),d);
+ vec3 mid=mix(vec3(.108,.095,.238),vec3(.151,.186,.348),d);
+ vec3 hor=mix(vec3(.48,.22,.245),vec3(1.93,.82,.46),d);
+ vec3 c=mix(hor,mid,smoothstep(0.,.488,y));c=mix(c,zen,smoothstep(.33,1.,y));
+ float cl=fb(vec2(p.x*R.x/R.y*1.7+T*.006,p.y*9.));
+ c+=vec3(.105,.054,.039)*(cl-.43)*(1.-smoothstep(.1,.76,y));
+ vec2 field=floor(p*R/1.75);
+ float seed=h1(field);
+ float star=step(.9983,seed)*smoothstep(.38,.9,y)*(.67+.33*sin(T*1.3+seed*9200.));
+ c+=star*vec3(.76,.81,.98)*(.19+.67*h1(field+5.))*(1.-.33*d);
+ float dx=(p.x-X)*R.x/R.y;
+ float r=length(vec2(dx,p.y-(H+A*K)));
+ float up=smoothstep(-.9,.2,A);
+ vec2 g=vec2(dx,p.y-max(H+A*K,H-.015));
+ float gr=length(g*vec2(.74,1.1));
+ c+=vec3(1.,.51,.16)*exp(-gr*6.)*mix(.23,1.,up);
+ c+=vec3(1.,.62,.27)*exp(-gr*14.)*mix(.10,1.06,up);
+ // Four distances of mountain, seen across an open valley.
+ if(y<.245){
+   float q=p.x;
+   for(int j=0;j<4;j++){
+     float i=float(j);
+     float side=max(0.,abs(q-.342)*1.98-.105*i);
+     side=min(side,.98);
+     float hills=(.83+.195*cos(25.*q+1.4*i)+.1*sin(59.*q+3.*i)+.05*sin(100.*q+i))*(.039+i*.018);
+     float ridge=fb(vec2(q*58.,12.+i*45.))-.47;
+     float high=side*(hills+.021*ridge)+.0033*(3.-i);
+     vec3 distant=mix(vec3(.224,.152,.239),vec3(.48,.245,.249),d);
+     vec3 mountain=mix(distant,vec3(.073,.09,.168),i/3.);
+     mountain+=vec3(.84,.39,.173)*exp(-gr*9.)*(1.-i/3.)*up;
+     c=mix(c,mountain,1.-smoothstep(high,high+1.2/R.y,p.y-H));
+   }
+ }
+ float disc=1.-smoothstep(.026-1./R.y,.026+1./R.y,r);
+ return mix(c,vec3(4.2,3.2,1.72),disc);
+}
+void main(){vec2 p=gl_FragCoord.xy/R;float d=smoothstep(-1.45,.5,A);vec3 c;
+ if(p.y>=H){c=sky(p,d);}else{float z=(H-p.y)/H,k=1./(z*7.+.12);
+  float w=(ns(vec2(p.x*k*34.,z*70.+T*.55))-.5)*.5+(ns(vec2(p.x*k*90.-T*.3,z*190.-T*.9))-.5)*.5;
+  vec2 m=vec2(p.x+w*.042*(.34+z),2.*H-p.y+w*(.026+.15*z));m.y=max(m.y,H+.001);c=sky(m,d)*mix(.76,.29,smoothstep(0.,.7,z));
+  c=mix(c,vec3(.119,.094,.192),smoothstep(.06,.85,z)*.67);
+  c*=1.+.15*w;
+  float gx=abs(p.x-X)*R.x/R.y,tr=exp(-gx/(.018+.10*z))*smoothstep(-.75,.12,A);c+=vec3(1.,.58,.27)*tr*(.12+1.38*smoothstep(.04,.33,w+.14*sin(T+z*60.)))*(1.-.55*z);
+  c=mix(c,vec3(.023,.036,.081),smoothstep(.12,.86,z)*.96);}
+ float hz=exp(-abs(p.y-H)*95.);c+=vec3(1.,.62,.38)*hz*mix(.07,.22,d);c*=1.+.10*L;
+ c=1.-exp(-max(c,0.)*1.12);c+=(h1(gl_FragCoord.xy)-.5)/41.;gl_FragColor=vec4(c,1.);}`));
+    gl.linkProgram(P);
+    if (gl.getProgramParameter(P, gl.LINK_STATUS)) {
+      gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      U = n => gl.getUniformLocation(P, n);
+      U = Object.fromEntries([...'RTALXHK'].map(n => [n, U(n)]));
+    }
+  }
+  // The same moving sun and guide stay usable on devices without WebGL.
+  let canvas, g, scale;
+  if (!U) {
+    canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    cv.replaceWith(canvas);
+    g = canvas.getContext('2d');
+  }
   const scene=document.createElement('canvas'),sky=scene.getContext('2d');
   function landscape(){
-    const w=width,h=height,H=Math.round(h*.616);
+    const w=W,h=Q,H=Math.round(h*.6);
     scene.width=canvas.width;scene.height=canvas.height;sky.setTransform(scale,0,0,scale,0,0);
     let seed=8764;
     const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
@@ -197,13 +273,6 @@ const dot = (p, x, y, label) => { const b = document.createElement('button'); b.
       let x=rand()*w,y=rand()*.45*h,r=.15+rand()**5*.92;
       sky.fillStyle='rgba(255,238,207,'+(.95*rand()*(1-y/(h*.45)))+')';sky.beginPath();sky.arc(x,y,r,0,Math.PI*2);sky.fill()
     }
-    function lamp(x,y,r,a){
-      const l=sky.createRadialGradient(x,y,0,x,y,r);
-      l.addColorStop(0,'rgba(255,244,181,'+a+')');l.addColorStop(.3,'rgba(255,179,91,'+a*.6+')');l.addColorStop(1,'rgba(255,146,77,0)');
-      sky.fillStyle=l;sky.fillRect(x-r,y-r,2*r,2*r)
-    }
-    let sx=w*.5,sy=H-h*.044;
-    lamp(sx,H,h*.32,.68);lamp(sx,sy,h*.108,.94);
     for(let j=0;j<4;j++) {
       sky.beginPath();sky.moveTo(0,H);let y0=0;
       for(let x=0;x<=w+1;x+=.7){
@@ -217,101 +286,122 @@ const dot = (p, x, y, label) => { const b = document.createElement('button'); b.
       sky.fillStyle=['#86556655','#65435b83','#34344ca8','#1a233be6'][j];sky.fill()
     }
     sky.fillStyle='#ffe2af';sky.fillRect(0,H,w,.6);
-    sky.beginPath();sky.arc(sx,sy,h*.024,0,Math.PI*2);sky.fillStyle='#fff8d6';sky.fill();
-    lamp(sx,H+5,h*.148,.52);
     for(let i=0;i<Math.floor(w*21);i++){
       const t=rand()**1.65,x=rand()*w,y=H+1+t*(h-H),l=(.6+rand()**3*22)*(.46+t*1.9);
       sky.fillStyle=rand()>.48?'#211d3540':'#fff2ce36';sky.globalAlpha=(.15+.75*rand())*(1-t);
       sky.fillRect(x,y,l,.29+rand()*t*.8)
     }
-    for(let i=0;i<800;i++){
-      const v=rand()**2, y=H+1+v*h*.221, l=(.2+rand()**2)*(5+v*19),x=sx+(rand()+rand()+rand()-1.5)*(10+v*48);
-      sky.fillStyle=i%2?'#ffe8ac':'#fffbd6';sky.globalAlpha=(1-v)**2*rand()*.9;
-      sky.fillRect(x-l/2,y,l,.18+rand()*.83)
-    }
     sky.globalAlpha=1;
-    const pixels=sky.getImageData(0,0,scene.width,scene.height);
-    for(let i=0;i<pixels.data.length;i+=4){
-      const d=(rand()+rand()-1)*7;
-      for(let k=0;k<3;k++)pixels.data[i+k]+=d;
-    }
-    sky.putImageData(pixels,0,0);
   }
-  function draw(){
-    const w=width,h=height,H=Math.round(h*.616);
-    if(!w||!h)return;
+  function dawn2D(x, y, t) {
+    const level = Q*(1-H);
     g.setTransform(scale,0,0,scale,0,0);
-    g.drawImage(scene,0,0,w,h);
-    const at=u=>.077*w+.846*w*(u-.5)/8,curve=u=>H-.084*h*bend(u);
-    if(options.shape){
-      function stroke(a,b,dashes,weight,color){
-        g.beginPath();g.setLineDash(dashes);
-        for(let i=0;i<=160;i++){const v=mix(a,b,i/160);g.lineTo(at(v),curve(v))}
-        g.strokeStyle=color;g.lineWidth=weight;g.lineCap='round';g.stroke();g.setLineDash([])
-      }
-      g.save();
-      g.shadowColor='#191528bc';g.shadowBlur=4;g.shadowOffsetY=1;
-      stroke(.5,3.5,[],1.7,'#fff4d8');stroke(3.56,8.5,[.6,5.1],1.75,'#fff4d8');
-      g.font='italic 16px Georgia,serif';g.textAlign='center';g.fillStyle='#fff0ce';
-      g.fillText('Voice',at(2),h*.788);g.fillText('Silence',at(6),h*.788);
-      g.restore()
+    g.drawImage(scene,0,0,W,Q);
+    const glow = g.createRadialGradient(x,y,0,x,y,Q*.34);
+    glow.addColorStop(0,'#fff5beee');glow.addColorStop(.22,'#ffcd7f98');glow.addColorStop(1,'#ffae6a00');
+    g.fillStyle=glow;g.fillRect(0,0,W,Q);
+    g.save();g.beginPath();g.rect(0,0,W,level);g.clip();
+    g.beginPath();g.arc(x,y,Q*.026,0,2*Math.PI);g.fillStyle='#fff7cd';g.fill();g.restore();
+    const a=clamp((level+Q*.05-y)/(.08*Q));
+    g.fillStyle='#ffefb9';
+    for(let i=0;i<210;i++){
+      const v=i/210, z=level+v*v*Q*.26;
+      g.globalAlpha=a*(1-v)*.72;
+      g.fillRect(x+Math.sin(i*143+t*.001)*(7+v*24)-6,z,5+10*Math.sin(i*8+t*.002),.8);
     }
-    if(marker!==null){
-      // Catch the light in the water while the note moves across the lake.
-      g.save();
-      g.fillStyle='#ffedb0';
-      for(let i=1;i<=86;i++){
-        const v=i/86, phase=i*19+marker*3;
-        g.globalAlpha=.62*(1-v)*(.5+.5*Math.sin(phase));
-        g.fillRect(w/2+Math.sin(i*37+marker)*v*27-6,H+v*h*.178,5+8*Math.cos(phase),.9)
-      }
-      g.restore();
-      const x=at(marker),y=curve(marker),rad=options.shape?13:24;
-      const sheen=g.createRadialGradient(x,y,0,x,y,rad);
-      sheen.addColorStop(0,'#ffe7bcd9');sheen.addColorStop(.25,'#ffbe6c88');sheen.addColorStop(1,'#ffd99900');
-      g.fillStyle=sheen;g.fillRect(x-rad,y-rad,2*rad,2*rad);
-      g.fillStyle='#fff8cf';g.beginPath();g.arc(x,y,options.shape?4:3.7,0,Math.PI*2);g.fill();
-      for(let i=0;i<18;i++){const j=i/18;g.globalAlpha=.5*(1-j);g.fillRect(x+Math.cos(i*23+marker)*5-2,y+9+j*33,3+j*6,.95)}
-      g.globalAlpha=1
+    g.globalAlpha=1;
+  }
+  const x = u => W * X(u), y = b => Q * (1 - H - b * K);
+  function size() {
+    W = hero.clientWidth; Q = hero.clientHeight;
+    if (!W || !Q) return;
+    scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1850000 / (W * Q)));
+    const out = U ? cv : canvas;
+    out.width = Math.round(W * scale); out.height = Math.round(Q * scale);
+    if (!U) landscape();
+    const hy = Q * (1 - H), baseline = controls.offsetTop - Math.max(14, Q * .035);
+    // Fit the complete curve between the invitation and the controls, even on a narrow screen.
+    K = Math.min(.13, (baseline - hy - 26) / (Q * 1.4));
+    arc.replaceChildren(); arc.setAttribute('viewBox', `0 0 ${W} ${Q}`);
+    el(arc, 'line', { x1: 0, x2: W, y1: hy, y2: hy, stroke: '#ffe2b0', 'stroke-opacity': .58 });
+    guide = el(arc, 'g', { class: 'od-guide' });
+    el(guide, 'path', { d: line(x, y, .5, 3.5), fill: 'none', stroke: '#ffe9c6', 'stroke-opacity': .76, 'stroke-width': 1.35 });
+    el(guide, 'path', { d: line(x, y, 3.55, 8.5), fill: 'none', stroke: '#fff3d9', 'stroke-opacity': .89, 'stroke-width': 1.65, 'stroke-dasharray': '1 5.6', 'stroke-linecap': 'round' });
+    path = el(guide, 'path', { fill: 'none', stroke: '#fff2d0', 'stroke-width': 2.25, 'stroke-linecap': 'round' });
+    ls = [...SEC.slice(0, 4), 'breathe in'].map((c, i) => el(guide, 'text', { x: x(i < 4 ? i + 1 : 6.5), y: baseline, 'text-anchor': 'middle' }, c));
+    el(guide, 'text', { x: home.offsetLeft + 19, y: hy - 10 }, 'home');
+    sun = el(arc, 'circle', { class:'od-bead', r: 4.3, fill: '#fff6e0' });
+    render();
+  }
+  function frame(ms) {
+    const u = place, b = bend(u);
+    if (U) {
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniform2f(U.R, cv.width, cv.height);
+      gl.uniform1f(U.T, ms / 1000 % 4000);
+      gl.uniform1f(U.A, b);
+      gl.uniform1f(U.L, playing && u < 3.5 ? 1 : 0);
+      gl.uniform1f(U.X, X(u));
+      gl.uniform1f(U.H, H); gl.uniform1f(U.K, K);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    } else dawn2D(x(u), y(b), ms);
+    sun.setAttribute('cx', x(u)); sun.setAttribute('cy', y(b));
+    sun.setAttribute('opacity', b < .06 ? .98 : 0);
+    if (visible) {
+      path.setAttribute('d', playing ? line(x, y, .5, Math.min(u, 3.5), 60) : '');
+      ls.forEach((e, i) => {
+        const active = playing && Math.min(5, Math.floor(u + .5)) === i + 1;
+        e.classList.toggle('od-step',active);
+        e.setAttribute('fill-opacity', active ? 1 : playing ? .57 : i >= VOX ? .75 : .92);
+      });
     }
   }
-  function layout(){
-    if (width===canvas.clientWidth && height===canvas.clientHeight && canvas.width) return;
-    width=canvas.clientWidth;height=canvas.clientHeight;scale=Math.min(2,window.devicePixelRatio||1,3200/width);
-    if(!width||!height)return;
-    canvas.width=width*scale;canvas.height=height*scale;landscape();draw()
+  function render() {
+    guide.style.display = visible ? '' : 'none';
+    shape.setAttribute('aria-pressed',String(visible));
+    shape.textContent = visible ? 'Hide the shape' : 'Show the shape';
+    label.textContent = playing ? (quiet ? 'Stop · silence' : 'Stop') : ran ? 'Listen again' : 'Hear one OM';
+    home.setAttribute('aria-label', playing ? 'Stop this OM' : 'Hear an OM');
+    hear.classList.toggle('od-playing',playing);
+    home.classList.toggle('od-playing',playing);
+    frame(calm ? 0 : performance.now());
   }
-  function render(){
-    shape.setAttribute('aria-pressed',String(options.shape));
-    shape.textContent=options.shape?'Hide the shape':'Show the shape';
-    label.textContent=playing?(quiet?'Stop · silence':'Stop'):ran?'Listen again':'Hear one OM';
-    hear.classList.toggle('od-playing',playing);draw()
+  size();
+  new ResizeObserver(size).observe(hero);
+  document.fonts.ready.then(size);
+  new IntersectionObserver(e => seen = e[0].isIntersecting).observe(hero);
+  if (!calm) (function loop(ms) {
+    if (seen && ms - last > 30) { last = ms; frame(ms); }
+    requestAnimationFrame(loop);
+  })(0);
+  shape.onclick = () => { visible = !visible; render(); };
+  function finish(complete) {
+    playing = quiet = false; place = 3; ran = ran || !!complete;
+    info.textContent = complete ? 'OM complete.' : 'Stopped.';
+    render();
   }
-  layout();
-  new ResizeObserver(layout).observe(canvas);
-  shape.addEventListener('click',()=>{
-    options.shape=!options.shape; render();
-  });
-  function finish(complete){
-    playing=false;marker=null;quiet=false;ran=ran||!!complete;
-    info.textContent=complete?'OM complete.':'Stopped.';render()
-  }
-  hear.addEventListener('click',async()=>{
-    if(playing){seq++;hush();finish(false);return}
-    const turn=++seq;
-    playing=true;info.textContent='The voice begins.';render();
-    try{
+  function stop() { seq++; hush(); finish(false); }
+  home.onclick = hear.onclick = async () => {
+    if (playing) { stop(); return; }
+    const turn = ++seq;
+    playing = true; info.textContent = 'The voice begins.'; render();
+    try {
       await ac().resume();
-      if(turn!==seq)return;
-      await sing({kind:0,plan:[1,0,1,0],depth:8,T:11,on:u=>{
-        if(turn!==seq)return;
-        marker=calm?null:u;
-        if(u>=3.5&&!quiet){quiet=true;render();info.textContent='The voice has ended. The shape continues.'}
-        draw()
-      },done:complete=>{if(seq===turn)finish(complete)}})
-    }catch(e){if(seq!==turn)return;hush();finish(false);label.textContent='Retry audio';info.textContent='Unable to play. Check the connection and try again.'}
-  });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){seq++;hush();finish(false)}});
+      if (turn !== seq) return;
+      await sing({ kind:0, plan:[1,0,1,0], depth:8, T:11, on:u => {
+        if (turn !== seq) return;
+        place = clamp(u,.5,8.45);
+        if (u >= 3.5 && !quiet) {
+          quiet = true; render(); info.textContent = 'The voice has ended. The sun continues in silence.';
+        }
+        if (calm) frame(0);
+      }, done:complete => { if (seq === turn) finish(complete); } });
+    } catch (e) {
+      if (seq !== turn) return;
+      stop(); label.textContent = 'Retry audio'; info.textContent = 'Unable to play. Check the connection and try again.';
+    }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
 })();
 
 // ---- four kinds

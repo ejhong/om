@@ -158,11 +158,21 @@ footer .cr{font-size:16px;color:var(--ink)}
 .od-sea canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .od-sea h2{position:absolute;top:30.5%;transform:translateY(-50%);width:100%;padding:0 9px;font-size:clamp(27px,min(6vw,8.1svh),86px);line-height:1.07;color:inherit;letter-spacing:-.033em;margin:0;text-shadow:0 2px 16px #181a2e50}
 .od-sea h2 em{color:#ffe0b3;letter-spacing:-.025em}
+.od-arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.od-arc text{fill:#fff0d2;font:italic clamp(17px,1.5vw,23px) var(--serif);text-shadow:0 1px 5px #161026,0 0 12px #140c1fcc}
+.od-arc .od-guide{filter:drop-shadow(0 1px 1.6px #29112888)}
+.od-arc .od-step{fill:#fff8df;filter:drop-shadow(0 0 6px #ffe3ae);paint-order:stroke;stroke:#fff0cc44;stroke-width:.6px}
+.od-arc .od-bead{filter:drop-shadow(0 0 7px #ffbe7e)}
+.od-sea .od-home{position:absolute;left:max(28px,5%);top:60%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;justify-content:center}
+.od-home .od-dot{width:24px;height:24px;margin:0;box-shadow:0 0 0 1px #fff0ccab,0 2px 19px #a1281570}
+.od-sea .od-home.od-playing .od-dot:after{inset:8px}
+.od-hear::before{content:'';border:7px solid transparent;border-left:11px solid #ffe5bf;border-right:none;margin:0 1px 3px}
+.od-hear.od-playing::before{border:0;background:#ffe5bf;width:11px;height:11px}
 .od-control{position:absolute;bottom:4%;left:5vw;right:5vw;display:flex;align-items:center;justify-content:space-between;gap:5px}
 .od-sea button,.od-enter{display:inline-flex;align-items:center;gap:12px;font:400 clamp(17px,1.68vw,24px)/1.15 var(--serif);min-height:48px;color:inherit;white-space:nowrap}
 .od-sea :focus-visible{outline-color:#ffd99a}
 .od-dot{position:relative;display:block;width:23px;height:23px;border-radius:50%;background:#ca3621;box-shadow:0 0 0 1px #f09975,0 0 25px #f15a2c70;flex:none;margin-top:-4px}
-.od-hear:hover .od-dot{box-shadow:0 0 0 5px #ed6a4233,0 0 0 1px #f0ac83}
+.od-home:hover .od-dot{box-shadow:0 0 0 5px #ed6a4233,0 0 0 1px #f0ac83}
 .od-playing .od-dot:after{content:'';position:absolute;inset:7px;background:#fff0da;border-radius:1px}
 .od-sea .od-show,.od-enter{font-style:italic;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:#ffd99a66}
 .od-show:hover,.od-enter:hover{text-decoration-color:#ffd99a}
@@ -206,6 +216,7 @@ main figcaption{line-height:1.42}
 }
 @media(max-width:745px){
   .od-sea{height:clamp(450px,69svh,670px)}
+  .od-arc text{font-size:clamp(15px,4.5vw,19px)}
   .od-sea h2{font-size:clamp(27px,8.7vw,52px);top:31%}
   .od-sea button{gap:8px;font-size:clamp(15px,4.6vw,20px)}
   .od-dot{width:19px;height:19px;margin-top:-3px}
