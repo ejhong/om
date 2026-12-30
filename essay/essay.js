@@ -1,5 +1,5 @@
 'use strict';
-// OM Is the Algorithm: the contents, the voice, and the figures. Every red dot is a sound.
+// The Architecture of OM: the contents, the voice, and the figures. Every red dot is a sound.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ss = (x, a, b) => (x = clamp((x - a) / (b - a)), x * x * (3 - 2 * x));
