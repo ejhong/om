@@ -84,16 +84,11 @@ h2{font-size:38px;line-height:1.08;letter-spacing:-.014em}
 .en{font-size:19.5px;line-height:1.36}
 .lines .now{background:linear-gradient(90deg,#e3c68c1c,#e3c68c08 70%,#0000)}
 
-/* the next one */
-.next{padding:62px 0 0}
-.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.pics img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;font-size:15px;color:var(--low);width:var(--w)}
 
 @media (max-width:900px){
   :root{--w:min(100vw - 40px,(100svh - 80px)*16/9)}
   .cap{display:block;padding-top:14px}.cap div{text-align:left;margin-top:5px}
-  .pics{grid-template-columns:1fr 1fr;gap:9px}
   .lines li{grid-template-columns:17px minmax(0,1fr);gap:3px 16px;padding:13px 4px 14px;align-items:start}
   .lines .dot{grid-row:1/4;margin:5px 0 0}
   .who{line-height:1.3}
@@ -109,7 +104,6 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
   .short{right:6px;bottom:2px;font-size:13.5px;gap:7px}.short .dot{width:9px;height:9px}
   h2{font-size:32px}
   .cap p{font-size:18px}.cap .meta{font-size:16.5px}
-  .next{padding-top:44px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{animation:none!important;transition:none!important}}
 .program{display:flex;justify-content:center;align-items:baseline;gap:clamp(20px,4vw,80px);font-size:18px;padding:27px 0 0}
@@ -215,16 +209,6 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
     <li data-a="128.7" data-z="139.6"><button class="dot" aria-label="Hear Death say the word"></button><span class="who">Death</span><div><p class="sa" lang="sa">तत्ते पदं संग्रहेण ब्रवीम्योमित्येतत्</p><p class="tr" lang="sa-Latn">tat te padaṃ saṃgraheṇa bravīmy om ity etat</p></div><p class="en">Then I will tell you the word. It is Om.</p></li>
   </ol>
   </div>
-</section>
-
-<section class="next dim" id="inside-an-om">
-  <div class="pics">
-    <img src="inside-four-ways.jpg" width="1120" height="630" loading="lazy" alt="Deep under water, a stone stair, a shaft of light, a shoal of silver fish and a stair whose last steps are fish all climb to one bright place at the surface">
-    <img src="inside-held.jpg" width="1120" height="630" loading="lazy" alt="Dawn over a still sea. A great pale silk bag, closed and full of light, hangs just above its reflection. Far off, someone sits in a small boat with a lamp">
-    <img src="inside-light.jpg" width="1120" height="630" loading="lazy" alt="Under the sea at night, among countless dark silk bells, one is lit gold. Inside it a man on a patch of grass has opened his hands, and a small light drifts away from him">
-    <img src="inside-surface.jpg" width="1120" height="630" loading="lazy" alt="Half under water, half above: below, hundreds of glowing bells; above, a plain of ribbed temple towers against a pink dawn">
-  </div>
-  <div class="cap"><h2>Inside an OM</h2><div><p>Six minutes inside one word.</p><p class="meta">Still being made.</p></div></div>
 </section>
 </main>
 <footer class="dim">© 2026 Eugene Jhong. Made with AI (Midjourney, Seedance and ElevenLabs) and with code.</footer>
