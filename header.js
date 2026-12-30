@@ -41,7 +41,7 @@
     :host(:not([sky])) header{border-bottom:1px solid var(--line)}
     :host([sky]) header{height:86px}
     button,a{color:inherit;font:inherit;padding:0;background:none;border:0;cursor:pointer;text-decoration:none;touch-action:manipulation}
-    button,a:not(.record){display:inline-flex;justify-content:center;align-items:center;min-height:44px}
+    button,header a,cite a{display:inline-flex;justify-content:center;align-items:center;min-height:44px}
     :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .brand{justify-self:start;white-space:nowrap;gap:12px;line-height:1;letter-spacing:-.035em;font-size:clamp(22px,2vw,28px);padding-top:5px}
     .brand svg{width:30px;height:30px;margin:-5px 0 0;color:var(--accent);flex:none}
@@ -77,8 +77,9 @@
       .menu,a.direct{display:inline-flex;min-width:44px}
       .menu svg{width:22px;height:22px}
       .direct{font-size:17px;margin-right:5px}
-      nav{display:none;position:absolute;top:100%;inset-inline:0;background:var(--bar);padding:12px 24px 24px;box-shadow:0 22px 30px #0002}
-      nav a{display:flex;justify-content:flex-start;font-size:22px;height:55px}
+      nav{display:none;position:absolute;top:100%;inset-inline:0;background:var(--bar);padding:8px 24px 18px;box-shadow:0 22px 30px #0002;
+        max-height:calc(100dvh - 65px);overflow-y:auto;overscroll-behavior:contain}
+      nav a{display:flex;justify-content:flex-start;font-size:22px;min-height:56px}
       nav a+a{border-top:1px solid var(--line)}
       nav [aria-current]:after{width:6px;height:6px;left:auto;right:5px;bottom:calc(50% - 3px);transform:rotate(45deg)}
       :host([expanded]) nav{display:block}
