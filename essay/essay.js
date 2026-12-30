@@ -303,7 +303,7 @@ const dot = (p, x, y, label) => { const b = document.createElement('button'); b.
     try{
       await ac().resume();
       if(turn!==seq)return;
-      await sing({kind:0,plan:[1,0,1,0],T:11,on:u=>{
+      await sing({kind:0,plan:[1,0,1,0],depth:8,T:11,on:u=>{
         if(turn!==seq)return;
         marker=calm?null:u;
         if(u>=3.5&&!quiet){quiet=true;render();info.textContent='The voice has ended. The shape continues.'}
