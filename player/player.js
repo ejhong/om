@@ -243,12 +243,13 @@ all('[data-mode]').forEach(b=>b.onclick=()=>{
   if(trace!=null||(completed&&silent))halt()
   mode=b.dataset.mode;refresh();remember()
 })
-all('.op-families button').forEach((b,index)=>{
-  b.onclick=()=>revise(()=>{
-    const lane=editor()?selected():levels
-    const t=tones[index]
-    for(const l of lane)l.t=t
-  })
+const familyButtons=tones.map((t,i)=>{
+  const b=btn(iso('families'),names[i]+' · '+t)
+  plain(b,names[i])
+  plain(b,t,'small')
+  b.style.setProperty('--op-ochre',mix(DYE.day[t],'#291e11',.28))
+  b.onclick=()=>revise(()=>{for(const l of selected())l.t=t})
+  return b
 })
 all('[data-step]').forEach(b=>b.onclick=()=>revise(()=>{
   if(b.dataset.step==='1'&&levels.length<8){
@@ -347,11 +348,10 @@ function refresh(){
   iso('message').hidden=true
   dress(LOOK[Number(silent)])
   saveLabel()
-  const ty=editor()?pickedType():mixed()?null:levels[0].t
-  host.style.setProperty('--op-active',ty?mix(inks()[ty],dark()?inks().lit:'#291e11',dark()?.28:.25):inks().lit)
-  all('.op-families button').forEach((b,i)=>pressed(b,tones[i]===ty))
   displayPlay()
   if(editor()){
+    const ty=pickedType()
+    familyButtons.forEach((b,i)=>pressed(b,tones[i]===ty))
     const field=iso('scope')
     if(field.options.length!==levels.length+1){
       field.replaceChildren(new Option('All levels','-1'),...levels.map((_,i)=>new Option('Level '+(i+1),i)))

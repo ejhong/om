@@ -39,12 +39,12 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
-  <link rel="stylesheet" href="player/player.css">
+  <link rel="stylesheet" href="player/player.css?v=d0100646">
   <script defer src="om_presets.js"></script>
   <script defer src="om_audio_engine.js"></script>
   <script defer src="oms.js"></script>
   <script defer src="om_seal.js"></script>
-  <script defer src="player/player.js"></script>
+  <script defer src="player/player.js?v=62387fac"></script>
 </head>
 <body>
 <script src="header.js" data-dark></script>
@@ -67,12 +67,6 @@
           <span class="op-quarter" aria-hidden="true">A</span><span class="op-quarter" aria-hidden="true">U</span><span class="op-quarter" aria-hidden="true">M</span><span class="op-quarter" aria-hidden="true">N</span>
         </div>
       </div>
-      <div class="op-families" role="group" aria-label="OM family">
-        <button type="button" aria-pressed="true">Adapt</button>
-        <button type="button" aria-pressed="false">Body</button>
-        <button type="button" aria-pressed="false">Mind</button>
-        <button type="button" aria-pressed="false">Soul</button>
-      </div>
       <div class="op-transport">
         <label class="op-choice"><span class="op-style">Sung</span><select aria-label="Voice or silence" class="op-sound"><option value="sung">Sung</option><option value="silent">Silent</option></select></label>
         <button type="button" class="op-play"><span class="op-vermilion" aria-hidden="true"></span><span class="op-verb">Play one OM</span></button>
@@ -89,6 +83,7 @@
         <label class="op-choice op-target"><span>All levels</span><select class="op-scope" aria-label="Which levels to change"></select></label>
         <div class="op-depth"><label for="op-layers">Depth</label><button type="button" aria-label="Remove innermost level" data-step="-1">−</button><output id="op-layers">8</output><button type="button" aria-label="Add an inner level" data-step="1">+</button></div>
       </div>
+      <div class="op-families" role="group" aria-label="OM family"></div>
       <div class="op-notes" aria-label="Note to edit" role="group"></div>
       <div class="op-timbre">
         <span class="op-way-label">Path of A</span>
