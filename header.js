@@ -12,7 +12,7 @@
   // Also refresh cached icons on generated Codex pages that share this header.
   for (const icon of document.head.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]')) {
     const url = new URL(icon.href);
-    url.searchParams.set('v', 'dawn');
+    url.searchParams.set('v', 'gold');
     icon.href = url.href;
   }
   const clean = url => url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '');
@@ -31,10 +31,10 @@
   };
   shadow.innerHTML = `<style>
     :host{all:initial;display:block;flex:none;isolation:isolate;position:relative;z-index:10;
-      --bar:#faf7f0;--ink:#2b241d;--quiet:#644f3e;--accent:#974027;--line:#61442133;
+      --bar:#faf7f0;--ink:#2b241d;--quiet:#644f3e;--accent:#974027;--mark:#996437;--line:#61442133;
       --serif:'Sorts Mill Goudy','Iowan Old Style',Baskerville,Georgia,serif;
       color:var(--ink);background:var(--bar);font:400 18px/1.2 var(--serif);-webkit-font-smoothing:antialiased}
-    :host([dark]),:host([sky]){--bar:#101014;--ink:#fff2db;--quiet:#d5c7b2;--accent:#efc389;--line:#eec28d35}
+    :host([dark]),:host([sky]){--bar:#101014;--ink:#fff2db;--quiet:#d5c7b2;--accent:#efc389;--mark:#efc389;--line:#eec28d35}
     :host([sky]){background:transparent;position:absolute;inset:0 0 auto}
     *{box-sizing:border-box}
     header{height:76px;margin:auto;max-width:1680px;padding:0 clamp(24px,5vw,82px);display:grid;align-items:center;grid-template-columns:1fr auto 1fr;column-gap:18px}
@@ -44,7 +44,7 @@
     button,header a,cite a{display:inline-flex;justify-content:center;align-items:center;min-height:44px}
     :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .brand{justify-self:start;white-space:nowrap;gap:12px;line-height:1;letter-spacing:-.035em;font-size:clamp(22px,2vw,28px);padding-top:5px}
-    .brand svg{width:30px;height:30px;margin:-5px 0 0;color:var(--accent);flex:none}
+    .brand svg{width:30px;height:30px;margin:-5px 0 0;color:var(--mark);flex:none}
     nav{display:flex;gap:clamp(23px,3vw,49px)}
     nav a,.direct{position:relative;padding-top:5px;color:var(--quiet);font-size:clamp(17px,1.4vw,20px)}
     nav a:hover,.invocation:hover,.direct:hover{color:var(--accent)}
@@ -90,7 +90,7 @@
     @media print{:host{display:none}}
   </style>`;
   const brand = anchor(title, './', 'brand');
-  brand.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".95"><path d="M5.5 5.5h19v19h-19Z M15 1.6 28.4 15 15 28.4 1.6 15Z"/><circle cx="15" cy="15" r="6.65"/><path d="M15 5.5 24.5 15 15 24.5 5.5 15Z"/></g><circle fill="currentColor" cx="15" cy="15" r="2.1"/></svg>`);
+  brand.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 30 30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width=".95" d="M5.5 5.5h19v19h-19Z M15 1.6 28.4 15 15 28.4 1.6 15Z"/><g fill="currentColor" transform="rotate(-39.5 15 15)"><path fill-rule="evenodd" d="M7.1 15a3.95 3.95 0 0 1 7.9 0a3.95 3.95 0 0 0 7.9 0a7.9 7.9 0 0 1 -15.8 0ZM9.7 15a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0Z"/><circle cx="18.95" cy="15" r="1.35"/><circle cx="15" cy="15" r="7.9" fill="none" stroke="currentColor" stroke-width="0.9"/></g></svg>`);
   const list = document.createElement('nav');
   list.id = 'pages';
   list.setAttribute('aria-label', 'The OM Project');
