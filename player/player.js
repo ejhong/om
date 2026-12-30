@@ -31,6 +31,7 @@ const locationOM=()=>{
   try{return omRead(decodeURIComponent(location.hash.slice(1)))}catch{return null}
 }
 const search=new URLSearchParams(location.search)
+if(search.get('mode')==='compose')mode='compose'
 const seconds=Number(search.get('seconds'))
 if([3,6,11,12,24].includes(seconds))duration=seconds
 silent=search.get('silent')==='1'
@@ -46,6 +47,8 @@ function remember(){
   else url.searchParams.set('seconds',duration)
   if(silent)url.searchParams.set('silent','1')
   else url.searchParams.delete('silent')
+  if(editor())url.searchParams.set('mode','compose')
+  else url.searchParams.delete('mode')
   url.hash=omSpell(levels)
   if(location.href!==url.href)history.replaceState(null,'',url)
 }
@@ -61,6 +64,7 @@ function openOM(lv,play=false){
   if(play)toggle()
 }
 function revise(action){
+  if(walking)release()
   const before={om:omSpell(levels),scope,focus}
   action()
   if(before.om!==omSpell(levels)){
@@ -126,6 +130,7 @@ function synthStart(){
 }
 function release(){
   serial++
+  if(walking){cancelAnimationFrame(guideFrame);walking=null;drawWalk()}
   const old=session
   if(!old)return
   session=null
@@ -148,9 +153,9 @@ function warn(text){
   iso('message').textContent=text
   iso('message').hidden=false
 }
-async function sound(note=null){
+async function sound(note=null,guide=null){
   release()
-  const token=serial, notes=note?[note]:ns, seconds=note ? .55 : duration
+  const token=serial, notes=note?[note]:ns, seconds=guide?.length??(note ? .55 : duration)
   let buffers
   try{
     if(iso('voice').value==='voice'){
@@ -171,14 +176,20 @@ async function sound(note=null){
       t.out=ctx.createGain()
       t.out.connect(master)
       if(iso('room').value==='room')t.out.connect(room)
-      t.nodes=scheduleVoice(ctx,t.out,null,buffers,seconds,t.start,note?()=>note.trj:undefined)
+      const bend=guide?u=>note.trj+guide.pitch((u+.5)*seconds)/OM.tune:note?()=>note.trj:undefined
+      t.nodes=scheduleVoice(ctx,t.out,null,buffers,seconds,t.start,bend)
     }else{
       volume()
-      notes.forEach((m,i)=>{
+      if(guide)guide.steps.forEach(step=>{
+        const f=note.frequency*2**(step.pitch/12)
+        t.synth.push(playNoteScheduled({...note,startFrequency:f,endFrequency:f},step.seconds,t.start+step.time,12))
+      })
+      else notes.forEach((m,i)=>{
         if(!m.silent)t.synth.push(playNoteScheduled(m,note?seconds:(times[i+1]-times[i])*seconds,t.start+(note?0:times[i]*seconds),12))
       })
     }
-    if(note)setTimeout(()=>{if(t===session)release()},1100)
+    if(guide)follow(guide,t)
+    if(note)setTimeout(()=>{if(t===session)release()},(seconds+.56)*1000)
     return t
   }catch(err){
     if(serial!==token)return
@@ -241,6 +252,7 @@ iso('time').onchange=e=>{halt();duration=Number(e.target.value);completed=false;
 all('[data-mode]').forEach(b=>b.onclick=()=>{
   if(mode===b.dataset.mode)return
   if(trace!=null||(completed&&silent))halt()
+  if(walking)release()
   mode=b.dataset.mode;refresh();remember()
 })
 const familyButtons=tones.map((t,i)=>{
@@ -264,7 +276,9 @@ all('[data-step]').forEach(b=>b.onclick=()=>revise(()=>{
 iso('scope').onchange=e=>{scope=Number(e.target.value);refresh();remember()}
 iso('vibrato').onchange=e=>{
   revise(()=>selected().forEach(l=>l.c[focus]=(l.c[focus]&6)+Number(e.target.checked)))
-  hear(focus,scope)
+  const path=uniform(l=>l.c[focus]>>1)
+  if(path!=null)demonstrate(path)
+  else hear(focus,scope)
 }
 iso('open').onclick=()=>{
   expanded=!expanded;refresh()
@@ -276,14 +290,100 @@ const noteButtons=Array.from(letters,(l,i)=>{
   b.onclick=()=>selectNote(i,scope)
   return b
 })
-const pathButtons=ways.map((name,i)=>{
-  const b=btn(iso('ways'),name)
+// Each demonstration follows the essay's tempo. Only a single construction key
+// uses these slowed steps. The OM itself is still one unmodified engine score.
+let guideFrame=0,walking=null
+function climbGuide(way){
+  let length=0
+  const steps=omClimb(way).map(([pitch,seconds,heavy])=>{
+    const step={time:length,pitch,seconds,heavy}
+    length+=seconds
+    return step
+  })
+  function position(t){
+    const i=Math.max(0,steps.findLastIndex(s=>s.time<=t)),s=steps[i]
+    return [i,clamp((t-s.time)/(s.heavy?.05:.016))]
+  }
+  return {way,steps,length,position,pitch(t){
+    const [i,q]=position(t),prev=steps[Math.max(0,i-1)].pitch
+    return prev+(steps[i].pitch-prev)*q
+  }}
+}
+function demonstrate(i){
+  if(active)return
+  const note=ns[focus*levels.length+Math.max(0,scope)]
+  const guide=climbGuide(i)
+  if(quiet()||note.silent){
+    release()
+    if(!media.matches)follow(guide,{start:performance.now()/1000,now:()=>performance.now()/1000})
+  }else sound(note,guide)
+}
+function follow(guide,clock){
+  walking={guide,clock}
+  const update=()=>{
+    if(!walking)return
+    if(clock.now()-clock.start>=guide.length+.24)walking=null
+    drawWalk()
+    if(walking)guideFrame=requestAnimationFrame(update)
+  }
+  update()
+}
+function drawWalk(){
+  if(!editor())return
+  const [g,w,h]=surface(iso('walk'))
+  if(!w)return
+  const ink=DYE.day[current().t],selectedWay=uniform(l=>l.c[focus]>>1)
+  const y=p=>10-(h-20)*p/24
+  for(const semis of [0,-12,-24]){
+    g.strokeStyle=semis?'#c9bba690':rgba(ink,.52);g.lineWidth=.75
+    g.beginPath();g.moveTo(0,y(semis));g.lineTo(w,y(semis));g.stroke()
+  }
+  for(let i=0;i<4;i++){
+    const p=walking?.guide.way===i?walking:null,guide=p?.guide||climbGuide(i)
+    const steps=guide.steps,last=steps.length-1
+    const x=j=>(i+(last?.13+.74*j/last:.5))*w/4
+    const now=p?p.clock.now()-p.clock.start:0
+    const [at,q]=guide.position(now)
+    const tint=i===selectedWay?ink:'#514236'
+    const line=(end,c,thickness)=>{
+      g.strokeStyle=c;g.lineWidth=thickness;g.lineJoin='round';g.lineCap='round'
+      g.beginPath();g.moveTo(x(0),y(steps[0].pitch))
+      for(let j=1;j<=end;j++){
+        const m=(x(j-1)+x(j))/2,v=y(steps[j].pitch)
+        if(steps[j-1].heavy){g.lineTo(m,y(steps[j-1].pitch));g.lineTo(m,v);g.lineTo(x(j),v)}
+        else g.quadraticCurveTo(m,v-5,x(j),v)
+      }
+      g.stroke()
+    }
+    const heavy=steps.findIndex(s=>!s.heavy)
+    if(heavy>0){
+      const gradient=g.createLinearGradient(x(0),y(steps[0].pitch),x(0)+(x(heavy)-x(0))*.38,y(steps[0].pitch)+22)
+      gradient.addColorStop(0,rgba(tint,.45));gradient.addColorStop(1,rgba(tint,0))
+      line(heavy,'transparent',1)
+      g.lineTo(x(heavy),h);g.lineTo(x(0),h);g.closePath()
+      g.fillStyle=gradient;g.fill()
+    }
+    line(last,rgba(tint,p?.3:.77),1.2)
+    for(let j=heavy;j<last;j++)bead(g,x(j),y(steps[j].pitch),1.6,tint)
+    bead(g,x(last),y(0),3.4,tint)
+    if(p){
+      line(media.matches?last:at,ink,1.9)
+      const j=Math.max(0,at-1)
+      const dx=media.matches?x(last):x(j)+(x(at)-x(j))*q,dy=media.matches?y(0):y(guide.pitch(now))
+      bead(g,dx,dy,5.3,ink,6);bead(g,dx,dy,2.7,'#ffebba')
+    }
+  }
+}
+const pathButtons=Array.from({length:8},(_,j)=>{
+  const i=j%4,vib=j>=4
+  const b=btn(iso('ways'),ways[i]+(vib?' with vibrato':', steady'))
   const cv=plain(b,'','canvas')
   cv.setAttribute('aria-hidden','true')
-  plain(b,name)
+  if(!vib)plain(b,ways[i])
   b.onclick=()=>{
-    revise(()=>selected().forEach(l=>l.c[focus]=2*i+(l.c[focus]&1)))
-    hear(focus,scope)
+    halt()
+    revise(()=>selected().forEach(l=>l.c[focus]=2*i+Number(vib)))
+    demonstrate(i)
   }
   return b
 })
@@ -300,7 +400,7 @@ iso('surface').onclick=e=>{
   if(Math.hypot(X,Y)<19)return toggle()
   const cross=(a,b)=>a[0]*b[1]-a[1]*b[0]
   for(let d=0;d<levels.length;d++)for(let k=0;k<4;k++){
-    const [c,a,b]=corner(0,0,r.width*.622,k,d)
+    const [c,a,b]=corner(0,0,sealSide(r.width),k,d)
     const u=[a[0]-c[0],a[1]-c[1]],v=[b[0]-c[0],b[1]-c[1]],p=[X-c[0],Y-c[1]]
     const x=cross(p,v)/cross(u,v),y=cross(u,p)/cross(u,v)
     if(x>=0&&y>=0&&x+y<=1.00001)return selectNote(k,d)
@@ -342,6 +442,8 @@ function refresh(){
   host.classList.toggle('op-compose',editor())
   all('[data-mode]').forEach(b=>pressed(b,mode===b.dataset.mode))
   iso('edit').hidden=!editor()
+  const labels=editor()?['+A','−U','−M','+N','return']:['A','U','M','N','breathe in']
+  all('.op-score-leg span').forEach((el,j)=>{el.textContent=labels[j]})
   one('#op-full').hidden=!(editor()&&expanded)
   iso('time').value=duration
   iso('sound').value=quiet()?'silent':'sung'
@@ -365,9 +467,11 @@ function refresh(){
     iso('way-label').textContent=focus===3?'N · silent singing':'Path of '+letters[focus]
     iso('vibrato').checked=vib===1;iso('vibrato').indeterminate=vib==null
     pathButtons.forEach((b,i)=>{
-      pressed(b,i===way)
-      glyph(b.firstChild,ty||current().t,2*i+(vib||0))
+      const digit=i%4*2+(i>=4?1:0)
+      pressed(b,i%4===way&&vib===Number(i>=4))
+      glyph(b.firstChild,ty||current().t,digit)
     })
+    drawWalk()
     iso('undo').disabled=!draft.length
     iso('open').setAttribute('aria-expanded',String(expanded))
     one('.op-open span').textContent=expanded?'−':'+'
@@ -419,7 +523,7 @@ function plate(w,ratio,ink){
   brass=dark()?'#eac084':'#996437'
   sun=dark()?'#ffd79a':'#c4762b'
   ivory=dark()?'#fff6de':'#7c2e1c'
-  const key=[w,ratio,ink].join('-')
+  const key=[w,ratio,ink,levels.length].join('-')
   if(cacheKey===key)return
   cacheKey=key
   etching.width=etching.height=Math.round(w*ratio)
@@ -439,14 +543,19 @@ function plate(w,ratio,ink){
     const p=ray(.22,a)
     circle(g,...p,.22*w,rgba(brass,.14),.52)
     circle(g,...p,.219*w,rgba(ivory,.11),.37,a+1.6,a+3.9)
-    segment(ray(.438,a),ray(.484,a),rgba(brass,.84),.8)
-    const [x,y]=ray(.462,a)
-    g.save();g.translate(x,y);g.rotate(a+Math.PI/4)
-    g.fillStyle=rgba(brass,.95);g.fillRect(-1.6,-1.6,3.2,3.2);g.restore()
+    if(i%2){
+      const [x,y]=ray(.433,a)
+      g.save();g.translate(x,y);g.rotate(a+Math.PI/4)
+      g.strokeStyle=rgba(brass,.67);g.lineWidth=.8;g.strokeRect(-1.75,-1.75,3.5,3.5);g.restore()
+    }
   }
-  for(let i=0;i<192;i++){
-    const a=turn*i/192
-    segment(ray(i%6===0?.444:.452,a),ray(.46,a),rgba(sun,i%6===0?.65:.31),i%6===0?.8:.55)
+  // Each outward note is met again in reverse. A mark sits at its exact onset.
+  for(let i=0;i<ns.length/2;i++){
+    const a=ringAngle(times[i]), sung=!ns[i].silent
+    const d=i%levels.length
+    const out=.485-d*.0021
+    segment(ray(.452,a),ray(out,a),rgba(sung?sun:brass,sung?.92:.43),d<3?1.16:.88)
+    bead(g,...ray(out,a),d<3?1.46:.72,rgba(sung?ivory:brass,sung?.95:.45))
   }
   for(let i=0;i<1650;i++){
     const r=Math.sqrt(random())*.479,a=random()*turn
@@ -458,33 +567,33 @@ function plate(w,ratio,ink){
     bead(g,...ray(.322,a),.43,rgba(brass,.34))
   }
 }
+// Start at nine. The first half draws clockwise, the other half retraces it.
+const ringAngle=t=>Math.PI+turn*2*Math.min(t,1-t)
+const sealSide=w=>Math.max(w*.69,Math.min(w*.896,412))
 function drawMandala(){
   const [g,w,h,r]=surface(iso('seal'))
   if(w<1)return
   const m=w/2,t=active?.value??trace??(completed&&silent?1:-1),n=levels.length,ink=inks()[levels[0].t]
-  const angle=turn*(t-.25)
   plate(w,r,ink)
   g.drawImage(etching,0,0,w,w)
-  if(t>=0){
-    circle(g,m,m,w*.462,rgba(t<.375?sun:ivory,.88),1.05,-turn/4,angle)
-    bead(g,m+w*.462*Math.cos(angle),m+w*.462*Math.sin(angle),2.5,ivory,7)
-  }
-  const S=w*.622
+  const S=sealSide(w)
   const power=(ix,until)=>t<times[ix]?0:t<times[ix+1]?1:Math.exp((times[ix+1]-t)*until)
   for(let d=0;d<n;d++){
     const level=levels[d]
     for(let k=0;k<4;k++){
       const a=k*n+d,b=(8-k)*n-1-d
+      if(t>=0&&t<times[a])continue
       const lit=t<0?0:completed&&silent ? .21 : Math.max(power(a,27),power(b,27)*.76)
       const hot=t<0&&editor()&&focus===k&&(scope===-1||scope===d)
       const c=level.c[k],chosen=corner(m,m,S,k,d)
       const glow=hot?.73:clamp(lit+.08)
       const flip=t>=times[b],progress=clamp((t-times[b])/(times[b+1]-times[b]))
-      const amount=media.matches||!flip?1:.2+.8*Math.abs(Math.cos(progress*Math.PI))
+      const opening=t<0?1:clamp((t-times[a])/Math.min(.23/duration,.7*(times[a+1]-times[a])))
+      const amount=media.matches?1:flip?.2+.8*Math.abs(Math.cos(progress*Math.PI)):Math.sin(opening*Math.PI/2)
       const digit=flip&&progress>.5?c^3:c
       const ph=media.matches||!active?0:clamp((t-times[flip?b:a])/(times[(flip?b:a)+1]-times[flip?b:a]))*Math.ceil(duration*VOICE.vbr.hz*(times[a+1]-times[a]))
       g.save()
-      g.globalAlpha=completed&&silent?1:t>=0?(t<times[a]?.30:t>=times[b+1]?.44:1):editor()&&!hot&&scope>=0&&scope!==d ? .55 : 1
+      g.globalAlpha=completed&&silent?1:t>=0?(t>=times[b+1]?.44:1):editor()&&!hot&&scope>=0&&scope!==d ? .55 : 1
       petal(g,...chosen,digit,level.t,{night:dark(),open:amount,lit:glow,gap:w*.0021,ph})
       if(lit>.1||hot){
         g.globalAlpha=hot?.95:.8*lit
@@ -494,6 +603,15 @@ function drawMandala(){
       g.restore()
     }
   }
+  if(t>=0){
+    const a=ringAngle(t),R=w*.462,x=m+R*Math.cos(a),y=m+R*Math.sin(a)
+    if(t>0&&t<1){
+      circle(g,m,m,R,rgba(dark()?'#241912':'#fff7ef',.6),3,Math.PI,a)
+      circle(g,m,m,R,rgba(t<.375?sun:ivory,.98),1.45,Math.PI,a)
+    }
+    bead(g,x,y,5.3,dark()?'#674327':'#ffebbf',12)
+    bead(g,x,y,3.35,ivory,9)
+  }
   const intensity=t<0||media.matches?1:.45+.58*Math.sin(Math.PI*t*1.5+.9)**2
   glowAt(g,m,m,w*.117,[[0,rgba(ivory,.37*intensity)],[.42,rgba(ink,.14*intensity)],[1,rgba(ink,0)]])
   const radius=clamp(w*.016,3.7,6.3)
@@ -502,35 +620,67 @@ function drawMandala(){
   bead(g,m,m,radius*.65*intensity,ivory)
 }
 function drawCurve(){
-  const [g,w,h]=surface(iso('curve'))
+  const [g,w,h]=surface(line)
   if(!w)return
-  const night=false,D=DYE.day,fg='#392e24'
-  const at=s=>[4+s*(w-8),h*.5-curve(s)*h*.52]
-  g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.strokeStyle=rgba(fg,.23);g.lineWidth=.6;g.stroke()
-  ns.forEach((note,i)=>{
-    const k=letters.indexOf(note.section),d=note.d||0,c=levels[d].c[k],b=note.back
-    const [x,y]=at(times[i]),[x1,y1]=at(times[i+1])
-    const mx=(x+x1)/2,my=(y+y1)/2,r=Math.min((x1-x)*.5,10,b?h-my:my)
-    if(r<.65)return
-    const a=[mx-r,my],z=[mx+r,my]
-    g.globalAlpha=note.silent?.52:1
-    petal(g,[mx,my+(b?r:-r)],b?z:a,b?a:z,b?c^3:c,note.type,{night,gap:.1,lit:night?.48:0})
-  })
-  for(const [a,b] of [[0,3/8],[3/8,1]]){
-    g.globalAlpha=a?.7:1;g.setLineDash(a?[3,3]:[]);g.beginPath()
-    for(let i=0;i<=200;i++)g.lineTo(...at(a+(b-a)*i/200))
-    g.lineWidth=1.05;g.strokeStyle=fg;g.stroke()
-  }
-  g.globalAlpha=1;g.setLineDash([])
+  const night=dark(),D=inks(),fg=night?'#ffdfaa':'#6f341f',home=night?'#d6af76':'#a65836'
   const place=active?.value??trace
-  if(place!=null)bead(g,...at(place),3.5,D[levels[0].t])
+  const at=s=>[6+s*(w-12),h*.5-curve(s)*h*.517]
+  g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.strokeStyle=rgba(home,night?.39:.44);g.lineWidth=.75;g.stroke()
+  const draw=(a,b,color,width)=>{
+    g.beginPath()
+    for(let i=0;i<=160;i++)g.lineTo(...at(a+(b-a)*i/160))
+    g.lineWidth=width;g.strokeStyle=color;g.stroke()
+  }
+  g.lineCap='round'
+  if(!editor()){
+    // The light gathers along the sounded side of the same horizon as the essay.
+    const [x,y]=at(5/16)
+    glowAt(g,x,y,h*.74,[[0,rgba(sun,night?.126:.16)],[.58,rgba(sun,.035)],[1,rgba(sun,0)]])
+  }else{
+    ns.forEach((note,i)=>{
+      const k=letters.indexOf(note.section),d=note.d||0,c=levels[d].c[k],b=note.back
+      const [x]=at(times[i]),[x1]=at(times[i+1]),s=(times[i]+times[i+1])/2
+      const [mx,my]=at(s),r=Math.min((x1-x)*.49,11,b?h-my:my)
+      if(r<.75)return
+      g.save();g.translate(mx,my)
+      const rot=Math.atan2(at(s+.0007)[1]-at(s-.0007)[1],(w-12)*.0014)
+      g.rotate(rot)
+      g.globalAlpha=note.silent?.66:1
+      const a=[-r,0],z=[r,0]
+      petal(g,[0,b?r:-r],b?z:a,b?a:z,b?c^3:c,note.type,{night,gap:0,lit:night?.4:0})
+      g.restore()
+    })
+  }
+  draw(0,3/8,rgba(fg,.92),1.45)
+  g.setLineDash([.48,4.16])
+  draw(3/8,1,rgba(fg,night?.87:.8),1.54)
+  g.setLineDash([])
+  if(place!=null){
+    g.save()
+    if(night){g.shadowColor='#ffc688';g.shadowBlur=9}
+    draw(0,Math.min(place,.375),ivory,1.88)
+    if(place>.375){g.setLineDash([.48,4.16]);draw(.375,place,ivory,2.04)}
+    g.restore()
+  }
+  for(let j=0;j<8;j++){
+    const [x,y]=at((j+.5)/8)
+    if(j<3)bead(g,x,y,2.55,ivory,night?4:0)
+    else {bead(g,x,y,2.68,night?'#221c1c':'#faf5e9');circle(g,x,y,2.34,fg,1.02)}
+  }
+  if(place!=null){
+    const [x,y]=at(place)
+    glowAt(g,x,y,20,[[0,rgba(sun,.67)],[1,rgba(sun,0)]])
+    bead(g,x,y,5,D[levels[0].t],9)
+    bead(g,x,y,3.4,ivory)
+  }
   const percent=String(Math.round((place??0)*100))
   if(line.getAttribute('aria-valuenow')!==percent)line.setAttribute('aria-valuenow',percent)
 }
+
 function paint(){
   if(!ns.length)return
   drawMandala()
-  if(editor())drawCurve()
+  drawCurve()
 }
 // The library keeps the same local entry format as the original player.
 function collection(){
@@ -620,16 +770,23 @@ function card(list,o,name,note){
 function drawShelf(){
   for(const cv of all('.op-card canvas')){
     const [g,w]=surface(cv)
-    seal(g,w/2,w/2,w-1,omRead(cv.dataset.om),{night:false,gap:.55})
+    const lv=omRead(cv.dataset.om)
+    glowAt(g,w/2,w/2,w*.54,[[0,rgba(DYE.night[lv[0].t],.19)],[1,rgba(DYE.night[lv[0].t],0)]])
+    seal(g,w/2,w/2,w-2,lv,{night:true,gap:.55})
+    bead(g,w/2,w/2,2.2,'#ffe9ba',9)
   }
 }
 function shelf(){
   const mine=saved(),stock=iso('stock'),own=iso('saved'),index=iso('index')
   stock.replaceChildren();own.replaceChildren();index.replaceChildren()
+  iso('count').textContent=OMS.length+' of '+(BigInt(tones.length*8**4)**BigInt(DEEP)).toLocaleString('en-US')
   iso('mine').hidden=!mine.length
+  // Keep the eight in score order across all screen widths.
+  for(const o of OMS.slice(0,8)){
+    const first=omRead(o.om)[0]
+    card(stock,o,names[tones.indexOf(first.t)],first.t+' · '+(first.c[0]&1?'Vibrato':'Steady'))
+  }
   tones.forEach((t,i)=>{
-    card(stock,OMS[i],names[i],t)
-    card(stock,OMS[i+4],names[i],'Vibrato')
     const line=plain(index,'','p')
     plain(line,names[i]+' · ','b')
     FOR[t].forEach((purpose,j)=>{
@@ -739,6 +896,7 @@ texture()
 replaceLevels(locationOM()||levels)
 refresh()
 new ResizeObserver(paint).observe(iso('sky'))
-new ResizeObserver(()=>{if(editor())drawCurve()}).observe(iso('curve'))
+new ResizeObserver(drawCurve).observe(iso('curve'))
+new ResizeObserver(()=>{if(editor())refresh()}).observe(iso('walk'))
 window.addEventListener('resize',()=>{if(iso('library').open)drawShelf()})
 })()

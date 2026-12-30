@@ -98,3 +98,16 @@ const cloth = (() => {
     g.restore();
   };
 })();
+
+// Loaded as a module on the essay so the ink drawings can use the player's own glyphs.
+if (typeof document !== 'undefined') {
+  // Let the address define both the picture and the performance.
+  for (const cv of document.querySelectorAll('canvas[data-mixed]')) {
+    const lv = cv.closest('a').hash.slice(1).split('.').map(word => ({ t: word.slice(0, 4), c: Array.from(word.slice(4), Number) }));
+    seal(cv.getContext('2d'), cv.width / 2, cv.height / 2, cv.width - 6, lv, { gap: 2.8 });
+  }
+  for (const cv of document.querySelectorAll('canvas[data-petal]')) {
+    const g = cv.getContext('2d'), w = cv.width, h = cv.height;
+    petal(g, [w / 2, 0], [0, h], [w, h], Number(cv.dataset.petal), 'smad', { gap: 0 });
+  }
+}

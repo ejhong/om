@@ -140,11 +140,7 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
   breath(t, 4 * D, 4 * D);  // the way back's, one breath
   roll(t);
 }
-const MAJ = [0, 2, 4, 5, 7, 9, 11, 12];
-function climb(w) {  // a way home as steps: semitones from home, seconds, whether it's heavy
-  const lt = (b, d) => MAJ.slice(0, -1).map(s => [b + s, d, 0]), hv = (b, d) => MAJ.slice(0, -1).map(s => [b + s, d, 1]);
-  return [...[[], lt(-12, .085), hv(-12, .27), [...hv(-24, .22), ...lt(-12, .085)]][w], [0, 1.7, 0]];
-}
+const climb = omClimb;
 async function walk(w, on, done) {
   const st = climb(w), ts = [], T = st.reduce((x, s) => (ts.push(x), x + s[1]), 0), t = start(T + .3, x => on(x, ts, st), done), [p, o] = await Promise.all([load('smad'), load('nndl')]);
   if (snd.now !== t) return;
@@ -197,53 +193,89 @@ float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
 vec3 sky(vec2 p,float d){
- float y=max(0.,(p.y-H)/(1.-H));
- vec3 zen=mix(vec3(.022,.036,.101),vec3(.033,.068,.154),d);
- vec3 mid=mix(vec3(.108,.095,.238),vec3(.151,.186,.348),d);
- vec3 hor=mix(vec3(.48,.22,.245),vec3(1.93,.82,.46),d);
- vec3 c=mix(hor,mid,smoothstep(0.,.488,y));c=mix(c,zen,smoothstep(.33,1.,y));
- float cl=fb(vec2(p.x*R.x/R.y*1.7+T*.006,p.y*9.));
- c+=vec3(.105,.054,.039)*(cl-.43)*(1.-smoothstep(.1,.76,y));
- vec2 field=floor(p*R/1.75);
- float seed=h1(field);
- float star=step(.9983,seed)*smoothstep(.38,.9,y)*(.67+.33*sin(T*1.3+seed*9200.));
- c+=star*vec3(.76,.81,.98)*(.19+.67*h1(field+5.))*(1.-.33*d);
- float dx=(p.x-X)*R.x/R.y;
- float r=length(vec2(dx,p.y-(H+A*K)));
- float up=smoothstep(-.9,.2,A);
- vec2 g=vec2(dx,p.y-max(H+A*K,H-.015));
- float gr=length(g*vec2(.74,1.1));
- c+=vec3(1.,.51,.16)*exp(-gr*6.)*mix(.23,1.,up);
- c+=vec3(1.,.62,.27)*exp(-gr*14.)*mix(.10,1.06,up);
- // Four distances of mountain, seen across an open valley.
- if(y<.245){
+ float y=max(0.,(p.y-H)/(1.-H)),aspect=R.x/R.y;
+ float dx=(p.x-X)*aspect;
+ float high=H+A*K,r=length(vec2(dx,p.y-high));
+ float up=smoothstep(-.93,.22,A);
+ vec2 g=vec2(dx,p.y-max(high,H-.014));
+ float gr=length(g*vec2(.79,1.1));
+ // Deep blue to old rose. The high, translucent clouds catch the sun first.
+ vec3 zen=mix(vec3(.014,.020,.075),vec3(.027,.045,.125),d);
+ vec3 mid=mix(vec3(.098,.070,.171),vec3(.165,.182,.34),d);
+ vec3 hor=mix(vec3(.49,.173,.207),vec3(2.12,.91,.49),d);
+ vec3 c=mix(hor,mid,smoothstep(-.04,.48,y));c=mix(c,zen,smoothstep(.29,.94,y));
+ vec2 flow=vec2(p.x*aspect*.88+T*.0019,y*10.5);
+ float vapour=fb(flow*vec2(1.22,.55));
+ float veil=fb(flow*vec2(2.,3.12)+vec2(0.,vapour*3.2));
+ float wisps=pow(smoothstep(.33,.85,veil),2.)*(.37+.53*vapour);
+ c+=vec3(1.,.47,.22)*(.36*wisps+.28*(vapour-.52))*(1.-smoothstep(.16,.55,y))*(.34+.66*d);
+ c+=vec3(.165,.054,.036)*(1.-smoothstep(.1,.27,abs(y-.31)))*(vapour-.47);
+ // Stars are fixed to angular positions and soften in the returning light.
+ vec2 cell=p*R/14.;
+ vec2 f=floor(cell);
+ float seed=h1(f), a=h1(f+3.);
+ vec2 dotp=fract(cell)-.18-.64*vec2(a,h1(f+19.));
+ float sr=length(dotp);
+ float star=step(.87,seed)*smoothstep(.37,.87,y)*(.81+.19*sin(T*.84+seed*930.));
+ c+=star*mix(vec3(.49,.65,1.),vec3(1.,.87,.58),a)*(.22+.82*a*a)*(exp(-sr*sr*267.)+.093*exp(-sr*sr*22.))*(1.-.39*d);
+ c+=vec3(1.,.55,.18)*exp(-gr*5.7)*mix(.23,.96,up);
+ c+=vec3(1.,.72,.36)*exp(-gr*16.)*mix(.12,1.18,up);
+ c+=vec3(.52,.31,.13)*exp(-abs(g.y)*24.)*up;
+ // Ridges recede towards the light. Their feet disappear into the lake mist.
+ if(y<.30){
    float q=p.x;
-   for(int j=0;j<4;j++){
+   for(int j=0;j<5;j++){
      float i=float(j);
-     float side=max(0.,abs(q-.342)*1.98-.105*i);
-     side=min(side,.98);
-     float hills=(.83+.195*cos(25.*q+1.4*i)+.1*sin(59.*q+3.*i)+.05*sin(100.*q+i))*(.039+i*.018);
-     float ridge=fb(vec2(q*58.,12.+i*45.))-.47;
-     float high=side*(hills+.021*ridge)+.0033*(3.-i);
-     vec3 distant=mix(vec3(.224,.152,.239),vec3(.48,.245,.249),d);
-     vec3 mountain=mix(distant,vec3(.073,.09,.168),i/3.);
-     mountain+=vec3(.84,.39,.173)*exp(-gr*9.)*(1.-i/3.)*up;
-     c=mix(c,mountain,1.-smoothstep(high,high+1.2/R.y,p.y-H));
+     float side=clamp(abs(q-.342)*1.97-.088*i,0.,1.05);
+     float peak=fb(vec2(q*(7.+i*1.78)+47.*i,5.7+i));
+     float shale=fb(vec2(q*64.,34.+i*25.));
+     float hills=(.75+.20*cos(24.*q+1.64*i)+.75*(peak-.48)+.067*sin(74.*q+1.3*i))*(.052+.012*i);
+     float crest=side*(hills+.025*(shale-.49))+.0035*(4.-i);
+     float distance=i*.25;
+     vec3 stone=mix(vec3(.29,.156,.215),vec3(.067,.069,.147),distance);
+     stone+=vec3(.51,.29,.18)*(1.-distance)*(.32+.68*d);
+     float face=fb(vec2(q*28.+8.*i+4.*p.y,4.*p.y+15.*i));
+     stone+=vec3(.086,.056,.091)*(face-.43)*smoothstep(.005,.066,p.y-H);
+     stone+=vec3(.98,.47,.22)*exp(-gr*7.6)*(.16+.84*(1.-distance))*up;
+     stone+=vec3(.21,.129,.126)*exp(-abs(p.y-H)*86.)*(.67+.33*shale);
+     c=mix(c,stone,1.-smoothstep(crest,crest+1.4/R.y,p.y-H));
    }
  }
- float disc=1.-smoothstep(.026-1./R.y,.026+1./R.y,r);
- return mix(c,vec3(4.2,3.2,1.72),disc);
+ float disc=1.-smoothstep(.025-1./R.y,.025+1./R.y,r);
+ return mix(c+vec3(.36,.28,.14)*exp(-abs(r-.026)*172.)*up,vec3(5.3,3.87,2.37),disc);
 }
-void main(){vec2 p=gl_FragCoord.xy/R;float d=smoothstep(-1.45,.5,A);vec3 c;
- if(p.y>=H){c=sky(p,d);}else{float z=(H-p.y)/H,k=1./(z*7.+.12);
-  float w=(ns(vec2(p.x*k*34.,z*70.+T*.55))-.5)*.5+(ns(vec2(p.x*k*90.-T*.3,z*190.-T*.9))-.5)*.5;
-  vec2 m=vec2(p.x+w*.042*(.34+z),2.*H-p.y+w*(.026+.15*z));m.y=max(m.y,H+.001);c=sky(m,d)*mix(.76,.29,smoothstep(0.,.7,z));
-  c=mix(c,vec3(.119,.094,.192),smoothstep(.06,.85,z)*.67);
-  c*=1.+.15*w;
-  float gx=abs(p.x-X)*R.x/R.y,tr=exp(-gx/(.018+.10*z))*smoothstep(-.75,.12,A);c+=vec3(1.,.58,.27)*tr*(.12+1.38*smoothstep(.04,.33,w+.14*sin(T+z*60.)))*(1.-.55*z);
-  c=mix(c,vec3(.023,.036,.081),smoothstep(.12,.86,z)*.96);}
- float hz=exp(-abs(p.y-H)*95.);c+=vec3(1.,.62,.38)*hz*mix(.07,.22,d);c*=1.+.10*L;
- c=1.-exp(-max(c,0.)*1.12);c+=(h1(gl_FragCoord.xy)-.5)/41.;gl_FragColor=vec4(c,1.);}`));
+void main(){
+ vec2 p=gl_FragCoord.xy/R;
+ float d=smoothstep(-1.45,.5,A);
+ vec3 c;
+ if(p.y>=H)c=sky(p,d);
+ else{
+  float z=(H-p.y)/H,k=1./(z*5.5+.41);
+  // Small wavelets near the horizon widen as they approach the viewer.
+  float t=T*.37;
+  vec2 at=vec2((p.x-.5)*R.x/R.y*k,z);
+  float ripple=ns(at*vec2(39.,367.)+vec2(t*.5,-t*1.7))-.5;
+  float swell=ns(at*vec2(16.,119.)+vec2(-t,t*.57))-.5;
+  float w=.62*swell+.38*ripple;
+  vec2 m=vec2(p.x+w*.023*(.32+z),2.*H-p.y+w*(.014+.124*z));
+  m.y=max(m.y,H+.001);
+  c=sky(m,d)*mix(.77,.23,smoothstep(0.,.71,z));
+  c=mix(c,vec3(.125,.076,.172),smoothstep(.02,.83,z)*.62);
+  c*=1.+(.064+.15*z)*w;
+  float gx=abs(p.x-X)*R.x/R.y;
+  float tr=exp(-gx/(.014+.091*z))*smoothstep(-.85,.17,A);
+  float glint=smoothstep(.04,.31,w+.08*sin(T*.71+z*91.));
+  c+=vec3(1.,.62,.29)*tr*(.23+2.04*glint)*(1.-.72*z);
+  c+=vec3(.29,.165,.045)*pow(max(0.,ripple*1.98),5.)*tr;
+  c=mix(c,vec3(.022,.028,.073),smoothstep(.15,.86,z)*.968);
+ }
+ float hz=exp(-abs(p.y-H)*103.);
+ c+=vec3(1.,.63,.37)*hz*mix(.099,.25,d);
+ c*=1.+.087*L-.135*pow(2.*abs(p.x-.49),3.);
+ c=1.-exp(-max(c,0.)*1.12);
+ c+=(h1(gl_FragCoord.xy)-.5)/50.;
+ gl_FragColor=vec4(c,1.);
+}`));
     gl.linkProgram(P);
     if (gl.getProgramParameter(P, gl.LINK_STATUS)) {
       gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -325,8 +357,13 @@ void main(){vec2 p=gl_FragCoord.xy/R;float d=smoothstep(-1.45,.5,A);vec3 c;
     arc.replaceChildren(); arc.setAttribute('viewBox', `0 0 ${W} ${Q}`);
     el(arc, 'line', { x1: 0, x2: W, y1: hy, y2: hy, stroke: '#ffe2b0', 'stroke-opacity': .58 });
     guide = el(arc, 'g', { class: 'od-guide' });
-    el(guide, 'path', { d: line(x, y, .5, 3.5), fill: 'none', stroke: '#ffe9c6', 'stroke-opacity': .76, 'stroke-width': 1.35 });
-    el(guide, 'path', { d: line(x, y, 3.55, 8.5), fill: 'none', stroke: '#fff3d9', 'stroke-opacity': .89, 'stroke-width': 1.65, 'stroke-dasharray': '1 5.6', 'stroke-linecap': 'round' });
+    el(guide, 'path', { d: line(x, y, .5, 3.5), fill: 'none', stroke: '#fff1d9', 'stroke-opacity': .95, 'stroke-width': 1.55 });
+    el(guide, 'path', { d: line(x, y, 3.55, 8.5), fill: 'none', stroke: '#fff3d9', 'stroke-opacity': .93, 'stroke-width': 1.85, 'stroke-dasharray': '.4 5.1', 'stroke-linecap': 'round' });
+    // Eight points of rest on the same curve as the player.
+    for (let j = 1; j <= 8; j++) {
+      const a = x(j), b = y(bend(j)), r = W > 720 ? 2.85 : 2.05;
+      el(guide, 'path', { d: 'M' + (a-r) + ' ' + b + 'a' + r + ' ' + r + ' 0 1 0 ' + (2*r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2*r) + ' 0', fill: j <= 3 ? '#fff4ce' : '#5a4349', stroke: j <= 3 ? '#bd8850' : '#ffefd3', 'stroke-width': .94 });
+    }
     path = el(guide, 'path', { fill: 'none', stroke: '#fff2d0', 'stroke-width': 2.25, 'stroke-linecap': 'round' });
     ls = [...SEC.slice(0, 4), 'breathe in'].map((c, i) => el(guide, 'text', { x: x(i < 4 ? i + 1 : 6.5), y: baseline, 'text-anchor': 'middle' }, c));
     el(guide, 'text', { x: home.offsetLeft + 19, y: hy - 10 }, 'home');
@@ -534,7 +571,7 @@ $$('#strings canvas').forEach(cv => {
 });
 
 // ---- a mixed OM: every kind, straight and then with vibrato, one inside the next
-press(dot($('#mixed .st'), '50%', '50%', 'Hear a mixed OM'), 0, off => sing({ kind: [0, 1, 2, 3, 0, 1, 2, 3], plan: [0, 1].flatMap(v => Array(4).fill([6 + v, 6 + v, v, v])), depth: 8, T: 16, done: off }));
+press(dot($('#mixed .st'), '50%', '50%', 'Hear a mixed OM'), 0, off => sing({ kind: $('#mixed .st a').hash.slice(1).split('.').map(word => KIND.findIndex(q => q[1] === word.slice(0, 4))), plan: [0, 1].flatMap(v => Array(4).fill([6 + v, 6 + v, v, v])), depth: 8, T: 16, done: off }));
 
 // ---- what stays: air in the body over time, when a silent OM works and when it doesn't
 (function () {

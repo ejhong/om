@@ -110,7 +110,7 @@
   const box = document.createElement('dialog');
   box.setAttribute('aria-label','Invocation');
   box.innerHTML = `<button class="dismiss" type="button" aria-label="Close invocation">×</button>
-    <div lang="sa" class="verse">ॐ इत्येतदक्षरमिदꣳ सर्वम्</div>
+    <div lang="sa" class="verse">ॐ इत्येतदक्षरमिदं सर्वम्</div>
     <blockquote>${quote}</blockquote><cite><a href="${root}codex/mandukya-1-2/">${source}</a></cite>
     <a class="record" href="https://blockstream.info/tx/${tx}?expand" rel="noreferrer" aria-description="Bitcoin transaction">${hash}</a>`;
   heading.append(brand,list,tools);

@@ -94,9 +94,9 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .strings canvas{width:100%;height:78px}
 .strings figcaption{margin-top:10px}
 .eight>div{display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
-.eight a{text-decoration:none;font-size:17px;line-height:1.2;color:var(--ink)}
+.eight>div a{text-decoration:none;font-size:17px;line-height:1.2;color:var(--ink)}
 .eight img{width:100%;margin-bottom:6px}
-.eight a i{display:block;font-size:14.2px;color:var(--soft)}
+.eight>div a i{display:block;font-size:14.2px;color:var(--soft)}
 .mirror{width:270px;margin-right:calc(-1*(var(--g) + 270px))}
 .mirror img{border-radius:2px}
 .yogi img{width:100%;aspect-ratio:1500/1790;object-fit:cover;object-position:50% 34%}
@@ -193,10 +193,10 @@ footer .cr{font-size:16px;color:var(--ink)}
 .toc{font-size:16px}
 .toc>a{font-size:18px}
 .toc>a.on{color:var(--rub)}
-main>p,.intro>p{font-size:clamp(18px,1.4vw,19px);line-height:1.55;margin-bottom:15px}
+main>p,.intro>p{font-size:17.4px;line-height:1.44;margin-bottom:9px}
 .intro>p:first-of-type::first-letter{float:left;font-size:3.96em;line-height:.94;color:var(--rub);padding:6px 6px 0 0}
-main h2{font-size:clamp(35px,3.6vw,48px);letter-spacing:-.026em;margin-top:66px}
-main h3{font-size:23px;margin-top:26px}
+main h2{font-size:clamp(35px,3.6vw,48px);letter-spacing:-.026em;margin-top:44px}
+main h3{font-size:22px;margin-top:20px}
 main h2+h3{margin-top:0}
 main figcaption{line-height:1.42}
 .film-link{display:flex;align-items:center;gap:clamp(13px,2vw,24px);text-decoration:none;border-block:1px solid #d9cbb9;padding:14px 0;margin:24px 0 28px;font-size:clamp(19px,2vw,26px);line-height:1.15;letter-spacing:-.02em}
@@ -229,3 +229,9 @@ main figcaption{line-height:1.42}
   .by span{font-size:14px;margin-top:4px}
 }
 @media(max-width:360px){.od-duration{display:none}}
+.ways .lb a{display:flex;flex-direction:column;align-items:center;gap:7px;padding-block:8px;color:var(--rub);text-underline-offset:3px;text-align:center}
+.ways .lb canvas{width:min(78%,76px);height:auto;display:block}
+.ways .lb a:hover canvas,.ways .lb a:focus-visible canvas{filter:drop-shadow(0 2px 5px #bc521441)}
+.ways figcaption{text-align:center;margin:1px 0 12px}
+#mixed canvas{display:block;width:100%;height:auto}
+.ways figcaption{font-size:15px;color:var(--soft)}

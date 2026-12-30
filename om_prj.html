@@ -44,6 +44,7 @@
   <script defer src="om_audio_engine.js"></script>
   <script defer src="oms.js"></script>
   <script defer src="om_seal.js"></script>
+  <script defer src="om_paths.js"></script>
   <script defer src="player/player.js?v=62387fac"></script>
 </head>
 <body>
@@ -66,6 +67,10 @@
           <button type="button" class="op-surface" aria-label="Play one OM"></button>
           <span class="op-quarter" aria-hidden="true">A</span><span class="op-quarter" aria-hidden="true">U</span><span class="op-quarter" aria-hidden="true">M</span><span class="op-quarter" aria-hidden="true">N</span>
         </div>
+      </div>
+      <div class="op-score">
+        <canvas class="op-curve" role="slider" tabindex="0" aria-label="Trace the outward notes and their silent return" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+        <div class="op-score-leg"><span>+A</span><span>−U</span><span>−M</span><span>+N</span><span>return</span></div>
       </div>
       <div class="op-transport">
         <label class="op-choice"><span class="op-style">Sung</span><select aria-label="Voice or silence" class="op-sound"><option value="sung">Sung</option><option value="silent">Silent</option></select></label>
@@ -90,9 +95,9 @@
         <label class="op-switch">Vibrato <input type="checkbox" class="op-vibrato" aria-label="Vibrato"></label>
       </div>
       <div class="op-ways" aria-label="Path home" role="group"></div>
-      <div class="op-score">
-        <canvas class="op-curve" role="slider" tabindex="0" aria-label="Trace the outward notes and their silent return" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-        <div class="op-score-leg"><span>+A</span><span>−U</span><span>−M</span><span>+N</span><span>return</span></div>
+      <div class="op-study">
+        <canvas class="op-walk" aria-hidden="true"></canvas>
+        <a href="essay/#ways">The four ways home <span aria-hidden="true">↗</span></a>
       </div>
       <div class="op-end">
         <button class="op-open" type="button" aria-expanded="false" aria-controls="op-full">Full score <span aria-hidden="true">+</span></button>
@@ -111,7 +116,8 @@
   <dialog class="op-library" aria-labelledby="shelf-title">
     <button type="button" class="op-close" aria-label="Close library">×</button>
     <h2 id="shelf-title">Library</h2>
-    <p>Choose a seal to play it. Each row holds one kind of OM, first straight, then with vibrato.</p>
+    <p class="op-count"></p>
+    <p>Four steady voices, then the same four in reverse with vibrato. Choose a seal to listen.</p>
     <div class="op-stock"></div>
     <div class="op-mine">
       <div class="op-line"><h3>Yours</h3><button class="op-export" type="button">Copy all</button></div>
