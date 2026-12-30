@@ -22,7 +22,7 @@ const DEEP = 8, OUT = OM.steps.slice(0, OM.steps.length / 2);  // an om's full d
 
 // A note's digit, from its words: key8 4, scl8 2, vbr 1
 const digit = w => (/key8/.test(w) ? 4 : 0) + (/scl8/.test(w) ? 2 : 0) + (/\.vbr/.test(w) ? 1 : 0);
-// A level's picks, {sng: 'fu.sld', ...}, from its digits
+// A level's picks, {sng: 'uf.sld', ...}, from its digits
 const PICK = OUT.map(({ voices: [v], turn }) => Object.keys(turn).reduce((o, p) => (o[digit(OM.notes.smad[v][turn[p]].words)] = p, o), []));
 const omPicks = c => Object.fromEntries(OUT.map(({ voices: [v] }, k) => [v, PICK[k][c[k]]]));
 

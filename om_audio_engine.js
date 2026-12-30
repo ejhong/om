@@ -195,7 +195,7 @@ function glide(notes) {
   return notes;
 }
 
-// An om's notes in order, each step's voice: its type (smad nndl grat meta) and each voice's pick, {sng: 'fu.sld', ...},
+// An om's notes in order, each step's voice: its type (smad nndl grat meta) and each voice's pick, {sng: 'uf.sld', ...},
 // its base, its row's first, if unpicked; depth deep, each step's note again at half the time, and again, on the one tune (len),
 // and on the way back the shortest first, so the om reads the same both ways. Or a list of oms, {type, picks} each, outermost
 // first: one inside the last, each its own type and picks
