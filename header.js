@@ -48,7 +48,7 @@
     .invocation{color:var(--accent);gap:10px}
     .syllable{font:400 23px/1 'Kohinoor Devanagari','Devanagari Sangam MN','Noto Sans Devanagari',serif}
     .invocation span:last-child{font:italic 17px/1.22 var(--serif);padding-top:4px}
-    .menu,.direct{display:none}
+    .menu,a.direct{display:none}
     dialog{margin:auto;color:#f7edda;background:radial-gradient(ellipse at 50% -30%,#423228,#171619 63%);border:1px solid #ab865955;
       width:min(92%,620px);padding:clamp(30px,5vw,56px) clamp(20px,6vw,62px) clamp(22px,5vw,48px);
       text-align:center;max-height:89dvh;overflow:auto;--accent:#f1be7a;overscroll-behavior:contain}
@@ -66,7 +66,7 @@
       .brand{gap:9px;font-size:clamp(19px,5.5vw,24px)}
       .brand svg{width:25px;height:25px}
       .tools{gap:2px}
-      .menu,.direct{display:inline-flex;min-width:44px}
+      .menu,a.direct{display:inline-flex;min-width:44px}
       .menu svg{width:22px;height:22px}
       .direct{font-size:17px;margin-right:5px}
       nav{display:none;position:absolute;top:100%;inset-inline:0;background:var(--bar);padding:12px 24px 24px;box-shadow:0 22px 30px #0002}

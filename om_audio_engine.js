@@ -1,10 +1,7 @@
 /**
  * OM Audio Engine - Shared audio synthesis for OM visualization tools
- * Requires Tone.js, and om_presets.js for the om (OM)
+ * Uses om_presets.js for the om (OM) and Tone.js for the optional synth and Tone outputs.
  */
-
-// Optimize for smooth playback over low latency
-Tone.context.latencyHint = 'playback';
 
 // iPhones play Web Audio through an "ambient" audio session, which the ring/silent switch mutes: on a phone set
 // to silent the page plays nothing. A "playback" session plays like any media (Safari 17+; browsers without
@@ -270,13 +267,14 @@ let voiceNodes = [];
 function loadVoice(type, who = 'voice', ctx = Tone.getContext().rawContext) {
   const k = `${who}/${type}`, url = VOICE.url + (who === 'voice' ? '' : who + '/');
   if (!voiceBytes[k]) voiceBytes[k] = Promise.all(['A', 'U', 'M'].map(v => fetch(`${url}${type}_${v}.wav`)
-    .then(r => { if (!r.ok) throw new Error(`${r.status} ${r.url}`); return r.arrayBuffer(); })));
+    .then(r => { if (!r.ok) throw new Error(`${r.status} ${r.url}`); return r.arrayBuffer(); })))
+    .catch(e => { delete voiceBytes[k]; throw e; });
   let m = voiceDecoded.get(ctx);
   if (!m) voiceDecoded.set(ctx, m = {});
   if (!m[k]) m[k] = voiceBytes[k].then(async bs => {
     const [A, U, M] = await Promise.all(bs.map(b => ctx.decodeAudioData(b.slice(0))));
     return { A, U, M };
-  });
+  }).catch(e => { delete m[k]; throw e; });
   return m[k];
 }
 

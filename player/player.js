@@ -1,0 +1,743 @@
+// Two views onto one score. OM, OM_DEFAULTS, the audio engine and the seal are shared with the original player.
+(()=>{
+'use strict'
+const host=document.getElementById('om-sounding')
+const one=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s))
+const iso=s=>one('.op-'+s)
+const tones=Object.keys(OM.types), names=['Adapt','Body','Mind','Soul'], letters='AUMN', manners=['Talk','Yodel','Rap','Sing'], ways=['Straight','Scale','Key','Both']
+const media=matchMedia('(prefers-reduced-motion: reduce)')
+const btn=(where,label)=>{
+  const b=document.createElement('button')
+  b.type='button'
+  b.setAttribute('aria-label',label)
+  where.append(b)
+  return b
+}
+const plain=(par,txt,tag='span')=>{const item=document.createElement(tag);item.textContent=txt;par.append(item);return item}
+const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x))
+const turn=Math.PI*2
+let levels=omRead(OMS[0].om),scope=-1,focus=0,duration=6,silent=false,mode='listen',expanded=false
+let ns=[],times=[],curve=null,draft=[],active=null,frame=0,phase=-1,completed=false
+const performing=()=>!!active
+const mixed=()=>levels.some(l=>l.t!==levels[0].t)
+const quiet=()=>silent
+const current=()=>levels[Math.max(0,scope)], selected=()=>scope<0?levels:[current()]
+const uniform=get=>selected().every(l=>get(l)===get(current()))?get(current()):null
+const pickedType=()=>uniform(l=>l.t)
+const speak=text=>{iso('quiet').textContent=text}
+const pressed=(btn,yes)=>btn.setAttribute('aria-pressed',yes?'true':'false')
+const editor=()=>mode==='compose'
+const locationOM=()=>{
+  try{return omRead(decodeURIComponent(location.hash.slice(1)))}catch{return null}
+}
+const search=new URLSearchParams(location.search)
+const seconds=Number(search.get('seconds'))
+if([3,6,11,12,24].includes(seconds))duration=seconds
+silent=search.get('silent')==='1'
+let trace=null
+const inks=()=>DYE[dark()?'night':'day']
+function dress(night){
+  shade(night)
+  iso('look').value=night?'dark':'light'
+}
+function remember(){
+  const url=new URL(location.href)
+  if(duration===OM_DEFAULTS.duration)url.searchParams.delete('seconds')
+  else url.searchParams.set('seconds',duration)
+  if(silent)url.searchParams.set('silent','1')
+  else url.searchParams.delete('silent')
+  url.hash=omSpell(levels)
+  if(location.href!==url.href)history.replaceState(null,'',url)
+}
+function replaceLevels(lv){
+  levels=lv
+  focus=0
+  scope=new Set(lv.map(l=>l.t+l.c)).size>1?0:-1
+}
+function openOM(lv,play=false){
+  if(!lv)return
+  halt()
+  revise(()=>replaceLevels(lv))
+  if(play)toggle()
+}
+function revise(action){
+  const before={om:omSpell(levels),scope,focus}
+  action()
+  if(before.om!==omSpell(levels)){
+    halt()
+    draft.push(before)
+    if(draft.length>36)draft.shift()
+    completed=false
+    speak((mixed()?'Mixed OM. ':'')+omSpell(levels))
+  }
+  refresh();remember()
+}
+iso('undo').onclick=()=>{
+  if(!draft.length)return
+  halt()
+  const prev=draft.pop()
+  levels=omRead(prev.om);scope=prev.scope;focus=prev.focus;completed=false
+  refresh();remember()
+}
+function rebuild(){
+  ns=omNotes(levels.map(l=>({type:l.t,picks:omPicks(l.c)})))
+  const weight=ns.reduce((x,m)=>x+(m.len??1),0)
+  let c=0
+  times=[0,...ns.map(m=>(c+=m.len??1)/weight)]
+  const bend=bendLine(ns)
+  curve=f=>{let i=0;while(i<ns.length-1&&f>=times[i+1])i++
+    return bend(i-.5+clamp((f-times[i])/(times[i+1]-times[i]),0,.999999))}
+}
+// The recorded/synthesized vowels, mixed by the original engine in a native
+// Web Audio context. Only the optional synthesizer needs the Tone.js download.
+let ctx,master,room,toneReady,session=null,serial=0
+function voiceStart(){
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)()
+    master=ctx.createGain()
+    master.connect(ctx.destination)
+    room=voiceRoom(ctx)
+    const wet=ctx.createGain()
+    wet.gain.value=VOICE.room.wet
+    room.connect(wet);wet.connect(master)
+    volume()
+  }
+  return ctx.resume()
+}
+function volume(){
+  const gain=Number(iso('vol').value)
+  if(master)master.gain.setTargetAtTime(10**((gain+VOICE.db)/20),ctx.currentTime,.015)
+  if(window.Tone)Tone.getDestination().volume.value=gain-OM_DEFAULTS.defaultVolume
+}
+function loadSynth(){
+  if(!toneReady){
+    toneReady=new Promise((resolve,reject)=>{
+      const script=document.createElement('script')
+      script.src='https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js'
+      script.onload=()=>window.Tone?resolve():script.onerror()
+      script.onerror=()=>{toneReady=null;script.remove();reject(Error('Unable to load Tone.js'))}
+      document.head.append(script)
+    })
+  }
+  return toneReady
+}
+function synthStart(){
+  return window.Tone ? Tone.start() : loadSynth().then(()=>Tone.start())
+}
+function release(){
+  serial++
+  const old=session
+  if(!old)return
+  session=null
+  if(old.out){
+    const at=ctx.currentTime
+    old.out.gain.setTargetAtTime(0,at,.016)
+    for(const {src} of old.nodes){try{src.stop(at+.1)}catch{}}
+    setTimeout(()=>old.out.disconnect(),140)
+  }
+  old.synth.forEach(s=>{try{s?.dispose()}catch{/* Already released by the engine. */}})
+}
+function halt(){
+  release()
+  cancelAnimationFrame(frame);frame=0
+  const was=active||trace!=null||completed
+  active=null;phase=-1;trace=null;completed=false
+  if(was){displayPlay();paint();speak('Stopped')}
+}
+function warn(text){
+  iso('message').textContent=text
+  iso('message').hidden=false
+}
+async function sound(note=null){
+  release()
+  const token=serial, notes=note?[note]:ns, seconds=note ? .55 : duration
+  let buffers
+  try{
+    if(iso('voice').value==='voice'){
+      try{
+        await voiceStart()
+        if(serial!==token)return
+        buffers=await voices(notes,'voice',ctx)
+      }catch(err){
+        if(serial!==token)return
+        warn('The voice is unavailable. Using the synth for this OM.')
+      }
+    }
+    if(!buffers)await synthStart()
+    if(serial!==token)return
+    const cx=buffers?ctx:Tone.getContext().rawContext
+    const t=session={start:cx.currentTime+(note ? .025 : .1),now:()=>cx.currentTime-(cx.outputLatency||0),nodes:[],synth:[]}
+    if(buffers){
+      t.out=ctx.createGain()
+      t.out.connect(master)
+      if(iso('room').value==='room')t.out.connect(room)
+      t.nodes=scheduleVoice(ctx,t.out,null,buffers,seconds,t.start,note?()=>note.trj:undefined)
+    }else{
+      volume()
+      notes.forEach((m,i)=>{
+        if(!m.silent)t.synth.push(playNoteScheduled(m,note?seconds:(times[i+1]-times[i])*seconds,t.start+(note?0:times[i]*seconds),12))
+      })
+    }
+    if(note)setTimeout(()=>{if(t===session)release()},1100)
+    return t
+  }catch(err){
+    if(serial!==token)return
+    halt()
+    warn('Sound couldn’t start. Try again or choose Silent to follow the seal.')
+  }
+}
+function hear(k,d){
+  if(active)return
+  const note=ns[k*levels.length+Math.max(0,d)]
+  if(quiet()||!note||note.silent){release();return}
+  sound(note)
+}
+async function toggle(){
+  if(active){halt();return}
+  halt()
+  iso('message').hidden=true
+  const time={value:0,now:()=>performance.now()/1000}
+  active=time
+  displayPlay()
+  if(!quiet()){
+    const t=await sound()
+    if(active!==time||!t)return
+    time.start=t.start
+    time.now=t.now
+  }else time.start=time.now()
+  advance()
+}
+function advance(){
+  if(!active)return
+  active.value=clamp((active.now()-active.start)/duration)
+  const k=Math.floor(active.value*8)
+  if(k===8){
+    release()
+    active=null;phase=-1;completed=true
+    displayPlay();paint();speak('One OM complete')
+    return
+  }
+  if(k!==phase){phase=k;displayPlay()}
+  paint()
+  frame=requestAnimationFrame(advance)
+}
+function displayPlay(){
+  const run=performing()
+  const part=phase<0?'':phase<3?letters[phase]:phase===3?'Silence':'Return'
+  const label=run?'Stop':completed?'Play again':quiet()?'Follow OM':'Play one OM'
+  host.classList.toggle('op-running',run)
+  iso('surface').setAttribute('aria-label',editor()?'Choose a petal or play from the centre':label)
+  iso('play').setAttribute('aria-label',label)
+  iso('verb').textContent=label
+  iso('style').textContent=run&&part?part:quiet()?'Silent':'Sung'
+  iso('sound').disabled=run
+  iso('dur').textContent=duration+' sec'
+  if(run) speak(quiet()?'Silent OM. '+part:part||'Playing')
+  all('.op-quarter').forEach((q,j)=>q.classList.toggle('op-current',phase<0?editor()&&j===focus:(phase<4?phase:7-phase)===j))
+}
+iso('play').onclick=toggle
+iso('sound').onchange=e=>{halt();silent=e.target.value==='silent';completed=false;refresh();remember()}
+iso('time').onchange=e=>{halt();duration=Number(e.target.value);completed=false;refresh();remember()}
+all('[data-mode]').forEach(b=>b.onclick=()=>{
+  if(mode===b.dataset.mode)return
+  if(trace!=null)halt()
+  mode=b.dataset.mode;refresh();remember()
+})
+all('.op-families button').forEach((b,index)=>{
+  b.onclick=()=>revise(()=>{
+    const lane=editor()?selected():levels
+    const t=tones[index]
+    for(const l of lane)l.t=t
+  })
+})
+all('[data-step]').forEach(b=>b.onclick=()=>revise(()=>{
+  if(b.dataset.step==='1'&&levels.length<8){
+    const l=levels.at(-1)
+    levels.push({t:l.t,c:l.c.slice()})
+    if(scope>=0)scope=levels.length-1
+  }else if(b.dataset.step==='-1'&&levels.length>1){
+    levels.pop()
+    scope=Math.min(scope,levels.length-1)
+  }
+}))
+iso('scope').onchange=e=>{scope=Number(e.target.value);refresh();remember()}
+iso('vibrato').onchange=e=>{
+  revise(()=>selected().forEach(l=>l.c[focus]=(l.c[focus]&6)+Number(e.target.checked)))
+  hear(focus,scope)
+}
+iso('open').onclick=()=>{
+  expanded=!expanded;refresh()
+  if(expanded)one('#op-full').scrollIntoView({block:'nearest',behavior:media.matches?'auto':'smooth'})
+}
+const noteButtons=Array.from(letters,(l,i)=>{
+  const b=btn(iso('notes'),l+' · '+manners[i]+(i===3?', silent':''))
+  plain(b,l);plain(b,i===3?'Silent':manners[i],'small')
+  b.onclick=()=>selectNote(i,scope)
+  return b
+})
+const pathButtons=ways.map((name,i)=>{
+  const b=btn(iso('ways'),name)
+  const cv=plain(b,'','canvas')
+  cv.setAttribute('aria-hidden','true')
+  plain(b,name)
+  b.onclick=()=>{
+    revise(()=>selected().forEach(l=>l.c[focus]=2*i+(l.c[focus]&1)))
+    hear(focus,scope)
+  }
+  return b
+})
+function selectNote(k,d){
+  if(trace!=null)halt()
+  focus=k;scope=d
+  refresh();remember();hear(k,d)
+  speak((d<0?'All levels':'Level '+(d+1))+', '+letters[k]+(k===3?', silent':''))
+}
+iso('surface').onclick=e=>{
+  if(!editor()||!e.detail||active)return toggle()
+  const r=iso('seal').getBoundingClientRect()
+  const X=e.clientX-r.left-r.width/2,Y=e.clientY-r.top-r.width/2
+  if(Math.hypot(X,Y)<19)return toggle()
+  const cross=(a,b)=>a[0]*b[1]-a[1]*b[0]
+  for(let d=0;d<levels.length;d++)for(let k=0;k<4;k++){
+    const [c,a,b]=corner(0,0,r.width*.622,k,d)
+    const u=[a[0]-c[0],a[1]-c[1]],v=[b[0]-c[0],b[1]-c[1]],p=[X-c[0],Y-c[1]]
+    const x=cross(p,v)/cross(u,v),y=cross(u,p)/cross(u,v)
+    if(x>=0&&y>=0&&x+y<=1.00001)return selectNote(k,d)
+  }
+  toggle()
+}
+function diagram(){
+  const box=iso('matrix')
+  const key=levels.length
+  if(box.dataset.rows!=key){
+    box.replaceChildren()
+    box.dataset.rows=key
+    for(const letter of ['Level','+A','−U','−M','+N'])plain(box,letter)
+    levels.forEach((l,j)=>{
+      const label=btn(box,'Edit level '+(j+1))
+      label.onclick=()=>selectNote(focus,j)
+      label.className+=' op-row'
+      for(let i=0;i<4;i++){
+        const b=btn(box,'Level '+(j+1)+' '+letters[i])
+        b.className+=' op-cell'
+        plain(b,'','canvas').setAttribute('aria-hidden','true')
+        b.onclick=()=>selectNote(i,j)
+      }
+    })
+  }
+  all('.op-row').forEach((b,d)=>{b.textContent=(d+1)+' '+levels[d].t;pressed(b,scope===d)})
+  all('.op-cell').forEach((b,i)=>{
+    const d=Math.floor(i/4),k=i%4,l=levels[d],digit=l.c[k]
+    b.setAttribute('aria-label','Level '+(d+1)+', '+letters[k]+', '+ways[digit>>1]+(digit&1?' with vibrato':''))
+    pressed(b,focus===k&&(scope===d||scope===-1))
+    glyph(b.firstChild,l.t,digit)
+  })
+  const note=ns[focus*levels.length+Math.max(0,scope)]
+  iso('exact').textContent=scope<0&&uniform(l=>l.t+l.c[focus])==null?'Different paths across levels':note.words+' · '+(note.silent||quiet()?'silent':note.frequency.toFixed(2)+' Hz')
+  one('.op-address output').textContent=omSpell(levels)
+}
+function refresh(){
+  rebuild()
+  host.classList.toggle('op-compose',editor())
+  all('[data-mode]').forEach(b=>pressed(b,mode===b.dataset.mode))
+  iso('edit').hidden=!editor()
+  one('#op-full').hidden=!(editor()&&expanded)
+  iso('time').value=duration
+  iso('sound').value=quiet()?'silent':'sung'
+  iso('message').hidden=true
+  dress(LOOK[Number(silent)])
+  saveLabel()
+  const ty=editor()?pickedType():mixed()?null:levels[0].t
+  host.style.setProperty('--op-active',ty?mix(inks()[ty],dark()?inks().lit:'#291e11',dark()?.28:.25):inks().lit)
+  all('.op-families button').forEach((b,i)=>pressed(b,tones[i]===ty))
+  displayPlay()
+  if(editor()){
+    const field=iso('scope')
+    if(field.options.length!==levels.length+1){
+      field.replaceChildren(new Option('All levels','-1'),...levels.map((_,i)=>new Option('Level '+(i+1),i)))
+    }
+    field.value=scope
+    one('.op-target span').textContent=field.selectedOptions[0].textContent
+    all('[data-step]').forEach(b=>b.disabled=b.dataset.step==='1'?levels.length===8:levels.length===1)
+    one('#op-layers').textContent=levels.length
+    noteButtons.forEach((b,i)=>pressed(b,i===focus))
+    const way=uniform(l=>l.c[focus]>>1),vib=uniform(l=>l.c[focus]&1)
+    iso('way-label').textContent=focus===3?'N · silent singing':'Path of '+letters[focus]
+    iso('vibrato').checked=vib===1;iso('vibrato').indeterminate=vib==null
+    pathButtons.forEach((b,i)=>{
+      pressed(b,i===way)
+      glyph(b.firstChild,ty||current().t,2*i+(vib||0))
+    })
+    iso('undo').disabled=!draft.length
+    iso('open').setAttribute('aria-expanded',String(expanded))
+    one('.op-open span').textContent=expanded?'−':'+'
+    if(expanded)diagram()
+  }
+  paint()
+}
+function surface(cv){
+  const dpr=Math.min(Math.max(2,devicePixelRatio||1),3),w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*dpr),H=Math.round(h*dpr)
+  if(W!==cv.width||H!==cv.height){cv.width=W;cv.height=H}
+  const g=cv.getContext('2d')
+  g.setTransform(dpr,0,0,dpr,0,0)
+  g.clearRect(0,0,w,h)
+  return [g,w,h,dpr]
+}
+function glyph(cv,t,c){
+  const [g,w,h]=surface(cv)
+  if(w<1)return
+  petal(g,[w/2,h-w/2],[0,h],[w,h],c,t,{night:false,gap:0})
+}
+const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+function texture(){
+  const cv=document.createElement('canvas'),n=180
+  cv.width=cv.height=n
+  const g=cv.getContext('2d'),im=g.createImageData(n,n),random=rng(27)
+  for(let i=0;i<n*n;i++){
+    const q=random()<.52?255:0
+    im.data.set([q,q,q,Math.floor(44*random())],4*i)
+  }
+  g.putImageData(im,0,0);host.style.setProperty('--op-grain','url('+cv.toDataURL()+')')
+}
+function circle(g,x,y,r,color,thick=1,a=0,b=turn){
+  g.beginPath();g.arc(x,y,r,a,b);g.lineWidth=thick;g.strokeStyle=color;g.stroke()
+}
+function bead(g,x,y,r,color,bloom=0){
+  g.save();g.fillStyle=color
+  if(bloom){g.shadowColor=color;g.shadowBlur=bloom*2}
+  g.beginPath();g.arc(x,y,r,0,turn);g.fill();g.restore()
+}
+function glowAt(g,x,y,r,stops){
+  const f=g.createRadialGradient(x,y,0,x,y,r)
+  for(const [n,c] of stops)f.addColorStop(n,c)
+  g.fillStyle=f;g.fillRect(x-r,y-r,r*2,r*2)
+}
+let brass='#eac084',sun='#ffd79a',ivory='#fff6de'
+const etching=document.createElement('canvas')
+let cacheKey=''
+function plate(w,ratio,ink){
+  brass=dark()?'#eac084':'#996437'
+  sun=dark()?'#ffd79a':'#c4762b'
+  ivory=dark()?'#fff6de':'#7c2e1c'
+  const key=[w,ratio,ink].join('-')
+  if(cacheKey===key)return
+  cacheKey=key
+  etching.width=etching.height=Math.round(w*ratio)
+  const g=etching.getContext('2d'),m=w/2,random=rng(722)
+  g.setTransform(ratio,0,0,ratio,m*ratio,m*ratio)
+  glowAt(g,0,0,m,[[0,rgba(ink,.2)],[.43,rgba(ink,.066)],[.82,rgba(ink,.015)],[1,rgba(ink,0)]])
+  const ray=(radius,a)=>[radius*w*Math.cos(a),radius*w*Math.sin(a)]
+  const segment=(a,b,col,wd)=>{
+    g.beginPath();g.moveTo(...a);g.lineTo(...b);g.strokeStyle=col;g.lineWidth=wd;g.stroke()
+  }
+  for(const [r,light,s] of [[.471,.27,.5],[.462,.58,.55],[.44,.41,.5],[.429,.19,.5],[.31,.29,.4],[.22,.22,.5],[.155,.29,.45],[.11,.32,.4]]){
+    circle(g,0,0,r*w,rgba(brass,light),s)
+  }
+  for(let i=0;i<8;i++){
+    const a=turn*i/8
+    segment(ray(.036,a),ray(.443,a),rgba(brass,.21),.5)
+    const p=ray(.22,a)
+    circle(g,...p,.22*w,rgba(brass,.14),.52)
+    circle(g,...p,.219*w,rgba(ivory,.11),.37,a+1.6,a+3.9)
+    segment(ray(.438,a),ray(.484,a),rgba(brass,.84),.8)
+    const [x,y]=ray(.462,a)
+    g.save();g.translate(x,y);g.rotate(a+Math.PI/4)
+    g.fillStyle=rgba(brass,.95);g.fillRect(-1.6,-1.6,3.2,3.2);g.restore()
+  }
+  for(let i=0;i<192;i++){
+    const a=turn*i/192
+    segment(ray(i%6===0?.444:.452,a),ray(.46,a),rgba(sun,i%6===0?.65:.31),i%6===0?.8:.55)
+  }
+  for(let i=0;i<1650;i++){
+    const r=Math.sqrt(random())*.479,a=random()*turn
+    const light=random()**5
+    bead(g,...ray(r,a),.19+light*.47,rgba(i%3===0?ink:brass,(.07+light*.42)*(r>.44?.4:1)))
+  }
+  for(let i=0;i<384;i++){
+    const a=turn*i/384
+    bead(g,...ray(.322,a),.43,rgba(brass,.34))
+  }
+}
+function drawMandala(){
+  const [g,w,h,r]=surface(iso('seal'))
+  if(w<1)return
+  const m=w/2,t=active?.value??trace??(completed&&silent?1:-1),n=levels.length,ink=inks()[levels[0].t]
+  const angle=turn*(t-.25)
+  plate(w,r,ink)
+  g.drawImage(etching,0,0,w,w)
+  if(t>=0){
+    circle(g,m,m,w*.462,rgba(t<.375?sun:ivory,.88),1.05,-turn/4,angle)
+    bead(g,m+w*.462*Math.cos(angle),m+w*.462*Math.sin(angle),2.5,ivory,7)
+  }
+  const S=w*.622
+  const power=(ix,until)=>t<times[ix]?0:t<times[ix+1]?1:Math.exp((times[ix+1]-t)*until)
+  for(let d=0;d<n;d++){
+    const level=levels[d]
+    for(let k=0;k<4;k++){
+      const a=k*n+d,b=(8-k)*n-1-d
+      const lit=t<0?0:completed&&silent ? .21 : Math.max(power(a,27),power(b,27)*.76)
+      const hot=t<0&&editor()&&focus===k&&(scope===-1||scope===d)
+      const c=level.c[k],chosen=corner(m,m,S,k,d)
+      const glow=hot?.73:clamp(lit+.08)
+      const flip=t>=times[b],progress=clamp((t-times[b])/(times[b+1]-times[b]))
+      const amount=media.matches||!flip?1:.2+.8*Math.abs(Math.cos(progress*Math.PI))
+      const digit=flip&&progress>.5?c^3:c
+      const ph=media.matches||!active?0:clamp((t-times[flip?b:a])/(times[(flip?b:a)+1]-times[flip?b:a]))*Math.ceil(duration*VOICE.vbr.hz*(times[a+1]-times[a]))
+      g.save()
+      g.globalAlpha=completed&&silent?1:t>=0?(t<times[a]?.30:t>=times[b+1]?.44:1):editor()&&!hot&&scope>=0&&scope!==d ? .55 : 1
+      petal(g,...chosen,digit,level.t,{night:dark(),open:amount,lit:glow,gap:w*.0021,ph})
+      if(lit>.1||hot){
+        g.globalAlpha=hot?.95:.8*lit
+        g.shadowColor=hot?sun:inks()[level.t];g.shadowBlur=10
+        petal(g,...chosen,digit,level.t,{night:dark(),open:amount,lit:glow,gap:w*.0021,ph})
+      }
+      g.restore()
+    }
+  }
+  const intensity=t<0||media.matches?1:.45+.58*Math.sin(Math.PI*t*1.5+.9)**2
+  glowAt(g,m,m,w*.117,[[0,rgba(ivory,.37*intensity)],[.42,rgba(ink,.14*intensity)],[1,rgba(ink,0)]])
+  const radius=clamp(w*.016,3.7,6.3)
+  circle(g,m,m,w*.028,rgba(brass,.68),.72)
+  bead(g,m,m,radius*intensity,t>.375?ivory:sun,8)
+  bead(g,m,m,radius*.65*intensity,ivory)
+}
+function drawCurve(){
+  const [g,w,h]=surface(iso('curve'))
+  if(!w)return
+  const night=false,D=DYE.day,fg='#392e24'
+  const at=s=>[4+s*(w-8),h*.5-curve(s)*h*.52]
+  g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.strokeStyle=rgba(fg,.23);g.lineWidth=.6;g.stroke()
+  ns.forEach((note,i)=>{
+    const k=letters.indexOf(note.section),d=note.d||0,c=levels[d].c[k],b=note.back
+    const [x,y]=at(times[i]),[x1,y1]=at(times[i+1])
+    const mx=(x+x1)/2,my=(y+y1)/2,r=Math.min((x1-x)*.5,10,b?h-my:my)
+    if(r<.65)return
+    const a=[mx-r,my],z=[mx+r,my]
+    g.globalAlpha=note.silent?.52:1
+    petal(g,[mx,my+(b?r:-r)],b?z:a,b?a:z,b?c^3:c,note.type,{night,gap:.1,lit:night?.48:0})
+  })
+  for(const [a,b] of [[0,3/8],[3/8,1]]){
+    g.globalAlpha=a?.7:1;g.setLineDash(a?[3,3]:[]);g.beginPath()
+    for(let i=0;i<=200;i++)g.lineTo(...at(a+(b-a)*i/200))
+    g.lineWidth=1.05;g.strokeStyle=fg;g.stroke()
+  }
+  g.globalAlpha=1;g.setLineDash([])
+  const place=active?.value??trace
+  if(place!=null)bead(g,...at(place),3.5,D[levels[0].t])
+  line.setAttribute('aria-valuenow',String(Math.round((place??0)*100)))
+}
+function paint(){
+  if(!ns.length)return
+  drawMandala()
+  if(editor())drawCurve()
+}
+// The library keeps the same local entry format as the original player.
+function collection(){
+  let list
+  try{list=JSON.parse(localStorage.getItem('oms')||'[]')}catch{return null}
+  return Array.isArray(list)?list:null
+}
+const saved=()=>(collection()||[]).filter(o=>typeof o?.om==='string'&&omRead(o.om))
+const myEntry=()=>saved().find(o=>o.om===omSpell(levels))
+function show(dialog){
+  dialog.showModal()
+  dialog.scrollTop=0
+}
+all('dialog').forEach(box=>{
+  box.querySelector('.op-close').onclick=()=>box.close()
+  box.onclick=e=>{
+    const b=box.getBoundingClientRect()
+    if(e.target===box&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))box.close()
+  }
+})
+function saveLabel(){
+  iso('save').textContent=myEntry()?'Edit notes':'Name & save'
+}
+iso('save').onclick=()=>{
+  const o=myEntry()
+  iso('error').hidden=true
+  iso('spelling').textContent=omSpell(levels)
+  iso('name').value=o?.name||''
+  iso('note').value=o?.note||''
+  iso('remove').hidden=!o
+  iso('remove').textContent='Remove'
+  iso('store').textContent=o?'Save changes':'Save to library'
+  show(iso('notebook'))
+}
+function write(remove){
+  const om=omSpell(levels),o=myEntry()
+  const name=iso('name').value.trim(),note=iso('note').value.trim()
+  if(!remove&&!name&&!note){iso('name').focus();return}
+  const data=collection()
+  if(data==null){
+    iso('error').textContent='Your library could not be read. Existing entries have been left untouched.'
+    iso('error').hidden=false;return
+  }
+  const next=data.filter(x=>x?.om!==om)
+  if(!remove)next.push({...o,om,name,note,on:o?.on||new Date().toLocaleDateString('en-CA')})
+  try{localStorage.oms=JSON.stringify(next)}catch{
+    iso('error').textContent='The browser could not store your OM. Copy its link to keep it.'
+    iso('error').hidden=false;return
+  }
+  iso('notebook').close()
+  saveLabel()
+  speak(remove?'Removed from your library':'Saved to your library')
+}
+iso('write').onsubmit=e=>{e.preventDefault();write(false)}
+iso('remove').onclick=e=>{
+  if(e.target.textContent==='Remove')e.target.textContent='Confirm removal'
+  else write(true)
+}
+async function copy(b,content){
+  try{
+    await navigator.clipboard.writeText(content)
+    b.dataset.original||=b.textContent
+    b.textContent='Copied'
+    clearTimeout(b.timer)
+    b.timer=setTimeout(()=>b.textContent=b.dataset.original,1400)
+  }catch{
+    const area=one('.op-clipboard textarea')
+    area.value=content;show(iso('clipboard'));area.select()
+  }
+}
+iso('copy').onclick=e=>{remember();copy(e.currentTarget,location.href)}
+iso('export').onclick=e=>copy(e.currentTarget,saved().map(o=>JSON.stringify(o)).join('\n'))
+function choose(lv,play){
+  iso('library').close()
+  openOM(lv,play)
+}
+function card(list,o,name,note){
+  const b=btn(list,'Play '+(name||o.om)+(note?', '+note:''))
+  b.className='op-card'
+  b.onclick=()=>choose(omRead(o.om),true)
+  const cv=plain(b,'','canvas')
+  cv.setAttribute('aria-hidden','true')
+  const label=plain(b,name||'Untitled')
+  if(note)plain(label,note,'small')
+  cv.dataset.om=o.om
+}
+function drawShelf(){
+  for(const cv of all('.op-card canvas')){
+    const [g,w]=surface(cv)
+    seal(g,w/2,w/2,w-1,omRead(cv.dataset.om),{night:false,gap:.55})
+  }
+}
+function shelf(){
+  const mine=saved(),stock=iso('stock'),own=iso('saved'),index=iso('index')
+  stock.replaceChildren();own.replaceChildren();index.replaceChildren()
+  iso('mine').hidden=!mine.length
+  tones.forEach((t,i)=>{
+    card(stock,OMS[i],names[i],t)
+    card(stock,OMS[i+4],names[i],'Vibrato')
+    const line=plain(index,'','p')
+    plain(line,names[i]+' · ','b')
+    FOR[t].forEach((purpose,j)=>{
+      if(j)line.append(', ')
+      const o=[...OMS,...mine].find(o=>String(o.name).toLowerCase()===purpose)
+      if(!o)return line.append(purpose)
+      const found=btn(line,'Play '+purpose)
+      found.textContent=purpose
+      found.onclick=()=>choose(omRead(o.om),true)
+    })
+  })
+  card(stock,OMS[8],'Mixed','All eight OMs, one inside the next')
+  for(const o of OMS.slice(9))card(stock,o,o.name,o.note)
+  for(const o of mine)card(own,o,o.name,o.note)
+  drawShelf()
+}
+iso('shelf').onclick=()=>{
+  iso('invalid').hidden=true
+  one('#op-word').value=omSpell(levels)
+  show(iso('library'))
+  shelf()
+}
+iso('import').onsubmit=e=>{
+  e.preventDefault()
+  let lv
+  try{lv=omRead(decodeURIComponent(one('#op-word').value.split('#').at(-1)))}catch{}
+  if(!lv){iso('invalid').hidden=false;return}
+  choose(lv,false)
+}
+iso('any').onclick=()=>{
+  const pick=n=>Math.floor(Math.random()*n)
+  choose(Array.from({length:DEEP},()=>({t:tones[pick(tones.length)],c:[0,0,0,0].map(()=>pick(8))})),false)
+}
+iso('guide').onclick=()=>show(iso('info'))
+iso('options').onclick=()=>show(iso('preferences'))
+iso('look').onchange=e=>{
+  const value=e.target.value
+  LOOK[Number(silent)]=value==='dark'
+  try{localStorage.setItem(silent?'silent':'sung',value)}catch{}
+  refresh()
+}
+iso('voice').onchange=()=>{
+  halt()
+  if(iso('voice').value==='synth')loadSynth().catch(()=>warn('The synth couldn’t load. Try Voice.'))
+}
+iso('room').onchange=halt
+iso('vol').oninput=volume
+let testTune
+iso('tune').oninput=e=>{
+  halt()
+  setTuning(Number(e.target.value))
+  iso('semitones').textContent=getTuning()+' st'
+  refresh()
+  clearTimeout(testTune)
+  testTune=setTimeout(()=>{if(iso('preferences').open)hear(1,0)},180)
+}
+iso('reset').onclick=()=>{
+  halt()
+  iso('vol').value=OM_DEFAULTS.defaultVolume
+  volume()
+  iso('voice').value='voice';iso('room').value='room'
+  iso('tune').value=0;iso('semitones').textContent='0 st';setTuning(0)
+  iso('look').value=silent?'light':'dark'
+  iso('look').dispatchEvent(new Event('change'))
+}
+
+// Read along the same normalized clock that drives the sound.
+const line=iso('curve')
+function seek(x){
+  if(active||session)halt()
+  completed=false
+  trace=clamp(x)
+  phase=Math.min(7,Math.floor(trace*8))
+  displayPlay();paint()
+}
+function tracePoint(e){
+  const r=line.getBoundingClientRect()
+  seek((e.clientX-r.left-4)/(r.width-8))
+}
+line.onpointerdown=e=>{line.setPointerCapture(e.pointerId);tracePoint(e)}
+line.onpointermove=e=>{if(line.hasPointerCapture(e.pointerId))tracePoint(e)}
+line.onkeydown=e=>{
+  const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1}[e.key]
+  if(!delta&&e.key!=='Home'&&e.key!=='End')return
+  e.preventDefault();e.stopPropagation()
+  seek(delta?(active?.value??trace??0)+delta/64:e.key==='Home'?0:1)
+}
+window.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,dialog,site-header')||one('dialog[open]'))return
+  if(e.key==='Escape'){halt();return}
+  if(e.key===' '&&!e.target.closest?.('button')){e.preventDefault();if(!e.repeat)toggle();return}
+  if(!editor())return
+  const delta={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key]
+  if(delta){
+    e.preventDefault()
+    selectNote(clamp(focus+delta[0],0,3),clamp(scope+delta[1],-1,levels.length-1))
+  }else if(/^[0-7]$/.test(e.key)){
+    revise(()=>selected().forEach(l=>l.c[focus]=Number(e.key)))
+    hear(focus,scope)
+  }
+})
+window.addEventListener('hashchange',()=>openOM(locationOM()))
+window.addEventListener('storage',e=>{if(e.key==='oms'){saveLabel();if(iso('library').open)shelf()}})
+window.addEventListener('pagehide',halt)
+
+texture()
+replaceLevels(locationOM()||levels)
+refresh()
+new ResizeObserver(paint).observe(iso('sky'))
+new ResizeObserver(()=>{if(editor())drawCurve()}).observe(iso('curve'))
+window.addEventListener('resize',()=>{if(iso('library').open)drawShelf()})
+})()
