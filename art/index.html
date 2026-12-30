@@ -228,7 +228,15 @@ for (const el of document.querySelectorAll('.film')) {
   new IntersectionObserver(e => { seen = e[0].intersectionRatio > .5; film.paused || lights() }, { threshold: [0, .5, 1] }).observe(box)
 
   const open = () => { box.classList.add('shown'); film.controls = true }
-  const start = c => { stop = 0; use(c); open(); film.play(); film.focus({ preventScroll: true }) }
+  const start = c => {
+    stop = 0
+    // Select the source on the tap. With preload="none" WebKit can stop at metadata.
+    if (c === cut && film.readyState === 0) film.load()
+    else use(c)
+    open()
+    film.play()
+    film.focus({ preventScroll: true })
+  }
   $('.play').onclick = () => start('full')
   if (short) short.onclick = () => start('short')
   film.onplay = () => { document.querySelectorAll('video').forEach(v => v === film || v.pause()); lights() }
