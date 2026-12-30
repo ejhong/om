@@ -240,7 +240,7 @@ iso('sound').onchange=e=>{halt();silent=e.target.value==='silent';completed=fals
 iso('time').onchange=e=>{halt();duration=Number(e.target.value);completed=false;refresh();remember()}
 all('[data-mode]').forEach(b=>b.onclick=()=>{
   if(mode===b.dataset.mode)return
-  if(trace!=null)halt()
+  if(trace!=null||(completed&&silent))halt()
   mode=b.dataset.mode;refresh();remember()
 })
 all('.op-families button').forEach((b,index)=>{
@@ -287,7 +287,7 @@ const pathButtons=ways.map((name,i)=>{
   return b
 })
 function selectNote(k,d){
-  if(trace!=null)halt()
+  if(trace!=null||(completed&&silent))halt()
   focus=k;scope=d
   refresh();remember();hear(k,d)
   speak((d<0?'All levels':'Level '+(d+1))+', '+letters[k]+(k===3?', silent':''))
@@ -524,7 +524,8 @@ function drawCurve(){
   g.globalAlpha=1;g.setLineDash([])
   const place=active?.value??trace
   if(place!=null)bead(g,...at(place),3.5,D[levels[0].t])
-  line.setAttribute('aria-valuenow',String(Math.round((place??0)*100)))
+  const percent=String(Math.round((place??0)*100))
+  if(line.getAttribute('aria-valuenow')!==percent)line.setAttribute('aria-valuenow',percent)
 }
 function paint(){
   if(!ns.length)return

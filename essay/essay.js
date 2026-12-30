@@ -48,6 +48,8 @@ function notes(kind, plan, depth) {
 const snd = { ctx: null, bufs: {}, now: null };
 function ac() {
   if (snd.ctx) return snd.ctx;
+  // Use the media volume on phones, just as in the player.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* unsupported */ }
   const c = snd.ctx = new (window.AudioContext || window.webkitAudioContext)(), comp = c.createDynamicsCompressor(), room = c.createConvolver();
   const dry = c.createGain(), wet = c.createGain(), end = c.createGain(), n = Math.ceil(c.sampleRate * 3.4), ir = c.createBuffer(2, n, c.sampleRate);
   for (let h = 0; h < 2; h++) {
@@ -60,7 +62,10 @@ function ac() {
   snd.in.connect(dry); snd.in.connect(room); room.connect(wet); dry.connect(comp); wet.connect(comp); comp.connect(end); end.connect(c.destination);
   return c;
 }
-const load = id => snd.bufs[id] ||= Promise.all([...'AUM'].map(v => fetch(`../om_voice/${id}_${v}.wav`).then(r => r.arrayBuffer()).then(b => ac().decodeAudioData(b)))).then(([A, U, M]) => ({ A, U, M })).catch(e => { delete snd.bufs[id]; throw e; });
+const load = id => snd.bufs[id] ||= Promise.all([...'AUM'].map(v => fetch(`../om_voice/${id}_${v}.wav`).then(r => {
+  if (!r.ok) throw Error('Voice unavailable');
+  return r.arrayBuffer();
+}).then(b => ac().decodeAudioData(b)))).then(([A, U, M]) => ({ A, U, M })).catch(e => { delete snd.bufs[id]; throw e; });
 function hush() {
   const t = snd.now;
   if (!t) return;

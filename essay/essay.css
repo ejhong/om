@@ -196,7 +196,10 @@ main figcaption{line-height:1.42}
 .coda{display:block;margin:48px auto;text-align:center;font-size:24px;font-style:italic}
 @media(max-width:1230px){
   .contents{display:block;max-width:540px;margin:14px auto 0;color:var(--rub);font-size:17px}
-  .contents summary{cursor:pointer;list-style-position:inside;padding:5px}
+  .contents summary{cursor:pointer;list-style:none;padding:8px}
+  .contents summary::-webkit-details-marker{display:none}
+  .contents summary::after{content:"";display:inline-block;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-4px) rotate(45deg);width:7px;height:7px;margin-left:10px}
+  .contents[open] summary::after{transform:translateY(0) rotate(225deg)}
   .contents nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;color:var(--soft)}
   .contents a{padding:10px 0}
   .titlepage::after{margin-top:14px}
@@ -210,7 +213,7 @@ main figcaption{line-height:1.42}
   .od-control{left:5%;right:5%;bottom:10%}
   .od-enter{bottom:1.2%;font-size:16px}
   .od-duration{margin-left:-3px}
-  .titlepage h1{font-size:clamp(30px,9.45vw,58px)}
+  .titlepage h1{font-size:clamp(29px,9vw,58px)}
   .titlepage .sub{font-size:clamp(16px,4.9vw,22px)}
   .by span{font-size:14px;margin-top:4px}
 }
