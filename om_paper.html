@@ -23,6 +23,7 @@
 <meta name="citation_publication_date" content="2026/11/06">
 <meta name="citation_pdf_url" content="https://theomproject.org/om_paper.pdf">
 <meta name="citation_doi" content="10.5281/zenodo.24020364">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
 <style>
 :root { --bg:#faf7f2; --ink:#3a3632; --muted:#8a7d6d; --bronze:#6b5d4d; --rule:#e0dbd4; --paper:#f2ece4; --stone:#c4bbb0; --bar:#e0dbd4; }
 * { box-sizing: border-box; }
@@ -86,6 +87,15 @@ li:target { background: var(--paper); }
   .table-wrap[data-t="1"] td:first-child { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 700; font-size: 16px; }
 }
 @page { size: A4; margin: 20mm 19mm 20mm; }
+@media screen {
+  :root { --muted:#735b49; --bronze:#853c27; }
+  main { padding-top:clamp(42px,7vw,92px); max-width:736px; }
+  h1,h2,h3,.head p:not(.kicker) { font:400 32px/1.16 'Sorts Mill Goudy',Georgia,serif; color:#241e19; }
+  h1 { font-size:clamp(35px,5vw,54px); line-height:1.07; letter-spacing:-.025em; margin:20px 0 22px; }
+  h3 { font-size:23px; font-style:italic; color:var(--bronze); }
+  .head p:not(.kicker) { font-size:17px; line-height:1.5; }
+  .head .kicker { letter-spacing:.11em; font-size:11px; }
+}
 @media print {
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { background: #fff; font-size: 10.4pt; line-height: 1.52; }
@@ -127,7 +137,7 @@ li:target { background: var(--paper); }
 </style>
 </head>
 <body>
-<script src="https://theomproject.org/header.js"></script>
+<script src="header.js"></script>
 <main>
 <header class="head"><p class="kicker">Position paper · preprint · not peer reviewed</p><h1>The construction of OM: voice, breath and the scaffolding of meditation</h1><p>Eugene Jhong · The OM Project, independent · 29 December 2026 · draft 10</p>
 <p><em>Written by AI (Claude Opus 5.5 and 5.6, Anthropic) under the author&#39;s direction, and refereed by a second model (Claude Fable 5.1). See <a href="#authorship-and-ai-use">Authorship and AI use</a>.</em></p>

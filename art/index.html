@@ -22,9 +22,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@1&family=Sorts+Mill+Goudy:ital@0;1&family=Tiro+Devanagari+Sanskrit&display=swap">
 <style>
 /* A dark room with one lit screen. The room takes its light from the film. Every red dot is a sound, as in the essay. */
-:root{--room:#0f0d0c;--pale:#f1e8da;--dim:#b8ab97;--low:#8d806e;--rule:#2b2622;--gold:#e3c68c;--red:#d43a22;
+:root{--room:#101014;--pale:#f1e8da;--dim:#b8ab97;--low:#8d806e;--rule:#2b2622;--gold:#e3c68c;--red:#d43a22;
 --serif:'Sorts Mill Goudy','Goudy Old Style','Iowan Old Style',Palatino,Georgia,serif;--exact:'EB Garamond','Iowan Old Style',Palatino,Georgia,serif;
---w:max(min(100vw - 64px,560px),min(100vw - 64px,(100svh - 83px - 118px)*16/9,1720px))}
+--w:max(min(100vw - 64px,560px),min(100vw - 64px,(100svh - 124px - 138px)*16/9,1720px))}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--room);overflow-x:clip}
 body{margin:0;background:var(--room);color:var(--pale);font:400 18.5px/1.46 var(--serif);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -112,12 +112,24 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
   .next{padding-top:44px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{animation:none!important;transition:none!important}}
+.program{display:flex;justify-content:center;align-items:baseline;gap:clamp(20px,4vw,80px);font-size:18px;padding:27px 0 0}
+.program a{text-decoration:none;color:var(--pale)}
+.program i{color:var(--gold);font-size:.82em;margin-right:6px;font-style:normal}
+.program a:hover{color:var(--gold)}
+.cap h2{letter-spacing:-.025em}
+.meta a,.meta button{color:var(--gold)}
+@media(max-width:760px){.program{display:none}}
 </style>
 </head>
 <body>
-<script src="https://theomproject.org/header.js" data-dark></script>
+<script src="../header.js" data-dark></script>
 <main>
 <h1 class="sr">Art</h1>
+<nav class="program dim" aria-label="Films">
+  <a href="#the-architecture-of-om"><i>I</i> The Architecture of OM</a>
+  <a href="#one-om"><i>II</i> One OM</a>
+  <a href="#the-boy-and-death"><i>III</i> The Boy and Death</a>
+</nav>
 <section class="film cinema" id="the-architecture-of-om" aria-label="The Architecture of OM, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">

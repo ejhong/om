@@ -13,29 +13,42 @@
 <meta property="og:url" content="https://theomproject.org/essay/">
 <meta property="og:image" content="https://theomproject.org/essay/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e0dbd4">
+<meta name="theme-color" content="#091329">
 <link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gurmukhi:wght@500&text=%E0%A9%B4&display=swap">
-<link rel="stylesheet" href="essay.css?v=79f37def">
+<link rel="stylesheet" href="essay.css?v=dawn1">
 </head>
 <body>
-<script src="https://theomproject.org/header.js"></script>
-<div class="page">
-<nav class="toc" id="toc" aria-label="Contents"></nav>
-<main>
-<header>
+<script src="../header.js" data-sky></script>
+<div id="om-first-listen">
+  <section id="dawn" class="od-sea" aria-label="Listen to one OM">
+    <canvas aria-hidden="true"></canvas>
+    <h2>When the voice stops,<br><em>keep listening.</em></h2>
+    <div class="od-control">
+      <button type="button" class="od-hear"><span class="od-dot" aria-hidden="true"></span><span class="od-label">Hear one OM</span><span class="od-duration">11s</span></button>
+      <button type="button" class="od-show" aria-pressed="false">Show the shape</button>
+    </div>
+    <a class="od-enter" href="../om_prj.html?seconds=11#smad1010" aria-label="Open this OM in the player">Open in Player <span aria-hidden="true">↗</span></a>
+    <div class="od-announce" aria-live="polite"></div>
+  </section>
+</div>
+<header class="titlepage">
   <h1>OM Is the Algorithm</h1>
   <p class="sub">A programmer’s guide to meditation</p>
   <p class="by">Eugene Jhong, <a href="#ai">with help from AI</a> <span>Draft, 29 December 2026</span></p>
+  <details class="contents">
+    <summary>Contents</summary>
+    <nav aria-label="Essay sections">
+      <a href="#secret">The Secret</a><a href="#algorithm">The Algorithm</a>
+      <a href="#silence">The Silence</a><a href="#question">The Question</a><a href="#code">In pseudocode</a>
+    </nav>
+  </details>
 </header>
-
-<figure class="wide dawn" id="dawn">
-  <div class="st"><canvas aria-hidden="true"></canvas><svg aria-hidden="true"></svg><button class="dot" id="hear" aria-label="Hear an OM"></button></div>
-  <figcaption>An OM, drawn as a sunrise. Press the red dot to hear it. The horizon is your home note and the sun is your voice. It starts below, comes up through home, rises just above it and turns back. The voice stops there. Then you breathe in, and in silence the sun touches the horizon, dips under it and climbs higher than before.</figcaption>
-</figure>
-
+<div class="page">
+<nav class="toc" id="toc" aria-label="Contents"></nav>
+<main>
 <div class="intro">
 <figure class="m">
   <a href="../codex/jain-om-five-paramesthins/"><img src="img/jain.jpg" width="1200" height="534" alt="Jain manuscript page: a red and gold grid of seated figures around a small blue panel, lines of black script, and three large red dots"></a>
@@ -59,6 +72,10 @@
   <a class="ul" href="../codex/chandogya-1-4/"><img src="img/chandogya.jpg" width="1200" height="526" loading="lazy" alt="Leaf with ten lines of bold black Devanagari, the opening of the Chandogya Upanishad"><i style="left:35.5%;top:21.4%;width:14.8%"></i></a>
   <figcaption>The first page of the <a href="../codex/chandogya-1-4/">Chandogya Upanishad</a>, about 7th to 6th century BCE, in a copy made in 1849. Underlined: <i>om, this syllable</i>.</figcaption>
 </figure>
+<a class="film-link" href="../art/#the-boy-and-death">
+  <img loading="lazy" src="../art/the-boy-and-death.jpg" width="160" height="90" alt="">
+  <span><small>Watch the film · 2 min 38 s</small>The Boy and Death</span>
+</a>
 <p>The Mandukya, the shortest of the great Upanishads, begins, “Om!—This syllable is this whole world.” Then it does something a programmer will recognize. It takes the syllable apart. A is waking, U is dreaming, M is deep sleep, and there’s a fourth part that makes no sound at all. Hold on to that fourth part. We’ll need it.</p>
 <figure class="m">
   <a class="ul" href="../codex/mandukya-1-2/"><img src="img/mandukya.jpg" width="1200" height="548" loading="lazy" alt="Water-stained leaf with seven lines of large black Devanagari, crowded with handwritten notes"><i style="left:50.1%;top:45.2%;width:33.5%"></i></a>
@@ -154,6 +171,10 @@
   <div><p>Three inside<span>1.1 quadrillion</span></p><div class="st"><canvas data-d="4" aria-hidden="true"></canvas><button class="dot" aria-label="Hear an OM with three inside it"></button></div></div>
   <figcaption>Each bead is a note, each string is one breath out and one breath in, and each color is a different style. The open beads are silent. These are the counts for singing one out loud.</figcaption>
 </figure>
+<a class="film-link" href="../art/#the-architecture-of-om">
+  <img loading="lazy" src="../art/the-architecture-of-om.jpg" width="160" height="90" alt="">
+  <span><small>Watch the film · 2 min</small>The Architecture of OM</span>
+</a>
 <p>The closest thing I’ve found to this is from the 1700s, in a book whose title means <a href="https://archive.org/details/Acc.No.4184-VarivasyaRahasya-1941">“The Secret of Worship.”</a> Its author, a Tantric scholar named Bhaskararaya, timed the hum that closes a sacred syllable in parts, each half as long as the one before, starting at the middle of the forehead and moving up.</p>
 
 <h3>Choosing one</h3>
@@ -280,6 +301,7 @@ while True:
         break                                # it worked. If not, try another
 </code></pre>
 
+<a class="coda" href="../om_prj.html?seconds=11#smad1010">Return to the opening OM <span aria-hidden="true">↗</span></a>
 <footer>
   <p class="cr">© 2026 Eugene Jhong</p>
   <p id="ai"><i>Written with AI.</i> The ideas and the practice are mine. Claude, made by Anthropic, turned my notes and dictation into the text, drew the diagrams and built the page.</p>
@@ -288,7 +310,7 @@ while True:
 </footer>
 </main>
 </div>
-<script src="essay.js?v=33dfad56"></script>
+<script src="essay.js?v=dawn1"></script>
 <script src="bag.js?v=d69e84d2"></script>
 </body>
 </html>
