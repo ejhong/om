@@ -606,19 +606,20 @@ $$('#strings canvas').forEach(cv => {
 // ---- a mixed OM: every kind, straight and then with vibrato, one inside the next
 press(dot($('#mixed .st'), '50%', '50%', 'Hear a mixed OM'), 0, off => sing({ kind: $('#mixed .st a').hash.slice(1).split('.').map(word => KIND.findIndex(q => q[1] === word.slice(0, 4))), plan: [0, 1].flatMap(v => Array(4).fill([6 + v, 6 + v, v, v])), depth: 8, T: 16, done: off }));
 
-// ---- what stays: air in the body over time, when a silent OM works and when it doesn't
+// ---- what stays: the breath over time, and under it what you build. That grows from the first moment to the turn; then it holds, or it's gone
 (function () {
-  const s = $('#stay svg'), X = t => 3 + t * 34.4, t1 = 2.9, t2 = 4.6, t3 = 5.7;  // the way back from t1 to t2, ordinary breath from t3
+  const s = $('#stay svg'), X = t => 3 + t * 34.4, t1 = 2.9, t2 = 4.6, t3 = 5.7, UP = .27;  // the turn at t1, the breath in to t2, ordinary breath from t3
   for (const [top, ok] of [[8, 1], [118, 0]]) {
-    const y = v => top + 78 - v * 66, fl = t => t < t1 ? 0 : t < t2 ? .24 * ss(t, t1, t2) : ok ? .24 : .24 * Math.exp(-(t - t2) / .8);
-    const air = t => t < .7 ? ss(t, 0, .7) : t < t1 ? 1 - ss(t, .7, 2.5) : t < t2 ? ss(t, t1, t2) : t < t3 ? mix(1, fl(t), ss(t, t2 + .2, t3)) : fl(t) + .16 * (1 - Math.cos((t - t3) / 1.02 * 2 * Math.PI));
+    const y = v => top + 78 - v * 66, built = t => t < t1 ? UP * ss(t, -.5, t1 + .25) ** 1.15 / ss(t1, -.5, t1 + .25) ** 1.15 : ok ? UP : UP * Math.exp(-(((t - t1) / 1.15) ** 1.5));
+    const air = t => t < .7 ? ss(t, 0, .7) : t < t1 ? 1 - ss(t, .7, 2.5) : t < t2 ? ss(t, t1, t2) : t < t3 ? mix(1, built(t), ss(t, t2 + .2, t3)) : built(t) + .16 * (1 - Math.cos((t - t3) / 1.02 * 2 * Math.PI));
     const pl = (a, b, f, n = 160) => Array.from({ length: n + 1 }, (_, i) => { const t = mix(a, b, i / n); return `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${y(f(t)).toFixed(1)}`; }).join('');
-    el(s, 'path', { d: `${pl(t1, 10, fl)}L${X(10)} ${y(0)}L${X(t1)} ${y(0)}Z`, fill: '#e59a35', 'fill-opacity': .62 });
+    el(s, 'path', { d: `${pl(0, 10, built, 240)}L${X(10)} ${y(0)}L${X(0)} ${y(0)}Z`, fill: '#e59a35', 'fill-opacity': .62 });
     el(s, 'line', { x1: 0, x2: 350, y1: y(0), y2: y(0), stroke: '#cdc2b1', 'stroke-width': 1 });
+    el(s, 'line', { x1: X(t1), x2: X(t1), y1: y(.86), y2: y(0), stroke: '#8f8171', 'stroke-width': 1, 'stroke-dasharray': '1.5 3.5' });
+    el(s, 'text', { x: X(t1), y: y(.92), class: 'c', 'text-anchor': 'middle' }, 'the turn');
     el(s, 'path', { d: pl(0, 10, air, 260), fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linejoin': 'round' });
     el(s, 'text', { x: X(5.75), y: top + 13 }, ok ? 'It worked' : 'It didn’t');
     el(s, 'text', { x: X(5.75), y: top + 30, class: 'c' }, ok ? 'breathing over what stays' : 'nothing left to ride on');
-    if (ok) el(s, 'text', { x: X(1.95), y: top + 10, class: 'c' }, 'the silent OM');
   }
 })();
 
