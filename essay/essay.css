@@ -79,6 +79,7 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .ways .ln.h{color:var(--rub)}
 .ways .lb{display:grid;grid-template-columns:repeat(4,1fr);font-size:14.6px;line-height:1.2;color:var(--soft);margin-top:4px}
 .ways svg,.bend svg{width:100%;overflow:visible}
+.bend .st .dot{margin:-8.5px 0 0 -8.5px}
 .bend text,.stay text{font:16px var(--serif);fill:var(--text)}
 .stay{margin-top:3px}
 .stay .c{font-size:14px;font-style:italic;fill:var(--soft)}
@@ -126,7 +127,7 @@ footer .cr{font-size:16px;color:var(--ink)}
   .m{float:none;width:auto;margin:14px 0 16px}
   .intro{display:flex;flex-direction:column}.intro>p{order:2}.intro>p:first-of-type{order:0}.intro>.m{order:1}
     .wide{margin:18px 0}
-  .bend,.stay,.bag{max-width:440px}
+  .stay,.bag{max-width:440px}
   .yogi,.mirror{max-width:420px}.mirror{width:auto;margin-right:0}
   .frieze>div{flex-wrap:wrap}
   .frieze a:nth-child(1){flex-basis:100%}
@@ -202,8 +203,13 @@ main figcaption{line-height:1.42}
 .film-link{display:flex;align-items:center;gap:clamp(13px,2vw,24px);text-decoration:none;border-block:1px solid #d9cbb9;padding:14px 0;margin:24px 0 28px;font-size:clamp(19px,2vw,26px);line-height:1.15;letter-spacing:-.02em}
 .film-link img{width:32%;flex:none}
 .film-link small{display:block;color:var(--rub);font-size:15px;letter-spacing:0;margin-bottom:5px;font-style:italic}
-.film-link:hover,.coda{color:var(--rub)}
-.coda{display:block;margin:48px auto;text-align:center;font-size:24px;font-style:italic}
+.film-link:hover{color:var(--rub)}
+.again{display:flex;align-items:center;justify-content:center;gap:13px;margin:30px auto 8px;padding:10px 14px;color:var(--rub);font:italic 21px/1.2 var(--serif)}
+.again .od-dot{margin:0;width:21px;height:21px;background:var(--red);box-shadow:none;transition:box-shadow .2s}
+.again:hover .od-dot{box-shadow:0 0 0 6px rgba(192,50,28,.18)}
+.od-read{margin:15px auto 0;padding:0 20px;text-align:center;font:italic 16px/1.4 var(--serif);color:var(--soft)}
+.od-read+.titlepage{padding-top:clamp(26px,4.6svh,62px)}
+p code{font:400 .8em/1 var(--mono);color:#7a4a78}
 @media(max-width:1230px){
   .contents{display:block;max-width:540px;margin:14px auto 0;color:var(--rub);font-size:17px}
   .contents summary{cursor:pointer;list-style:none;padding:8px}

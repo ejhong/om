@@ -365,7 +365,10 @@ void main(){
       el(guide, 'path', { d: 'M' + (a-r) + ' ' + b + 'a' + r + ' ' + r + ' 0 1 0 ' + (2*r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2*r) + ' 0', fill: j <= 3 ? '#fff4ce' : '#5a4349', stroke: j <= 3 ? '#bd8850' : '#ffefd3', 'stroke-width': .94 });
     }
     path = el(guide, 'path', { fill: 'none', stroke: '#fff2d0', 'stroke-width': 2.25, 'stroke-linecap': 'round' });
-    ls = [...SEC.slice(0, 4), 'breathe in'].map((c, i) => el(guide, 'text', { x: x(i < 4 ? i + 1 : 6.5), y: baseline, 'text-anchor': 'middle' }, c));
+    // The breath in begins as the N ends, and carries the rest of the way.
+    ls = [...SEC.slice(0, 4), 'breathe in'].map((c, i) => el(guide, 'text', { x: x(i < 4 ? i + 1 : 4.62), y: baseline, 'text-anchor': i < 4 ? 'middle' : 'start' }, c));
+    const from = x(4.62) + ls[4].getComputedTextLength() + 12, to = x(8.5) - 1, ay = baseline - (W > 720 ? 6.5 : 5);
+    if (to - from > 24) el(guide, 'path', { class: 'od-breath', d: `M${from} ${ay}H${to}m-6 -4l6 4l-6 4`, fill: 'none', stroke: '#fff0d2', 'stroke-opacity': .5, 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     el(guide, 'text', { x: home.offsetLeft + 19, y: hy - 10 }, 'home');
     sun = el(arc, 'circle', { class:'od-bead', r: 4.3, fill: '#fff6e0' });
     render();
@@ -441,6 +444,14 @@ void main(){
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
 })();
 
+// ---- at the end, the first OM again: up to the lake, and the sun
+$('#again').onclick = () => {
+  const go = $('#hear');
+  ac().resume();
+  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  if (!go.classList.contains('od-playing')) setTimeout(() => go.click(), calm ? 60 : 1100);
+};
+
 // ---- four kinds
 $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, plan: [0, 1, 0, 1], T: 7.6, done: off })));
 
@@ -485,20 +496,42 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
   });
 })();
 
-// ---- the bend
+// ---- the bend, counted by its shape and by ear
 (function () {
-  const f = $('#bend .st'), s = $('svg', f), hy = 88, X = u => 12 + (u - .4) / 8.2 * 330, Y = v => hy - v * 46;
-  el(s, 'line', { x1: 0, x2: 350, y1: hy, y2: hy, stroke: RED, 'stroke-width': 1.3 });
-  el(s, 'text', { x: 25, y: hy - 7, 'font-style': 'italic', style: 'fill:#a92a17' }, 'home');
-  el(s, 'path', { d: line(X, Y, .1, 3.5), fill: 'none', stroke: INK, 'stroke-width': 1.9, 'stroke-linecap': 'round' });
-  el(s, 'path', { d: line(X, Y, 3.58, 8.6), fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-dasharray': '.1 5' });
-  [...SEC].forEach((c, i) => {
-    el(s, 'circle', { cx: X(i + 1), cy: Y(bend(i + 1)), r: 4, fill: i >= VOX ? '#faf7f2' : INK, stroke: INK, 'stroke-width': 1.5 });
-    if (i < 4) el(s, 'text', { x: X(i + 1), y: 180, 'text-anchor': 'middle', 'fill-opacity': i >= VOX ? .5 : 1 }, c);
-  });
-  el(s, 'text', { x: X(6.5), y: 180, 'text-anchor': 'middle', 'fill-opacity': .5 }, 'breathe in');
-  const p = el(s, 'circle', { r: 7.5, fill: '#e59a35', stroke: '#fff6e2', 'stroke-width': 1.5, opacity: 0 });
-  press(dot(f, `${10 / 3.5}%`, `${hy / 1.86}%`, 'Hear the bend'), 0, off => sing({ kind: 0, plan: [0, 0, 1, 0], T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); p.setAttribute('cy', Y(bend(u))); }, done: () => { off(); p.setAttribute('opacity', 0); } }));
+  const f = $('#bend .st'), s = $('svg', f), q = dot(f, '0', '0', 'Hear the bend'), SOFT = '#685b4c';
+  let X, Y, p, was = 0;
+  function draw() {
+    const W = f.clientWidth, big = W > 620;
+    if (!W || W === was) return;
+    was = W;
+    const hy = big ? 118 : 74, amp = big ? 68 : 42, m = big ? 34 : 14, H = big ? 346 : 240, ly = big ? 256 : 166, r = big ? 6.5 : 4.4, fs = big ? 23 : 17, sm = big ? 17 : 13.5;
+    X = u => m + (u - .5) / 8 * (W - 2 * m); Y = v => hy - v * amp;
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.style.height = H + 'px'; s.replaceChildren();
+    el(s, 'line', { x1: 0, x2: W, y1: hy, y2: hy, stroke: RED, 'stroke-width': 1.3 });
+    el(s, 'text', { x: big ? 30 : 22, y: hy - (big ? 11 : 7), 'font-style': 'italic', style: `fill:#a92a17;font-size:${fs}px` }, 'home');
+    el(s, 'line', { x1: X(4.5), x2: X(4.5), y1: big ? 14 : 10, y2: H - (big ? 6 : 4), stroke: '#cdbfaa', 'stroke-width': 1, 'stroke-dasharray': '2 5' });
+    el(s, 'text', { x: X(4.5) - (big ? 11 : 7), y: big ? 26 : 19, 'text-anchor': 'end', 'font-style': 'italic', style: `fill:${SOFT};font-size:${sm}px` }, 'the turn');
+    const br = el(s, 'text', { x: X(4.5) + (big ? 11 : 7), y: big ? 26 : 19, 'font-style': 'italic', style: `fill:${SOFT};font-size:${sm}px` }, 'breathe in'), bx = X(4.5) + (big ? 11 : 7) + br.getComputedTextLength() + 9, by = big ? 21 : 15;
+    el(s, 'path', { d: `M${bx} ${by}h${big ? 46 : 22}m-5 -3.5l5 3.5l-5 3.5`, fill: 'none', stroke: SOFT, 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    el(s, 'path', { d: line(X, Y, .5, 3.5), fill: 'none', stroke: INK, 'stroke-width': big ? 2.4 : 1.9, 'stroke-linecap': 'round' });
+    el(s, 'path', { d: line(X, Y, 3.58, 8.5), fill: 'none', stroke: INK, 'stroke-width': big ? 2.1 : 1.7, 'stroke-linecap': 'round', 'stroke-dasharray': big ? '.1 7' : '.1 5' });
+    [...SEC].forEach((c, i) => {
+      el(s, 'circle', { cx: X(i + 1), cy: Y(bend(i + 1)), r, fill: i >= VOX ? '#faf7f2' : INK, stroke: INK, 'stroke-width': big ? 1.9 : 1.5 });
+      el(s, 'text', { x: X(i + 1), y: ly, 'text-anchor': 'middle', style: `font-size:${fs}px;fill:${i >= VOX ? '#9c8f7e' : INK}` }, c);
+    });
+    const span = (a, b, y, t, ink) => {  // from note a to note b
+      const x = X(a) - (big ? 14 : 8), z = X(b) + (big ? 14 : 8), d = big ? 5 : 4;
+      el(s, 'path', { d: `M${x} ${y - d}V${y}H${z}V${y - d}`, fill: 'none', stroke: ink, 'stroke-width': 1 });
+      el(s, 'text', { x: (x + z) / 2, y: y + (big ? 20 : 15), 'text-anchor': 'middle', 'font-style': 'italic', style: `font-size:${sm}px;fill:${ink}` }, t);
+    };
+    const y1 = ly + (big ? 17 : 13), y2 = y1 + (big ? 42 : 32);
+    span(1, 4, y1, 'four out', SOFT); span(5, 8, y1, 'four back', SOFT);
+    span(1, 3, y2, 'three you hear', '#a92a17'); span(4, 8, y2, 'five you don’t', SOFT);
+    p = el(s, 'circle', { r: big ? 10 : 7.5, fill: '#e59a35', stroke: '#fff6e2', 'stroke-width': 1.5, opacity: 0 });
+    q.style.left = (big ? 12 : 9) + 'px'; q.style.top = hy + 'px';
+  }
+  draw(); new ResizeObserver(draw).observe(f);
+  press(q, 0, off => sing({ kind: 0, plan: [0, 0, 1, 0], T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); p.setAttribute('cy', Y(bend(u))); }, done: () => { off(); p.setAttribute('opacity', 0); } }));
 })();
 
 // ---- the cloth of 4,096
@@ -546,7 +579,7 @@ const quad = (g, x, y, s, p, ink) => p.forEach((c, i) => tile(g, x + (i & 1) * s
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => made && draw(), 160); });
 })();
 
-// ---- OMs inside OMs: beads on a breath out and a breath in, a color a style
+// ---- OMs inside OMs: beads on a breath out and a breath in, in the color of their kind
 $$('#strings canvas').forEach(cv => {
   const d = +cv.dataset.d, plan = [0, 3, 5, 6], b = cv.nextElementSibling, ns = notes(0, plan, d);
   function draw(u = 0) {
@@ -559,7 +592,7 @@ $$('#strings canvas').forEach(cv => {
     for (let v = .5; v <= 8.5; v += .03) g.lineTo(X(v), Y(bend(v)));
     g.stroke();
     for (const n of ns) {
-      const m = n.u + n.w / 2, x = X(m), y = Y(bend(m)), q = Math.min(R * 1.8 ** -n.k, n.w * sw * .49), c = COL[n.st];
+      const m = n.u + n.w / 2, x = X(m), y = Y(bend(m)), q = Math.min(R * 1.8 ** -n.k, n.w * sw * .49), c = '#a93620';
       if (u >= n.u && u < n.u + n.w) { const z = q * 2 + 9, h = g.createRadialGradient(x, y, 0, x, y, z); h.addColorStop(0, 'rgba(240,150,40,.95)'); h.addColorStop(1, 'rgba(240,150,40,0)'); g.fillStyle = h; g.beginPath(); g.arc(x, y, z, 0, 7); g.fill(); }
       g.beginPath(); g.arc(x, y, q, 0, 7);
       if (n.n > VOX) { g.fillStyle = '#faf7f2'; g.fill(); g.strokeStyle = c; g.lineWidth = Math.max(1, q * .16); g.stroke(); }
