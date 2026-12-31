@@ -34,7 +34,7 @@
       --bar:#faf7f0;--ink:#2b241d;--quiet:#644f3e;--accent:#974027;--mark:#996437;--line:#61442133;
       --serif:'Sorts Mill Goudy','Iowan Old Style',Baskerville,Georgia,serif;
       color:var(--ink);background:var(--bar);font:400 18px/1.2 var(--serif);-webkit-font-smoothing:antialiased}
-    :host([dark]),:host([sky]){--bar:#101014;--ink:#fff2db;--quiet:#d5c7b2;--accent:#efc389;--mark:#efc389;--line:#eec28d35}
+    :host([dark]),:host([sky]){--bar:#070d1d;--ink:#fff2db;--quiet:#d5c7b2;--accent:#efc389;--mark:#efc389;--line:#eec28d35}
     :host([sky]){background:transparent;position:absolute;inset:0 0 auto}
     *{box-sizing:border-box}
     header{height:76px;margin:auto;max-width:1680px;padding:0 clamp(24px,5vw,82px);display:grid;align-items:center;grid-template-columns:1fr auto 1fr;column-gap:18px}

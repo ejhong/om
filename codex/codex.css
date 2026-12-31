@@ -1,6 +1,6 @@
 /* The OM Codex: one thing lit in a dark room, then paper to read it on, in the essay's hand. Generated from omdb/look.css: edit there. */
 :root{--bg:#faf7f2;--ink:#262320;--text:#322e2a;--soft:#685b4c;--rule:#e0dbd4;--red:#c0321c;--rub:#a92a17;
---room:#1b1917;--pale:#f1e8da;--dim:#b8ab97;--gold:#e3c68c;--ember:#ea7257;
+--room:#070d1d;--pale:#f1e8da;--dim:#b8ab97;--gold:#e3c68c;--ember:#ea7257;
 --serif:'Sorts Mill Goudy','Goudy Old Style','Iowan Old Style',Palatino,Georgia,serif;--exact:'EB Garamond','Iowan Old Style',Palatino,Georgia,serif;
 --t:570px;--g:36px;--r:350px}
 *{box-sizing:border-box}
@@ -24,7 +24,7 @@ section[id],div[id],h2[id]{scroll-margin-top:18px}
 .rub{font-size:19.5px;line-height:1.25;font-style:italic;color:var(--rub)}
 
 /* the dark room */
-.room{background:radial-gradient(120% 620px at 50% 0,#2b2824,var(--room)) var(--room);color:var(--pale)}
+.room{background:radial-gradient(120% 620px at 50% 0,#211e1f,var(--room)) var(--room);color:var(--pale)}
 .room a{text-decoration:none}
 .room h1{color:var(--pale)}
 .of{font-style:italic;color:var(--dim)}
