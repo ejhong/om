@@ -104,8 +104,14 @@ if (typeof document !== 'undefined') {
   globalThis.omSeal = { seal, DYE, mix };  // for the essay's stack
   document.dispatchEvent(new Event('omseal'));
   // Let the address define both the picture and the performance.
-  for (const cv of document.querySelectorAll('canvas[data-mixed]')) {
-    const lv = cv.closest('a').hash.slice(1).split('.').map(word => ({ t: word.slice(0, 4), c: Array.from(word.slice(4), Number) }));
+  for (const cv of document.querySelectorAll('canvas[data-mixed]')) {  // its words, the type once or on each level, as until 12-31
+    let t;
+    const lv = cv.closest('a').hash.slice(1).split('.').flatMap(w => {
+      const m = w.match(/^([a-z]{4})?(?:([0-7]{4})(?:x(\d))?)?$/);
+      if (!m) return [];
+      t ??= m[1];
+      return m[2] ? Array.from({ length: +(m[3] ?? 1) }, () => ({ t, c: Array.from(m[2], Number) })) : [];
+    });
     seal(cv.getContext('2d'), cv.width / 2, cv.height / 2, cv.width - 6, lv, { gap: 2.8 });
   }
   for (const cv of document.querySelectorAll('canvas[data-petal]')) {

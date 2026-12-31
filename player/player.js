@@ -16,16 +16,16 @@ const btn=(where,label)=>{
   return b
 }
 const plain=(par,txt,tag='span')=>{const item=document.createElement(tag);item.textContent=txt;par.append(item);return item}
-// An OM's words, each level's type in its ink and a span a digit, so a note can light its digit in each level that holds it
+// An OM's words, its type once in its ink, then a span a digit, so a note can light its digit in each level that holds it
 function spell(par,lv,ink){
-  const rs=[]
-  lv.forEach((l,d)=>{const w=l.c.join(''),r=rs.at(-1);if(r&&r.t===l.t&&r.w===w)r.n++;else rs.push({t:l.t,w,d,n:1})})
-  rs.forEach((r,j)=>{
-    if(j)par.append('.',document.createElement('wbr'))
-    plain(par,r.t,'b').style.color=ink[r.t]
+  const rs=[],t=lv[0].t
+  lv.forEach((l,d)=>{const w=l.c.join(''),r=rs.at(-1);if(r&&r.w===w)r.n++;else rs.push({w,d,n:1})})
+  plain(par,t,'b').style.color=ink[t]
+  rs.forEach(r=>{
+    par.append('.',document.createElement('wbr'))
     for(let k=0;k<4;k++){
       const g=plain(par,r.w[k])
-      g.style.setProperty('--op-type',ink[r.t])
+      g.style.setProperty('--op-type',ink[t])
       Object.assign(g.dataset,{k,from:r.d,to:r.d+r.n})
     }
     if(r.n>1)par.append('x'+r.n)
@@ -719,7 +719,8 @@ function collection(){
   try{list=JSON.parse(localStorage.getItem('oms')||'[]')}catch{return null}
   return Array.isArray(list)?list:null
 }
-const saved=()=>(collection()||[]).filter(o=>typeof o?.om==='string'&&omRead(o.om))
+const words=w=>{const lv=typeof w==='string'&&omRead(w);return lv?omSpell(lv):null}  // as written now, whenever it was saved
+const saved=()=>(collection()||[]).flatMap(o=>words(o?.om)?[{...o,om:words(o.om)}]:[])
 const myEntry=()=>saved().find(o=>o.om===omSpell(levels))
 function show(dialog){
   dialog.showModal()
@@ -755,7 +756,7 @@ function write(remove){
     iso('error').textContent='Your library could not be read. Existing entries have been left untouched.'
     iso('error').hidden=false;return
   }
-  const next=data.filter(x=>x?.om!==om)
+  const next=data.filter(x=>words(x?.om)!==om)
   if(!remove)next.push({...o,om,name,note,on:o?.on||new Date().toLocaleDateString('en-CA')})
   try{localStorage.oms=JSON.stringify(next)}catch{
     iso('error').textContent='The browser could not store your OM. Copy its link to keep it.'
