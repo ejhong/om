@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Art · The OM Project</title>
-<meta name="description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, ONE OM and The Boy and Death.">
+<meta name="description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, ONE OM, The Boy and Death, and three earlier films.">
 <meta name="author" content="Eugene Jhong">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The OM Project">
 <meta property="og:title" content="Films from The OM Project">
-<meta property="og:description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, ONE OM and The Boy and Death.">
+<meta property="og:description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, ONE OM, The Boy and Death, and three earlier films.">
 <meta property="og:url" content="https://theomproject.org/art/">
 <meta property="og:image" content="https://theomproject.org/art/og.jpg?v=4">
 <meta property="og:image:width" content="2400">
@@ -19,7 +19,6 @@
 <meta name="theme-color" content="#070d1d">
 <link rel="canonical" href="https://theomproject.org/art/">
 <link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preload" as="image" href="the-architecture-of-om.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@1&family=Sorts+Mill+Goudy:ital@0;1&family=Tiro+Devanagari+Sanskrit&display=swap">
 <style>
@@ -39,15 +38,42 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2px}
 img,video,canvas{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-main{width:var(--w);margin:0 auto;position:relative;z-index:0}
+main{position:relative;z-index:0}
+.film,.away{width:var(--w);margin:0 auto}
+
+/* the wall: every film small, one press from the big screen */
+.wall{width:min(100vw - 64px,1096px);margin:0 auto;padding:44px 0 6px}
+h1{font-size:46px;line-height:1.05;letter-spacing:-.018em}
+.wall .lead{color:var(--dim);font-size:19px;margin:5px 0 25px}
+.wall h2{margin-top:60px;font-size:31px}.wall h2+.lead{font-size:18px;margin:3px 0 21px}
+.wall ul{list-style:none;margin:0;padding:0;display:grid;gap:36px 28px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wall .three{gap:32px 24px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{display:block;text-decoration:none}
+.pic{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;box-shadow:0 0 0 1px #ffffff12,0 16px 44px #0007}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1),filter .5s}
+.pic .dot{position:absolute;left:16px;bottom:16px;box-shadow:0 0 0 1px #ffd9b34d,0 0 18px 2px #d43a2280}
+.card:hover img,.card:focus-visible img{transform:scale(1.028);filter:brightness(1.07)}
+.card:hover .dot{box-shadow:0 0 0 1px #ffd9b380,0 0 0 7px #d43a2240,0 0 26px 5px #d43a2299}
+.txt{display:grid;grid-template-columns:1fr auto;gap:1px 18px;align-items:baseline;padding-top:12px}
+.txt b{font-weight:400;font-size:25px;line-height:1.15;letter-spacing:-.016em}
+.txt span{grid-column:1/-1;font-size:17.5px;line-height:1.36;color:#cfc3b0;text-wrap:pretty}
+.txt em{grid-area:1/2;font-size:16px;color:var(--low);white-space:nowrap}
+.three .txt b{font-size:22px}.three .txt span{font-size:16.5px}.three .txt em{font-size:15px}.three .dot{width:14px;height:14px;left:13px;bottom:13px}
+
+/* one film at a time, the wall away */
+.film:not(:target){display:none}
+.away{display:none;justify-content:space-between;gap:24px;padding:19px 0 0;font-size:18px}
+footer{width:min(100vw - 64px,1096px)}body:has(.film:target) footer{width:var(--w)}
+body:has(.film:target) .away{display:flex}body:has(.film:target) .wall{display:none}
+.away a{text-decoration:none;color:var(--gold)}.away a:hover{color:var(--pale)}
+.film{scroll-margin-top:140px}
 .dim{transition:opacity 1.2s}
 .on .dim{opacity:.3}.on .dim:hover,.on .dim:focus-within{opacity:1;transition-duration:.3s}
 
 /* the screen */
-.cinema{position:relative;padding-top:30px}
+.cinema{position:relative;padding-top:16px}
 .glow{position:absolute;left:-9%;top:14px;width:118%;height:auto;aspect-ratio:1.87;filter:blur(64px) saturate(1.35);opacity:.42;pointer-events:none;transition:opacity 1.6s;z-index:-1}
 .playing .glow{opacity:.62}
-.film+.film{padding-top:66px}.film+.film .glow{top:50px}
 .screen{transition:opacity 1.2s}.on .film:not(.playing) .screen{opacity:.3}
 .screen{position:relative;aspect-ratio:16/9;background:#000;box-shadow:0 0 0 1px #ffffff0f,0 30px 90px #000a}
 .screen video{width:100%;height:100%;background:#000}
@@ -86,7 +112,7 @@ h2{font-size:38px;line-height:1.08;letter-spacing:-.014em}
 .en{font-size:19.5px;line-height:1.36}
 .lines .now{background:linear-gradient(90deg,#e3c68c1c,#e3c68c08 70%,#0000)}
 
-footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;font-size:15px;color:var(--low);width:var(--w)}
+footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;font-size:15px;color:var(--low)}
 
 @media (max-width:900px){
   :root{--w:min(100vw - 40px,(100svh - 80px)*16/9)}
@@ -100,7 +126,7 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 @media (max-width:600px){
   :root{--w:calc(100vw - 32px)}
   body{font-size:17.6px}
-  .cinema{padding-top:0}.film+.film{padding-top:46px}
+  .cinema{padding-top:12px}
   .screen{margin:0 -16px;box-shadow:none}
   .play span{gap:8px}
   .short{right:6px;bottom:2px;font-size:13.5px;gap:7px}.short .dot{width:9px;height:9px}
@@ -108,29 +134,45 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
   .cap p{font-size:18px}.cap .meta{font-size:16.5px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{animation:none!important;transition:none!important}}
-.program{display:flex;justify-content:center;align-items:baseline;gap:clamp(20px,4vw,80px);font-size:18px;padding:27px 0 0}
-.program a{text-decoration:none;color:var(--pale)}
-.program i{color:var(--gold);font-size:.82em;margin-right:6px;font-style:normal}
-.program a:hover{color:var(--gold)}
 .cap h2{letter-spacing:-.025em}
 .meta a,.meta button{color:var(--gold)}
-@media(max-width:760px){.program{display:none}}
+@media(max-width:760px){  /* on a phone, a program: the picture at the left, the words beside it */
+  .wall{width:calc(100vw - 32px);padding-top:24px}
+  h1{font-size:36px}.wall .lead{font-size:17.6px;margin:3px 0 17px}.wall h2{margin-top:36px;font-size:27px}.wall h2+.lead{font-size:17px;margin-bottom:15px}
+  .wall ul,.wall .three{grid-template-columns:1fr;gap:15px}
+  .card{display:grid;grid-template-columns:43% 1fr;gap:0 15px;align-items:center}
+  .txt,.three .txt{padding:0;grid-template-columns:1fr;gap:2px}.txt em,.three .txt em{grid-area:auto;font-size:15px;margin-top:1px}
+  .txt b,.three .txt b{font-size:20.5px}.txt span,.three .txt span{font-size:16px;line-height:1.3}
+  .pic .dot,.three .dot{width:12px;height:12px;left:9px;bottom:9px}
+  .away{padding-top:14px;font-size:17px}footer{width:calc(100vw - 32px)}
+}
 </style>
 </head>
 <body>
 <script src="../header.js" data-dark></script>
 <main>
-<h1 class="sr">Art</h1>
-<nav class="program dim" aria-label="Films">
-  <a href="#the-architecture-of-om"><i>I</i> The Architecture of OM</a>
-  <a href="#the-eight"><i>II</i> The Eight</a>
-  <a href="#one-om"><i>III</i> One OM</a>
-  <a href="#the-boy-and-death"><i>IV</i> The Boy and Death</a>
-</nav>
+<section class="wall" id="films" aria-labelledby="wh">
+<h1 id="wh">Films</h1>
+<p class="lead">Short films about one syllable, and about what it opens onto.</p>
+<ul class="two">
+  <li><a class="card" href="#the-architecture-of-om"><span class="pic"><img src="wall/the-architecture-of-om.webp" width="1120" height="630" alt="A face in golden dust breathes toward a square of nested colored petals"><i class="dot"></i></span><span class="txt"><b>The Architecture of OM</b><span>One syllable holds sixty-four notes. Forty are silent.</span><em>2 min</em></span></a></li>
+  <li><a class="card" href="#the-eight"><span class="pic"><img src="wall/the-eight.webp" width="1120" height="630" alt="A flower of golden light, open, on black"><i class="dot"></i></span><span class="txt"><b>The Eight</b><span>Four voices. They return in reverse order, with vibrato.</span><em>1 min 12 s</em></span></a></li>
+  <li><a class="card" href="#one-om"><span class="pic"><img src="wall/one-om.webp" width="1120" height="630" alt="A bearded man sings with his eyes closed, up to his shoulders in a golden, misty river"><i class="dot"></i></span><span class="txt"><b>ONE OM</b><span>One man sings one Om. Everyone else holds their breath.</span><em>46 s</em></span></a></li>
+  <li><a class="card" href="#the-boy-and-death"><span class="pic"><img src="wall/the-boy-and-death.webp" width="1120" height="630" alt="At night an enormous old man bends down to a small boy in white with an oil lamp beside him"><i class="dot"></i></span><span class="txt"><b>The Boy and Death</b><span>A boy waits three nights at Death’s door, and is told one word.</span><em>2 min 38 s</em></span></a></li>
+</ul>
+<h2>Earlier films</h2>
+<p class="lead">Made before The OM Project, around the same question.</p>
+<ul class="three">
+  <li><a class="card" href="#deathless"><span class="pic"><img src="wall/deathless.webp" width="800" height="450" loading="lazy" alt="A small figure walks up a river of stars toward a light on the horizon"><i class="dot"></i></span><span class="txt"><b>Deathless</b><span>Maps of the afterlife, from Egypt to Tibet.</span><em>3 min 11 s</em></span></a></li>
+  <li><a class="card" href="#surrender"><span class="pic"><img src="wall/surrender.webp" width="800" height="450" loading="lazy" alt="A man kneels, very small, in a wide golden emptiness"><i class="dot"></i></span><span class="txt"><b>Surrender</b><span>The hand that gripped at last opens.</span><em>4 min 13 s</em></span></a></li>
+  <li><a class="card" href="#transcend"><span class="pic"><img src="wall/transcend.webp" width="800" height="450" loading="lazy" alt="An empty wooden chair in a patch of sunlight"><i class="dot"></i></span><span class="txt"><b>Transcend</b><span>“All that is said about nonduality, including these statements, is false.”</span><em>3 min 41 s</em></span></a></li>
+</ul>
+</section>
+<nav class="away dim" aria-label="Films"><a href="#films">← All films</a><a class="next" href="#films"></a></nav>
 <section class="film cinema" id="the-architecture-of-om" aria-label="The Architecture of OM, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
-    <video playsinline preload="none" poster="the-architecture-of-om.jpg" width="1920" height="1080" aria-label="The Architecture of OM, 2 minutes. Animated geometry, singing and text on screen.">
+    <video playsinline preload="none" data-poster="the-architecture-of-om.jpg" width="1920" height="1080" aria-label="The Architecture of OM, 2 minutes. Animated geometry, singing and text on screen.">
       <source src="the-architecture-of-om.hevc.mp4?v=4" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
       <source src="the-architecture-of-om.av1.mp4?v=4" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
       <source src="the-architecture-of-om.mp4?v=4" type="video/mp4">
@@ -148,7 +190,7 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <section class="film cinema" id="the-eight" aria-label="The Eight, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
-    <video playsinline preload="none" poster="the-eight.jpg" width="1920" height="1080" aria-label="The Eight, 1 minute 12 seconds. Four voices, each sung twice, accompanied by flowers of light.">
+    <video playsinline preload="none" data-poster="the-eight.jpg" width="1920" height="1080" aria-label="The Eight, 1 minute 12 seconds. Four voices, each sung twice, accompanied by flowers of light.">
       <source src="the-eight.hevc.mp4?v=3" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
       <source src="the-eight.av1.mp4?v=3" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
       <source src="the-eight.mp4?v=3" type="video/mp4">
@@ -166,7 +208,7 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <section class="film cinema" id="one-om" aria-label="ONE OM, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
-    <video playsinline preload="none" poster="one-om.jpg" width="1920" height="1080" aria-label="ONE OM, 46 seconds. One man sings a single Om. Nobody speaks.">
+    <video playsinline preload="none" data-poster="one-om.jpg" width="1920" height="1080" aria-label="ONE OM, 46 seconds. One man sings a single Om. Nobody speaks.">
       <source src="one-om.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
       <source src="one-om.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
       <source src="one-om.mp4?v=1" type="video/mp4">
@@ -183,7 +225,7 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <section class="film cinema" id="the-boy-and-death" aria-label="The Boy and Death, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
-    <video playsinline preload="none" poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38. Spoken in Sanskrit, with English subtitles in the picture.">
+    <video playsinline preload="none" data-poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38. Spoken in Sanskrit, with English subtitles in the picture.">
       <source src="the-boy-and-death.hevc.mp4?v=1e" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
       <source src="the-boy-and-death.av1.mp4?v=1e" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
       <source src="the-boy-and-death.mp4?v=1e" type="video/mp4">
@@ -212,8 +254,62 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
   </ol>
   </div>
 </section>
+
+<section class="film cinema" id="deathless" aria-label="Deathless, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="deathless.jpg" width="1920" height="1080" aria-label="Deathless, 3 minutes 11 seconds. Narrated, with the words on the picture.">
+      <source src="deathless.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="deathless.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="deathless.mp4?v=1" type="video/mp4">
+      <a href="deathless.mp4?v=1">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play Deathless, 3 minutes 11 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>Deathless</h2>
+    <div><p>Maps of the afterlife, from Egypt to Tibet.</p>
+    <p class="meta">3 minutes 11 seconds.</p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="surrender" aria-label="Surrender, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="surrender.jpg" width="1920" height="1080" aria-label="Surrender, 4 minutes 13 seconds. Narrated, with the words on the picture.">
+      <source src="surrender.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="surrender.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="surrender.mp4?v=1" type="video/mp4">
+      <a href="surrender.mp4?v=1">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play Surrender, 4 minutes 13 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>Surrender</h2>
+    <div><p>The hand that gripped at last opens.</p>
+    <p class="meta">4 minutes 13 seconds.</p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="transcend" aria-label="Transcend, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="transcend.jpg" width="1920" height="1080" aria-label="Transcend, 3 minutes 41 seconds. Music, and the words on the picture.">
+      <source src="transcend.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="transcend.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="transcend.mp4?v=1" type="video/mp4">
+      <a href="transcend.mp4?v=1">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play Transcend, 3 minutes 41 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>Transcend</h2>
+    <div><p>“All that is said about nonduality, including these statements, is false.”</p>
+    <p class="meta">3 minutes 41 seconds. Words by <a href="https://www.siftingtothetruth.com/">Akilesh Ayyar</a>, from <i>No, Don’t Integrate, Transcend!</i></p></div>
+  </div>
+</section>
 </main>
-<footer class="dim">© 2026 Eugene Jhong. Made with AI (Midjourney, Seedance and ElevenLabs) and with code.</footer>
+<footer class="dim">© 2026 Eugene Jhong. Made with AI (Midjourney, Kling, Seedance and ElevenLabs) and with code.</footer>
 <script>
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 for (const el of document.querySelectorAll('.film')) {
@@ -224,7 +320,8 @@ for (const el of document.querySelectorAll('.film')) {
 
   // the room takes its light from the film
   const light = s => { try { glow.drawImage(s, 0, 0, 32, 18) } catch {} }
-  const still = new Image(); still.onload = () => film.paused && light(still); still.src = film.poster
+  const still = new Image(); still.onload = () => film.paused && light(still)
+  el.ready = () => { if (!film.poster) film.poster = still.src = film.dataset.poster }
   if (!calm) setInterval(() => film.paused || film.readyState < 2 || light(film), 110)
   const lights = () => { el.classList.toggle('playing', !film.paused); document.body.classList.toggle('on', !film.paused && seen) }
   new IntersectionObserver(e => { seen = e[0].intersectionRatio > .5; film.paused || lights() }, { threshold: [0, .5, 1] }).observe(box)
@@ -239,7 +336,8 @@ for (const el of document.querySelectorAll('.film')) {
     film.play()
     film.focus({ preventScroll: true })
   }
-  $('.play').onclick = () => start('full')
+  el.start = () => start('full'); el.stop = () => film.pause()
+  $('.play').onclick = el.start
   if (short) short.onclick = () => start('short')
   film.onplay = () => { document.querySelectorAll('video').forEach(v => v === film || v.pause()); lights() }
   film.onpause = lights
@@ -260,6 +358,24 @@ for (const el of document.querySelectorAll('.film')) {
     use('full'); open(); film.readyState ? go() : (film.addEventListener('loadedmetadata', go, { once: true }), film.load())
   }
 }
+
+// the wall and the rooms: the address says which film is open, so every film has its own link and Back works
+const films = [...document.querySelectorAll('.film')], name = el => el.querySelector('h2').textContent, title = document.title, next = document.querySelector('.next')
+let was = 0
+const show = () => {
+  const el = films.find(f => '#' + f.id === location.hash)
+  for (const f of films) if (f !== el) f.stop()
+  document.title = el ? name(el) + ' · The OM Project' : title
+  if (!el) return scrollTo({ top: was, behavior: 'instant' })
+  el.ready(); const n = films[(films.indexOf(el) + 1) % films.length]; next.href = '#' + n.id; next.textContent = 'Next: ' + name(n) + ' →'
+  scrollTo({ top: 0, behavior: 'instant' })
+}
+for (const a of document.querySelectorAll('.card')) a.onclick = e => {  // a press on the wall opens its film and starts it
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return
+  e.preventDefault(); was = scrollY; const el = document.querySelector(a.getAttribute('href')); el.ready(); location.hash = el.id; el.start()
+}
+addEventListener('hashchange', show); show()
+addEventListener('keydown', e => { if (e.key === 'Escape' && !document.fullscreenElement && films.some(f => '#' + f.id === location.hash)) location.hash = 'films' })
 </script>
 </body>
 </html>
