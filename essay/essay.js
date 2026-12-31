@@ -368,7 +368,7 @@ void main(){
     try {
       await ac().resume();
       if (turn !== seq) return;
-      await sing({ kind:0, plan:[1,0,1,0], depth:8, T:11, on:u => {
+      await sing({ kind:0, plan:[6,6,0,0], depth:8, T:11, on:u => {
         if (turn !== seq) return;
         place = clamp(u,.5,8.45);
         if (u >= 3.5 && !quiet) {

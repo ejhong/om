@@ -15,6 +15,22 @@ const btn=(where,label)=>{
   return b
 }
 const plain=(par,txt,tag='span')=>{const item=document.createElement(tag);item.textContent=txt;par.append(item);return item}
+// An OM's words, each level's type in its ink and a span a digit, so a note can light its digit in each level that holds it
+function spell(par,lv,ink){
+  const rs=[]
+  lv.forEach((l,d)=>{const w=l.c.join(''),r=rs.at(-1);if(r&&r.t===l.t&&r.w===w)r.n++;else rs.push({t:l.t,w,d,n:1})})
+  rs.forEach((r,j)=>{
+    if(j)par.append('.',document.createElement('wbr'))
+    plain(par,r.t,'b').style.color=ink[r.t]
+    for(let k=0;k<4;k++){
+      const g=plain(par,r.w[k])
+      g.style.setProperty('--op-type',ink[r.t])
+      Object.assign(g.dataset,{k,from:r.d,to:r.d+r.n})
+    }
+    if(r.n>1)par.append('x'+r.n)
+  })
+  return rs.length
+}
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x))
 const turn=Math.PI*2
 let levels=omRead(OMS[0].om),scope=-1,focus=0,duration=6,silent=false,mode='listen',expanded=false
@@ -245,7 +261,9 @@ function displayPlay(){
   iso('sound').disabled=run
   iso('dur').textContent=duration+' sec'
   if(run) speak(quiet()?'Silent OM. '+part:part||'Playing')
-  all('.op-quarter').forEach((q,j)=>q.classList.toggle('op-current',phase<0?editor()&&j===focus:(phase<4?phase:7-phase)===j))
+  const at=phase<0?editor()?focus:-1:phase<4?phase:7-phase
+  all('.op-quarter').forEach((q,j)=>q.classList.toggle('op-current',j===at))
+  all('.op-words [data-k]').forEach(g=>g.classList.toggle('op-current',+g.dataset.k===at&&(phase>=0||scope<0||scope>=+g.dataset.from&&scope<+g.dataset.to)))
 }
 iso('play').onclick=toggle
 iso('sound').onchange=e=>{halt();silent=e.target.value==='silent';completed=false;refresh();remember()}
@@ -459,6 +477,9 @@ function refresh(){
   iso('message').hidden=true
   dress(LOOK[Number(silent)])
   saveLabel()
+  const box=iso('words')
+  box.replaceChildren()
+  box.classList.toggle('op-long',spell(box,levels,inks())>1)
   displayPlay()
   if(editor()){
     const ty=pickedType()
@@ -766,8 +787,8 @@ function choose(lv,play){
   iso('library').close()
   openOM(lv,play)
 }
-function card(list,o,name,note,voc){
-  const b=btn(list,'Play '+(name||o.om)+(voc?', '+voc:'')+(note?', '+note:''))
+function card(list,o,name,note,voc,how){
+  const b=btn(list,'Play '+(name||o.om)+(voc?', '+voc:'')+(how?', '+how.toLowerCase():'')+(note?', '+note:'')+(name?', '+o.om:''))
   b.className='op-card'
   b.onclick=()=>choose(omRead(o.om),true)
   const cv=plain(b,'','canvas')
@@ -775,6 +796,9 @@ function card(list,o,name,note,voc){
   const label=plain(b,name||'Untitled')
   if(voc)plain(label,cap(voc),'em')
   if(note)plain(label,note,'small')
+  const line=plain(label,'','small')
+  spell(plain(line,'','code'),omRead(o.om),DYE.night)
+  if(how)line.append(' · '+how)
   cv.dataset.om=o.om
 }
 function drawShelf(){
@@ -794,7 +818,7 @@ function shelf(){
   // Keep the eight in score order across all screen widths.
   for(const o of OMS.slice(0,8)){
     const first=omRead(o.om)[0]
-    card(stock,o,names[tones.indexOf(first.t)],first.t+' · '+(first.c[0]&1?'Vibrato':'Steady'),kind(first.t).reverse().join(', '))
+    card(stock,o,names[tones.indexOf(first.t)],'',kind(first.t).reverse().join(', '),first.c[0]&1?'Vibrato':'Steady')
   }
   tones.forEach((t,i)=>{
     const line=plain(index,'','p')
