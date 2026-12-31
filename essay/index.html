@@ -146,7 +146,7 @@
   <div class="st"><img src="img/bag.jpg" width="1050" height="810" loading="lazy" alt="Four pictures. A hand inside a full bag takes hold of its back and draws it out through the opening. The bag ends inside out and upside down, and so does the line printed on it."></div>
   <figcaption>The bend, printed on a bag. One pull from the inside turns the whole thing through, last note first, and the line becomes the way back. Press to see it again.</figcaption>
 </figure>
-<p>Close your lips. Just before you breathe in, reach for that bag. Picture your hand inside it, upside down, taking hold of the back. Feel it begin to pull, and press lightly with the muscles of your chest and throat, just enough to start it turning: the inside coming out, the back coming through to the front, the top swinging around to the bottom. Then breathe in through your nose, one breath, as big as the breath out was, and let the air carry the turn the rest of the way.</p>
+<p>Close your lips. Just before you breathe in, reach for that bag. Picture your hand inside it, upside down, taking hold of the back. When you feel it begin to pull, help it along with a slight press from inside your torso, just enough to start it turning. It’s so subtle that it’s hard to say where it comes from. I’d say the abdomen, and maybe a little of the chest. Mostly you picture the turn and your body follows: the inside coming out, the back coming through to the front, the top swinging around to the bottom. Then breathe in through your nose, one breath, as big as the breath out was, and let the air carry the turn the rest of the way.</p>
 <p>That’s all you have to do. The one pull, an instant before the breath, makes the whole second half happen. You’re not singing backward, or mouthing letters in reverse, or holding a pitch. The notes come through on their own, in order, the last one first, and the final A closes in silence without your help. All you attend to is the feeling, and all you ask of it is to stay.</p>
 <p>So an OM has two halves, one you build and breathe out and one you turn and breathe in. Here’s where the Mandukya’s <a href="../codex/mandukya-8-12/">fourth part</a> comes back. I can’t say its authors meant it this way, but in this OM the first three parts sound and the fourth doesn’t, just as in theirs.</p>
 <p>Some traditions have a clue about how to get there. In Bali and in Kundalini Yoga, OM is often “Ong,” ending like the word “song.” Tibetans end their best-known mantra the same way, on “hung.” And a Vedic text about as old as the first Upanishads <a href="https://archive.org/details/jstor-592488">gives a rule</a>: don’t end on a full M, and don’t stop at a bare O. Sing an O with the hum already in it. Try ending on “ng” and you’ll feel why it matters. The back of your tongue closes off your mouth, so air can only move through your nose. I’d say that’s the N. Your voice can stop there with nothing left to move, and then the breath can turn.</p>
@@ -201,7 +201,7 @@
   <li>Practice the four ways home, one at a time, until each feels like its own way of making the same note.</li>
   <li>Pick one of the four kinds. Breathe in, and on one breath out sing A, then U, then M, each in its own style, while the pitch bends from just below home to just above it.</li>
   <li>Let the M close into “ng” and stop your voice. That’s the N, the fourth style, made without a sound.</li>
-  <li>Close your lips. Feel the bag begin to pull, and press lightly with your chest and throat to start it turning inside out and upside down.</li>
+  <li>Close your lips. Picture the bag turning inside out and upside down, and help it start with a slight press from inside your torso.</li>
   <li>Now breathe in through your nose, as big as the breath out, and let the breath finish the turn. Don’t build anything. Just make the feeling stay.</li>
   <li>When that feels easy, put a smaller OM of the same kind inside it. The longer your OM, the more levels fit. Keep adding, one level at a time, and follow the pressure you feel in your torso. Out loud it always lets go when you finish, and that’s normal. Keeping it is what the silent OM is for.</li>
 </ol>
@@ -311,7 +311,7 @@ def om(oms, out_loud):
 
     # The way back: one pull, and the rest happens by itself.
     close(lips)
-    pull(bag, press=[chest, throat])         # just before the breath
+    pull(bag, press=slight(torso))           # picture it, just before the breath
     breathe_in(through=nose)                 # it all turns inside out, last note first
     keep(feeling)
 
