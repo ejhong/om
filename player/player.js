@@ -930,7 +930,9 @@ window.addEventListener('storage',e=>{if(e.key==='oms'){saveLabel();if(iso('libr
 window.addEventListener('pagehide',halt)
 
 texture()
-replaceLevels(locationOM()||levels)
+const asked=locationOM()
+replaceLevels(asked||levels)
+if(asked&&location.hash.slice(1)!==omSpell(asked))history.replaceState(null,'',location.pathname+location.search+'#'+omSpell(asked))  // old words, written as now
 refresh()
 new ResizeObserver(paint).observe(iso('sky'))
 new ResizeObserver(drawCurve).observe(iso('curve'))
