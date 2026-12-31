@@ -27,7 +27,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .toc div .on{color:var(--rub)}
 main{padding:50px calc(var(--g) + var(--r)) 0 0;min-width:0}
 h1{font-size:57px;line-height:1.02;letter-spacing:-.018em;color:var(--ink);margin-left:-2px;white-space:nowrap}
-.sub{font-size:22.5px;line-height:1.3;font-style:italic;margin-top:7px;white-space:nowrap}
 .by{font-size:16px;color:var(--soft);margin-top:7px}
 .by span{margin-left:10px}
 h2{font-size:35px;line-height:1.1;letter-spacing:-.012em;color:var(--ink);margin:52px 0 12px;scroll-margin-top:20px}
@@ -123,7 +122,6 @@ footer .cr{font-size:16px;color:var(--ink)}
   .page{grid-template-columns:minmax(0,620px);padding:0 20px}
   main{padding:32px 0 0}
   h1{font-size:clamp(34px,10.4vw,57px);white-space:normal}
-  .sub{font-size:clamp(17px,5vw,22.5px);white-space:normal}
   .m{float:none;width:auto;margin:14px 0 16px}
   .intro{display:flex;flex-direction:column}.intro>p{order:2}.intro>p:first-of-type{order:0}.intro>.m{order:1}
     .wide{margin:18px 0}
@@ -155,10 +153,11 @@ footer .cr{font-size:16px;color:var(--ink)}
 
 /* The lake */
 #om-first-listen{position:relative;isolation:isolate}
-.od-sea{position:relative;isolation:isolate;height:clamp(480px,72svh,900px);overflow:hidden;text-align:center;background:linear-gradient(#0c1429,#4a4a67 45%,#e09876 61%,#513949 64%,#090e1c);color:#fff1d8}
+.od-sea{position:relative;isolation:isolate;height:clamp(430px,60svh,760px);overflow:hidden;text-align:center;background:linear-gradient(#0c1429,#4a4a67 45%,#e09876 61%,#513949 64%,#090e1c);color:#fff1d8}
 .od-sea canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.od-sea h2{position:absolute;top:30.5%;transform:translateY(-50%);width:100%;padding:0 9px;font-size:clamp(27px,min(6vw,8.1svh),86px);line-height:1.07;color:inherit;letter-spacing:-.033em;margin:0;text-shadow:0 2px 16px #181a2e50}
-.od-sea h2 em{color:#ffe0b3;letter-spacing:-.025em}
+.od-title{--h:clamp(36px,min(6.1vw,8.8svh),90px);position:absolute;top:32%;left:0;right:0;transform:translateY(-50%);padding:0 12px;text-align:center;color:#fff1d8;text-shadow:0 2px 16px #181a2e50}
+.od-title h1{font-size:var(--h);line-height:1.04;letter-spacing:-.04em;color:inherit;margin:0;text-wrap:balance}
+.od-title p{margin-top:.34em;font:italic 400 max(18px,calc(var(--h)*.33))/1.2 var(--serif);letter-spacing:-.005em;color:#ffe0b3}
 .od-arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .od-arc text{fill:#fff0d2;font:italic clamp(17px,1.5vw,23px) var(--serif);text-shadow:0 1px 5px #161026,0 0 12px #140c1fcc}
 .od-arc .od-guide{filter:drop-shadow(0 1px 1.6px #29112888)}
@@ -185,8 +184,6 @@ footer .cr{font-size:16px;color:var(--ink)}
 
 /* The title leaf and margin */
 .titlepage{text-align:center;padding:clamp(38px,6svh,88px) 16px 0}
-.titlepage h1{font-size:clamp(31px,6vw,78px);letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
-.sub{font-size:clamp(18px,2.1vw,29px);margin-top:5px;color:#77472d}
 .by{margin-top:14px;font-size:16px}
 .by span{color:#74624f}
 .titlepage::after{content:"";display:block;height:12px;width:108px;margin:clamp(24px,4vw,44px) auto 0;background:radial-gradient(circle at center,#ae3b21 3px,transparent 3.5px),linear-gradient(90deg,transparent,#ac8558 39%,transparent 39% 61%,#ac8558 61%,transparent) center/100% 1px no-repeat}
@@ -221,17 +218,15 @@ p code{font:400 .8em/1 var(--mono);color:#7a4a78}
   .titlepage::after{margin-top:14px}
 }
 @media(max-width:745px){
-  .od-sea{height:clamp(450px,69svh,670px)}
+  .od-sea{height:clamp(430px,58svh,600px)}
   .od-arc text{font-size:clamp(15px,4.5vw,19px)}
-  .od-sea h2{font-size:clamp(27px,8.7vw,52px);top:31%}
+  .od-title{--h:clamp(30px,9.2vw,54px);top:31%}
   .od-sea button{gap:8px;font-size:clamp(15px,4.6vw,20px)}
   .od-dot{width:19px;height:19px;margin-top:-3px}
   .od-playing .od-dot:after{inset:6px}
   .od-control{left:5%;right:5%;bottom:10%}
   .od-enter{bottom:1.2%;font-size:16px}
   .od-duration{margin-left:-3px}
-  .titlepage h1{font-size:clamp(29px,9vw,58px)}
-  .titlepage .sub{font-size:clamp(16px,4.9vw,22px)}
   .by span{font-size:14px;margin-top:4px}
 }
 @media(max-width:360px){.od-duration{display:none}}
