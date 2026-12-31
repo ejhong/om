@@ -4,7 +4,8 @@
 const host=document.getElementById('om-sounding')
 const one=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s))
 const iso=s=>one('.op-'+s)
-const tones=Object.keys(OM.types), names=['Adapt','Body','Mind','Soul'], letters='AUMN', manners=['Talk','Yodel','Rap','Sing'], ways=['Straight','Scale','Key','Both']
+const STYLE={sng:['Sing','singing'],ydl:['Yodel','yodeling'],rap:['Rap','rapping'],tlk:['Talk','talking']}  // each note's style, as the om sings it
+const tones=Object.keys(OM.types), names=['Adapt','Body','Mind','Soul'], letters='AUMN', manners=OUT.map(s=>STYLE[s.voices[0]][0]), ways=['Straight','Scale','Key','Both']
 const VOC={nrm:'plain',opr:'operatic',mdl:'modal',fls:'falsetto'}, kind=t=>OM.types[t].map(w=>VOC[w]), cap=s=>s[0].toUpperCase()+s.slice(1)
 const media=matchMedia('(prefers-reduced-motion: reduce)')
 const btn=(where,label)=>{
@@ -495,7 +496,7 @@ function refresh(){
     one('#op-layers').textContent=levels.length
     noteButtons.forEach((b,i)=>pressed(b,i===focus))
     const way=uniform(l=>l.c[focus]>>1),vib=uniform(l=>l.c[focus]&1)
-    iso('way-label').textContent=focus===3?'N · silent singing':'Path of '+letters[focus]
+    iso('way-label').textContent=focus===3?'N · silent '+STYLE[OUT[3].voices[0]][1]:'Path of '+letters[focus]
     iso('vibrato').checked=vib===1;iso('vibrato').indeterminate=vib==null
     pathButtons.forEach((b,i)=>{
       const digit=i%4*2+(i>=4?1:0)
