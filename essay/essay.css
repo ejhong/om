@@ -67,6 +67,24 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .paint .glint{position:absolute;transform:translate(-50%,-50%);background:url(img/jetty-glint.webp) center/100% 100%;pointer-events:none}
 .paint .sun:hover{filter:drop-shadow(0 0 9px #ff7a5a)}
 .paint .dot::after{inset:-16px}
+/* words over the paintings; a wide one's go under it on a phone */
+.paint,.has{position:relative;container-type:inline-size}
+blockquote{margin:0}
+.quo{position:absolute;pointer-events:none;font-size:clamp(15px,2.05cqw,19.6px);line-height:1.32;text-wrap:balance}
+.quo p,.side p{hanging-punctuation:first;text-wrap:balance}.quo i.nb{font-style:normal;white-space:nowrap}
+.quo cite,.side cite{display:block;font-size:.76em;line-height:1.3;margin-top:.42em}
+.quo cite i{font-style:normal}
+.quo-door{top:9.5%;left:20%;right:20%;text-align:center;color:#dce6f1}
+.quo-shell{top:12%;left:5.6%;width:37%;color:#dfe7f5}
+.quo-jetty{top:7.6cqw;left:5.2%;width:37%;color:#1c2624}
+.quo-doors{bottom:5.6%;right:4.8%;width:36%;text-align:right;color:#f6e9d6}
+.quo-shore{top:9%;left:5.4%;width:44%;color:#0b1220}
+.quo-gold{top:12.6cqw;left:4.5%;width:24%;text-align:center;color:#3c2805;font-size:clamp(14px,1.9cqw,18.2px)}
+.quo-yogi{top:5.7cqw;left:6%;right:6%;text-align:center;color:#33240c;font-size:clamp(16.4px,4.6cqw,22px);line-height:1.2}.quo-yogi cite{margin-top:.1em}
+.quo-wave{top:66cqw;left:44.5%;width:42%;text-align:center;color:#4b3a28;font-size:clamp(15.8px,4.5cqw,23px);line-height:1.28}
+.quo-wheel{bottom:1.8%;left:7%;right:7%;text-align:center;color:#eef0e2;font-size:clamp(15.9px,4.5cqw,23px);line-height:1.28}
+.side{color:var(--ink);font-size:21px;line-height:1.3;font-style:italic;text-wrap:balance;margin-top:3px}
+.side cite{font-size:15px;font-style:normal;color:var(--soft)}
 /* the yin-yang symbol over the years, and an OM */
 .symbols>div{display:flex;gap:10px}
 .symbols a,.symbols span{flex:var(--a) 1 0;aspect-ratio:var(--a);overflow:hidden}
@@ -116,7 +134,7 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .eight>div a i{display:block;font-size:14.2px;color:var(--soft)}
 .mirror{width:270px;margin-right:calc(-1*(var(--g) + 270px))}
 .mirror img{border-radius:2px}
-.yogi img{width:100%;aspect-ratio:1500/1790;object-fit:cover;object-position:50% 34%}
+.yogi img{width:100%;aspect-ratio:1100/1500;object-fit:cover;object-position:50% 0}
 .plain{width:100%;aspect-ratio:2.35;object-fit:cover;object-position:50% 58%}
 ol{background:var(--tint);margin:9px -20px 12px;padding:12px 20px 13px 44px;border-radius:3px}
 li{padding-left:3px;text-wrap:pretty}
@@ -144,6 +162,7 @@ footer .cr{font-size:16px;color:var(--ink)}
     .wide{margin:18px 0}
   .stay,.bag{max-width:440px}
   .wide.paint{margin-inline:-20px}.wide.paint figcaption{padding:0 20px}
+  .side{max-width:440px;margin:16px 0 18px;padding-left:15px;border-left:1px solid #d9cbb9}
   .paint .dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}.paint .dot::after{inset:-18px}
   .paint .dot.go{box-shadow:inset 0 0 0 2px #f0452f,0 0 0 0 #ff6a4a80}
   .yogi,.mirror{max-width:420px}.mirror{width:auto;margin-right:0}
@@ -159,6 +178,8 @@ footer .cr{font-size:16px;color:var(--ink)}
   ol{margin-inline:0;padding-left:38px}
 }
 @media (max-width:560px){
+  .wide .quo{position:static;width:auto;padding:11px 20px 0;text-align:left;color:var(--ink);font-size:17px}.wide.has .quo{padding-inline:0}
+  .wide .quo cite{color:var(--soft)}
   .voices>div{flex-wrap:wrap}.voices a:has(img){flex-basis:calc(var(--a)*40%)}
   .by span{display:block;margin-left:0}
   .kinds,.kinds tbody{display:block}.kinds thead{display:none}
