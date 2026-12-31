@@ -314,7 +314,7 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 for (const el of document.querySelectorAll('.film')) {
   const $ = q => el.querySelector(q), film = $('video'), box = $('.screen'), glow = $('.glow').getContext('2d'), rows = [...el.querySelectorAll('.lines li')], short = $('.short'), more = $('.more')
-  let stop = 0, seen = true, cut = 'full'
+  let stop = 0, seen = true, cut = 'full', kept = []
   const cuts = { full: [...film.querySelectorAll('source')], short: short ? [Object.assign(document.createElement('source'), { src: short.dataset.src, type: 'video/mp4' })] : [] }
   const use = c => { if (cut !== c) { cut = c; film.replaceChildren(...cuts[c]); film.load() } }
 
@@ -329,14 +329,18 @@ for (const el of document.querySelectorAll('.film')) {
   const open = () => { box.classList.add('shown'); film.controls = true }
   const start = c => {
     stop = 0
+    const at = kept[1] === c ? kept[0] : 0; kept = []
     // Select the source on the tap. With preload="none" WebKit can stop at metadata.
     if (c === cut && film.readyState === 0) film.load()
     else use(c)
     open()
-    film.play()
+    if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at }, { once: true })  // where it was left
+    film.play().catch(() => {})
     film.focus({ preventScroll: true })
   }
-  el.start = () => start('full'); el.stop = () => film.pause()
+  el.start = () => start('full')
+  // A film that's left gives up its files. Otherwise Chrome keeps its decoder, and a few films into a visit the next one waits 10 to 15 seconds.
+  el.stop = () => { if (!box.classList.contains('shown')) return; kept = [film.ended ? 0 : film.currentTime, cut]; film.pause(); box.classList.remove('shown'); film.controls = false; cut = ''; film.replaceChildren(); film.load(); light(still); lights() }
   $('.play').onclick = el.start
   if (short) short.onclick = () => start('short')
   film.onplay = () => { document.querySelectorAll('video').forEach(v => v === film || v.pause()); lights() }
