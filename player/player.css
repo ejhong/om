@@ -1,6 +1,5 @@
 html,body{margin:0;min-height:100%;background:#faf7f0}
 html.night,html.night body{background:#070d1d}
-html.night site-header{--bar:#070d1d}
 body:has(dialog[open]){overflow:hidden}
 button,select,summary,input[type=checkbox],input[type=range]{cursor:pointer}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
