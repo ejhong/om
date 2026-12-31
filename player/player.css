@@ -93,6 +93,7 @@ button,select,summary,input[type=checkbox],input[type=range]{cursor:pointer}
 #om-sounding .op-score{padding:0 0 8px;width:min(90%,490px);color:var(--op-flax)}
 #om-sounding .op-curve{width:100%;height:118px;display:block}
 #om-sounding .op-score-leg{display:grid;grid-template-columns:repeat(4,1fr) 4fr;font:italic 15px/1 var(--op-serif);text-align:center;margin-top:2px;padding-inline:3px;color:inherit}
+@media(max-width:374px){#om-sounding .op-turn{display:none}}
 #om-sounding .op-end{font-size:16px;margin-top:2px;color:var(--op-ochre)}
 #om-sounding .op-end span{padding-left:4px;font:16px/1 var(--op-sans)}
 #om-sounding .op-end button{min-width:44px}

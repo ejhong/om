@@ -470,7 +470,8 @@ function refresh(){
   all('[data-mode]').forEach(b=>pressed(b,mode===b.dataset.mode))
   iso('edit').hidden=!editor()
   const labels=editor()?['+A','−U','−M','+N','return']:['A','U','M','N','breathe in']
-  all('.op-score-leg span').forEach((el,j)=>{el.textContent=labels[j]})
+  all('.op-score-leg>span').forEach((el,j)=>{el.textContent=labels[j]})
+  if(!editor())one('.op-score-leg>span:last-child').prepend(Object.assign(document.createElement('span'),{className:'op-turn',textContent:'turn inside out, '}))
   one('#op-full').hidden=!(editor()&&expanded)
   iso('time').value=duration
   iso('sound').value=quiet()?'silent':'sung'
