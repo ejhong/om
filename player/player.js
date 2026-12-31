@@ -37,11 +37,10 @@ const turn=Math.PI*2
 let levels=omRead(OMS[0].om),scope=-1,focus=0,duration=6,silent=false,mode='listen',expanded=false
 let ns=[],times=[],curve=null,draft=[],active=null,frame=0,phase=-1,completed=false
 const performing=()=>!!active
-const mixed=()=>levels.some(l=>l.t!==levels[0].t)
 const quiet=()=>silent
 const current=()=>levels[Math.max(0,scope)], selected=()=>scope<0?levels:[current()]
 const uniform=get=>selected().every(l=>get(l)===get(current()))?get(current()):null
-const pickedType=()=>uniform(l=>l.t)
+const pickedType=()=>levels[0].t  // an OM keeps to one type
 const speak=text=>{iso('quiet').textContent=text}
 const pressed=(btn,yes)=>btn.setAttribute('aria-pressed',yes?'true':'false')
 const editor=()=>mode==='compose'
@@ -90,7 +89,7 @@ function revise(action){
     draft.push(before)
     if(draft.length>36)draft.shift()
     completed=false
-    speak((mixed()?'Mixed OM. ':'')+omSpell(levels))
+    speak(omSpell(levels))
   }
   refresh();remember()
 }
@@ -275,7 +274,7 @@ all('[data-mode]').forEach(b=>b.onclick=()=>{
   if(walking)release()
   mode=b.dataset.mode;refresh();remember()
 })
-// A type is a register and a quality: each register over its pair, each quality under its name.
+// A type is a register and a quality: each register over its pair, each quality under its name. It sets every level.
 for(let i=0;i<tones.length;){
   const r=OM.types[tones[i]][1];let n=0
   while(i<tones.length&&OM.types[tones[i]][1]===r)i++,n++
@@ -288,7 +287,7 @@ const familyButtons=tones.map((t,i)=>{
   plain(b,cap(q),'em')
   plain(b,t,'small')
   b.style.setProperty('--op-ochre',mix(DYE.day[t],'#291e11',.28))
-  b.onclick=()=>revise(()=>{for(const l of selected())l.t=t})
+  b.onclick=()=>revise(()=>{for(const l of levels)l.t=t})
   return b
 })
 all('[data-step]').forEach(b=>b.onclick=()=>revise(()=>{
@@ -501,7 +500,7 @@ function refresh(){
     pathButtons.forEach((b,i)=>{
       const digit=i%4*2+(i>=4?1:0)
       pressed(b,i%4===way&&vib===Number(i>=4))
-      glyph(b.firstChild,ty||current().t,digit)
+      glyph(b.firstChild,ty,digit)
     })
     drawWalk()
     iso('undo').disabled=!draft.length
@@ -815,7 +814,7 @@ function drawShelf(){
 function shelf(){
   const mine=saved(),stock=iso('stock'),own=iso('saved'),index=iso('index')
   stock.replaceChildren();own.replaceChildren();index.replaceChildren()
-  iso('count').textContent=OMS.length+' of '+(BigInt(tones.length*8**4)**BigInt(DEEP)).toLocaleString('en-US')
+  iso('count').textContent=OMS.length+' of '+(BigInt(tones.length)*BigInt(8**4)**BigInt(DEEP)).toLocaleString('en-US')
   iso('mine').hidden=!mine.length
   // Keep the eight in score order across all screen widths.
   for(const o of OMS.slice(0,8)){
@@ -836,8 +835,7 @@ function shelf(){
       found.onclick=()=>choose(omRead(o.om),true)
     })
   })
-  card(stock,OMS[8],'Mixed','All eight OMs, one inside the next')
-  for(const o of OMS.slice(9))card(stock,o,o.name,o.note)
+  for(const o of OMS.slice(8))card(stock,o,o.name,o.note)
   for(const o of mine)card(own,o,o.name,o.note)
   drawShelf()
 }
@@ -855,8 +853,8 @@ iso('import').onsubmit=e=>{
   choose(lv,false)
 }
 iso('any').onclick=()=>{
-  const pick=n=>Math.floor(Math.random()*n)
-  choose(Array.from({length:DEEP},()=>({t:tones[pick(tones.length)],c:[0,0,0,0].map(()=>pick(8))})),false)
+  const pick=n=>Math.floor(Math.random()*n),t=tones[pick(tones.length)]
+  choose(Array.from({length:DEEP},()=>({t,c:[0,0,0,0].map(()=>pick(8))})),false)
 }
 iso('guide').onclick=()=>show(iso('info'))
 iso('options').onclick=()=>show(iso('preferences'))

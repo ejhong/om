@@ -1,7 +1,8 @@
 // The library, and how an om is written. An om's words are its levels, outermost first, each a type and four digits, its notes A U M N
 // as sung on the way out (the way back is each reversed): a note's way home, 0 straight, 2 up the scale, 4 up the key, 6 up both, and
-// 1 more with vibrato. smad6600x8 is one word eight deep. Needs om_presets.js
-const OMS = [  // the oms known by name: add one here. SLD out, VBR in reverse, then the eight in one
+// 1 more with vibrato. smad6600x8 is one word eight deep. An om keeps to one type; a stack holds up to eight, of any types. Needs
+// om_presets.js
+const OMS = [  // the oms known by name: add one here. SLD out, VBR in reverse
   { om: 'smad6600x8', name: 'smad', note: 'adapt' },
   { om: 'nndl6600x8', name: 'nndl', note: 'body' },
   { om: 'grat6600x8', name: 'grat', note: 'mind' },
@@ -9,8 +10,7 @@ const OMS = [  // the oms known by name: add one here. SLD out, VBR in reverse, 
   { om: 'meta7711x8', name: 'meta', note: 'soul, with vibrato' },
   { om: 'grat7711x8', name: 'grat', note: 'mind, with vibrato' },
   { om: 'nndl7711x8', name: 'nndl', note: 'body, with vibrato' },
-  { om: 'smad7711x8', name: 'smad', note: 'adapt, with vibrato' },
-  { om: 'smad6600.nndl6600.grat6600.meta6600.meta7711.grat7711.nndl7711.smad7711', name: 'mixed', note: 'all four kinds in one, only in silence' }
+  { om: 'smad7711x8', name: 'smad', note: 'adapt, with vibrato' }
 ];
 const FOR = {  // what each type is for: an om by one of these names is found
   smad: ['cold', 'heat', 'pain', 'releasing knots'],
@@ -31,12 +31,12 @@ function omSpell(lv) {  // levels, {t: 'smad', c: [6, 6, 0, 0]} each, as words
   for (const w of ws) if (rs.length && rs[rs.length - 1][0] === w) rs[rs.length - 1][1]++; else rs.push([w, 1]);
   return rs.map(([w, k]) => w + (k > 1 ? `x${k}` : '')).join('.');
 }
-function omRead(s) {  // words as levels, null if they aren't an om's
+function omRead(s) {  // words as levels, null if they aren't an om's; words with several types, from before 12-31, read as the first's
   const lv = [];
   for (const w of s.trim().toLowerCase().split(/[\s.,]+/)) {
     const m = w.match(/^([a-z]{4})([0-7]{4})(?:x(\d))?$/);
     if (!m || !OM.types[m[1]]) return null;
-    for (let k = 0; k < +(m[3] ?? 1); k++) lv.push({ t: m[1], c: [...m[2]].map(Number) });
+    for (let k = 0; k < +(m[3] ?? 1); k++) lv.push({ t: lv[0]?.t ?? m[1], c: [...m[2]].map(Number) });
   }
   return lv.length && lv.length <= DEEP ? lv : null;
 }
