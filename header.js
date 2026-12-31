@@ -2,7 +2,7 @@
 // Load relative to the project root. The generated Codex also calls this script on the main domain.
 (() => {
   const title = 'The OM Project';
-  const links = { Essay: 'essay/', Player: 'om_prj.html', Art: 'art/', Codex: 'codex/', Paper: 'om_paper.html' };
+  const links = { Essay: 'essay/', Player: 'om_prj.html', Art: 'art/', Codex: 'codex/', Paper: 'om_paper.html', Book: 'book/' };
   const quote = '“OM is this imperishable Word, OM is the Universe, and this is the exposition of OM. The past, the present and the future, all that was, all that is, all that will be, is OM. Likewise all else that may exist beyond the bounds of Time, that too is OM.”';
   const source = 'Mandukya Upanishad, translated by Sri Aurobindo';
   const hash = '0596850c00583efb79a01bb654dde987715f4ffdbfb83d5aa4f69e1f64112e4f';  // sha256
