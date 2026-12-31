@@ -67,6 +67,11 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .paint .glint{position:absolute;transform:translate(-50%,-50%);background:url(img/jetty-glint.webp) center/100% 100%;pointer-events:none}
 .paint .sun:hover{filter:drop-shadow(0 0 9px #ff7a5a)}
 .paint .dot::after{inset:-16px}
+/* the yin-yang symbol over the years, and an OM */
+.symbols>div{display:flex;gap:10px}
+.symbols a,.symbols span{flex:var(--a) 1 0;aspect-ratio:var(--a);overflow:hidden}
+.symbols img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:560px){.symbols>div{flex-wrap:wrap;gap:8px}.symbols a{flex-basis:calc((100% - 9px)*var(--a)/1.74)}.symbols span{flex:0 0 100%;aspect-ratio:auto;height:200px;margin-top:6px}.symbols span img{object-fit:contain}}
 .frieze>div{display:flex;gap:10px}
 .frieze a:has(img){flex:var(--a) 1 0;aspect-ratio:var(--a);overflow:hidden}
 .frieze img{width:100%;height:100%;object-fit:cover}
