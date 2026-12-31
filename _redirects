@@ -16,3 +16,7 @@
 /d /om_paper 302
 /f /art/ 302
 /p /om_prj 302
+
+# addresses printed in the book as they are (page 80)
+/player /om_prj 302
+/player/ /om_prj 302
