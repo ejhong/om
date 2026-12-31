@@ -258,7 +258,7 @@ function displayPlay(){
   iso('surface').setAttribute('aria-label',editor()?'Choose a petal or play from the centre':label)
   iso('play').setAttribute('aria-label',label)
   iso('verb').textContent=label
-  iso('style').textContent=run&&part?part:quiet()?'Silent':'Sung'
+  iso('style').textContent=run&&part?part:quiet()?'Silent':'Voiced'
   iso('sound').disabled=run
   iso('dur').textContent=duration+' sec'
   if(run) speak(quiet()?'Silent OM. '+part:part||'Playing')
