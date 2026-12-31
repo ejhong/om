@@ -10,12 +10,16 @@
 /6 /essay/#cloth 302
 /7 /essay/#mixed 302
 /8 /essay/#eight 302
-/a /art/#the-architecture-of-om 302
-/b /art/#the-boy-and-death 302
+/a /films/#the-architecture-of-om 302
+/b /films/#the-boy-and-death 302
 /c /codex/ 302
 /d /om_paper 302
-/f /art/ 302
+/f /films/ 302
 /p /player 302
+
+# the films' first address, printed in the book (page 80) and in links already out there: it forwards for good
+/art /films/ 301
+/art/* /films/:splat 301
 
 # printed in the book as it is (page 80): /player, which is player.html; this one for a slash too many
 /player/ /player 302
