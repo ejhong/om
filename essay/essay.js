@@ -23,7 +23,9 @@ const bend = u => {
 const line = (X, Y, a, b, n = 120) => Array.from({ length: n + 1 }, (_, i) => { const u = mix(a, b, i / n); return `${i ? 'L' : 'M'}${X(u).toFixed(1)} ${Y(bend(u)).toFixed(2)}`; }).join('');
 const SEC = 'AUMNNMUA', VOX = 3,  // the first three sections are heard
   KIND = [['Adapt', 'smad'], ['Body', 'nndl'], ['Mind', 'grat'], ['Soul', 'meta']];
-const STY = ['talk', 'yodel', 'rap', 'sing'], WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
+// each note's style on the way out, and a basic OM's four notes: the model's own (om_presets.js, oms.js)
+const STY = OUT.map(s => ({ tlk: 'talk', ydl: 'yodel', rap: 'rap', sng: 'sing' })[s.voices[0]]), BASE = omRead(OMS[0].om)[0].c;
+const WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
 const COL = ['#2f6787', '#55784f', '#c08a2a', '#7a4a78'], INK = '#2a2622', RED = '#c0321c', LINE = '#ddd4c6';
 
 // an OM's notes in the order they sound: on the way out each level's note, big to small; on the way back, small to big.
@@ -120,7 +122,7 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
   const cur = x => { let q = sung[0]; for (const n of sung) { if (at(n) > x) break; q = n; } return q; };
   const wob = x => { const q = cur(x); return q.vib ? ss(x - at(q), 0, .14) * ss(at(q) + q.w * D - x, 0, .08) * Math.sin(2 * Math.PI * 5.6 * x) : 0; };
   const rate = x => {
-    const q = cur(x), s = Math.max(0, x - at(q)), z = q.st === 1 ? 110 * Math.exp(-s / .045) * ss(s, 0, .012) : q.st === 0 ? -26 * clamp(s / (q.w * D)) : 0;
+    const q = cur(x), s = Math.max(0, x - at(q)), z = STY[q.st] === 'yodel' ? 110 * Math.exp(-s / .045) * ss(s, 0, .012) : STY[q.st] === 'talk' ? -26 * clamp(s / (q.w * D)) : 0;
     return 2 ** ((100 * bend(.5 + x / T * 8) + 46 * wob(x) + z) / 1200);
   };
   const P = new Float64Array(Math.ceil(end * 500) + 2);  // where the voice is in its loop, so each vowel takes over pulse on pulse
@@ -132,7 +134,7 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
     const a = a0 - xa / 2, b = n ? b0 + xb / 2 : b0 + .3, fi = r.kind > 1 ? -4 : 0, bl = (o, z) => o.kind === r.kind ? z : Math.sin(Math.PI / 2 * z);
     strand(t, bs.get(r.kind)[r.v], a, b, rate, x => {
       const q = cur(x), s = Math.max(0, x - at(q));
-      let g = 10 ** ((DB[r.v] + fi - 6 + 1.2 * wob(x) + (q.st === 2 ? 3.2 * Math.exp(-s / .08) * ss(s, 0, .015) : 0) - (q.st === 0 ? 2 * clamp(s / (q.w * D)) : 0)) / 20);
+      let g = 10 ** ((DB[r.v] + fi - 6 + 1.2 * wob(x) + (STY[q.st] === 'rap' ? 3.2 * Math.exp(-s / .08) * ss(s, 0, .015) : 0) - (STY[q.st] === 'talk' ? 2 * clamp(s / (q.w * D)) : 0)) / 20);
       g *= p ? bl(p, ss(x, a, a + xa)) : ss(x, 0, .16);
       return g * (n ? bl(n, ss(b - x, 0, xb)) : ss(b - x, 0, .42));
     }, pos(a));
@@ -368,7 +370,7 @@ void main(){
     try {
       await ac().resume();
       if (turn !== seq) return;
-      await sing({ kind:0, plan:[6,6,0,0], depth:8, T:11, on:u => {
+      await sing({ kind:0, plan:BASE, depth:8, T:11, on:u => {
         if (turn !== seq) return;
         place = clamp(u,.5,8.45);
         if (u >= 3.5 && !quiet) {
@@ -385,7 +387,7 @@ void main(){
 })();
 
 // ---- the red points in the paintings: the four voices, each with all eight levels
-$$('.paint .dot[data-k]').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, plan: [6, 6, 0, 0], depth: 8, T: 11, done: off })));
+$$('.paint .dot[data-k]').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, plan: BASE, depth: 8, T: 11, done: off })));
 // The sun over the jetty goes through one whole OM without a sound: up from under the water, over, down, and home to where it was painted.
 (function () {
   const f = $('#mist'), s = $('.sun', f), g = $('.glint', f), im = $('img', f), y0 = +f.dataset.y, g0 = +f.dataset.g, w = +f.dataset.w, k = (w - y0) / 1.4, T = 11000;
@@ -568,7 +570,7 @@ $$('#strings canvas').forEach(cv => {
 });
 
 // ---- a mixed OM: every kind, straight and then with vibrato, one inside the next
-press(dot($('#mixed .st'), '50%', '50%', 'Hear a mixed OM'), 0, off => sing({ kind: $('#mixed .st a').hash.slice(1).split('.').map(word => KIND.findIndex(q => q[1] === word.slice(0, 4))), plan: [0, 1].flatMap(v => Array(4).fill([6 + v, 6 + v, v, v])), depth: 8, T: 16, done: off }));
+press(dot($('#mixed .st'), '50%', '50%', 'Hear a mixed OM'), 0, off => { const lv = omRead($('#mixed .st a').hash.slice(1)); sing({ kind: lv.map(l => KIND.findIndex(q => q[1] === l.t)), plan: lv.map(l => l.c), depth: lv.length, T: 16, done: off }); });
 
 // ---- what stays: the breath over time, and under it what you build. That grows from the first moment to the turn; then it holds, or it's gone
 (function () {

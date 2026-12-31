@@ -16,21 +16,22 @@
   };
 
   // ---- the bag at rest: rings from its mouth to its back, in units of its radius, seen a little from the mouth's side
-  const N = 96, M = 72, NECK = .29, SN = .11, X0 = [], R0 = [], G = new Float32Array(4 * N), C = Math.cos(.34), S = Math.sin(.34);
+  const N = 96, M = 72, NECK = .29, SN = .11, X0 = [], R0 = [], G = new Float32Array(4 * N), THRU = new Float32Array(N), C = Math.cos(.34), S = Math.sin(.34);
   for (let i = 0; i < N; i++) {
     const s = i / (N - 1), t = 1 - s / SN, a = mix(Math.asin(NECK), PI, (s - SN) / (1 - SN));
     X0.push(-1.14 * (t > 0 ? Math.sqrt(1 - NECK * NECK) : Math.cos(a)) - .28 * Math.max(0, t)); R0.push(t > 0 ? NECK + .16 * t ** 1.5 : Math.sin(a));
   }
   for (let k = 0; k < 14; k++) for (let i = 1; i < 30; i++) for (const x of [X0, R0]) x[i] = (x[i - 1] + 2 * x[i] + x[i + 1]) / 4;
   const XN = X0[Math.ceil(SN * (N - 1))], XE = X0[N - 1];
-  // each ring's place, radius, twist and gathers, for a turn (0 full, 1 inside out), a fill and a tug at the back:
+  // each ring's place, radius, twist and gathers, for a turn (0 full, 1 inside out), a fill, a tug at the back and a half twist there, which the mouth resists:
   // the back goes first, narrows through the mouth and fills again on the other side
-  function rings(turn, fill, tug) {
+  function rings(turn, fill, tug, twist) {
     let lo = 9, hi = -9;
     for (let i = 0; i < N; i++) {
       const s = i / (N - 1), p = ss(turn * 2.05 - (1 - s), 0, 1.05), nar = ss(p, .02, .34) * (1 - ss(p, .46, .95)), e = 1 - fill, d = tug * ss(s, .78, 1) ** 2, x = (X0[i] - XN) * Math.cos(PI * p) * mix(1, .86, e);
-      const r = mix(R0[i], Math.min(R0[i], .22 - .05 * s), nar) * mix(1, .4 + .1 * Math.sin(s * 9), e) * (1 - Math.min(.5, d * 1.2) * ss(s, .86, 1));
-      G.set([x - d, r, PI * p, ss(1 - r, .16, .95) * mix(1, .5, ss(s, .7, 1) * (1 - nar) * fill)], 4 * i);
+      const wring = twist * (1 - ss(p, 0, .5)), r = mix(R0[i], Math.min(R0[i], .22 - .05 * s), nar) * mix(1, .4 + .1 * Math.sin(s * 9), e) * (1 - Math.min(.5, d * 1.2) * ss(s, .86, 1)) * (1 - .13 * wring * Math.sin(PI * clamp(s)) ** 2);
+      THRU[i] = p;
+      G.set([x - d, r, PI * (1 - (1 - p) * (1 - twist * ss(s, .12, .96))), Math.max(ss(1 - r, .16, .95) * mix(1, .5, ss(s, .7, 1) * (1 - nar) * fill), .36 * wring * ss(s, .2, .75))], 4 * i);
       if (s >= SN) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
     }
     const c = (XN + XE) / 2 * Math.cos(PI * turn) - (lo + hi) / 2;  // it stays in the middle; its mouth does the traveling
@@ -39,7 +40,7 @@
   // a printed point, s along the bag and h around it: its place in the picture, how far through it is, and which side it's on
   const at = (s, h) => {
     const x = clamp(s) * (N - 1), i = Math.min(N - 2, Math.floor(x)), g = k => mix(G[4 * i + k], G[4 * i + 4 + k], x - i), r = g(1), a = h + g(2), z = r * Math.cos(a);
-    return [g(0) * C + z * S, r * Math.sin(a), g(2) / PI, z];
+    return [g(0) * C + z * S, r * Math.sin(a), mix(THRU[i], THRU[i + 1], x - i), z, g(2) / PI];
   };
   const step = (s, h) => { const o = at(s, h), a = at(s + .004, h), b = at(s, h + .02); return [a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1], o]; };
   const pin = (x, y) => {  // the point on its near side, at rest, that falls at x, y in the picture
@@ -51,7 +52,7 @@
     }
     return [a, Math.asin(clamp(y / r, -1, 1))];
   };
-  rings(0, 1, 0);
+  rings(0, 1, 0, 0);
   const LINE = Array.from({ length: 141 }, (_, i) => { const u = mix(.7, 4.45, i / 140); return [...pin((u - 2.5) * SX, bend(u) * SY), u]; });
   const MARK = [...'AUMN'].flatMap((c, i) => [[0, 0], [[-.02, .17], [-.13, .13], [0, .15], [.02, .15]][i]].map(([x, y], k) => {
     const p = pin((i - 1.5) * SX + x, BEND[i] * SY + y), [a, b, d, e] = step(...p), q = a * e - b * d;
@@ -119,7 +120,7 @@ void main(){vec4 o=vec4(0.);vec3 L=normalize(vec3(-.35,.8,.6)),n=vec3(0.);float 
     return true;
   }
 
-  function draw({ turn, fill, tug, reach, grip, ink, drawn, inn, show }) {
+  function draw({ turn, fill, tug, twist, reach, grip, ink, drawn, press, inn, show }) {
     if (W !== f.clientWidth) {
       W = f.clientWidth; H = f.clientHeight; K = W / 350; D = Math.min(3, devicePixelRatio || 1);
       [[cv, Math.min(2, D)], [ov, D]].forEach(([c, d]) => { c.width = Math.round(W * d); c.height = Math.round(H * d); });
@@ -128,12 +129,12 @@ void main(){vec4 o=vec4(0.);vec3 L=normalize(vec3(-.35,.8,.6)),n=vec3(0.);float 
     const use = p => { p(); gl.bindBuffer(gl.ARRAY_BUFFER, p.b); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(p('V'), C, S, 200 * K / W, 200 * K / H); };
     const side = F => { use(film); gl.uniform4fv(film('G'), G); gl.uniform1f(film('F'), F); gl.drawElements(gl.TRIANGLES, half, gl.UNSIGNED_SHORT, F * half * 2); };
     f.style.opacity = show;
-    rings(turn, fill, tug);
+    rings(turn, fill, tug, twist);
     gl.clear(gl.COLOR_BUFFER_BIT);
     side(0);
     if (ink > 0) {
-      const [x, y, p] = at(1, 0), tx = mix(-2.3, x, reach);
-      pose(tx, y, grip, .95 + PI * p);  // the wrist turns as the film does
+      const [x, y] = at(1, 0), tx = mix(-2.3, x, reach);
+      pose(tx, y, grip, .95 + G[4 * N - 2]);  // the wrist turns the back of the film
       use(hand); gl.uniform4fv(hand('A'), HA); gl.uniform4fv(hand('B'), HB); gl.uniform3f(hand('T'), tx, y, ink); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     side(1);
@@ -155,26 +156,26 @@ void main(){vec4 o=vec4(0.);vec3 L=normalize(vec3(-.35,.8,.6)),n=vec3(0.);float 
       if (run >= 5) { run -= 5; g.globalAlpha = see(a) * q; g.beginPath(); g.arc(X(a), Y(a), .95 * K, 0, 7); g.fill(); }
     }
     const type = (z, i = '') => { g.font = `${i}${z * K}px 'Sorts Mill Goudy','Iowan Old Style',Georgia,serif`; };
-    g.textAlign = 'center'; type(16); g.globalAlpha = .5 * inn; g.fillText('breathe in', W / 2, H - 4 * K);
+    g.textAlign = 'center'; type(16); [['press', press], ['breathe in', inn]].forEach(([w, a]) => { g.globalAlpha = .5 * a; g.fillText(w, W / 2, H - 4 * K); });
     g.textBaseline = 'middle'; type(18, 'italic '); g.lineWidth = 1.5 * K;
     for (const { u, c, p, inv: [i, j, k, l] } of MARK) {
       if (u > drawn) break;
       const [a, b, m, n, q] = step(...p);  // it's printed, so it bends with the film
       g.setTransform(D, 0, 0, D, D * X(q), D * Y(q)); g.transform(a * i + m * j, -(b * i + n * j), -(a * k + m * l), b * k + n * l, 0, 0);
-      g.globalAlpha = see(q) * ss(drawn - u, 0, .25) * (c ? 1 - ss(q[2], .06, .4) : 1); g.fillStyle = c || (u < 4 && q[2] < .5) ? INK : PAPER;
+      g.globalAlpha = see(q) * ss(drawn - u, 0, .25) * (c ? (1 - ss(q[2], .06, .4)) * (1 - ss(q[4] - q[2], .3, .62)) : 1); g.fillStyle = c || (u < 4 && q[2] < .5) ? INK : PAPER;
       if (c) g.fillText(c, 0, 0); else { g.beginPath(); g.arc(0, 0, 4 * K, 0, 7); g.fill(); g.stroke(); }
     }
     g.globalAlpha = 1; g.textBaseline = 'alphabetic';
   }
 
-  // ---- one round, in seconds: the breath out fills it, A U M and then N; a hand takes hold of the back; one pull, one breath in; a long rest
-  const T = 14.2, REST = 12.4;
+  // ---- one round, in seconds: the breath out fills it, A U M and then N; a hand takes hold of the back; a press turns the hand upside down; then at once the pull, one breath in; a long rest
+  const T = 15.2, REST = 13.4;
   const show = f.show = t => {
-    const w = clamp((t - 5.5) / 5.2), b = w * w * 1.12 / (w + .12), press = ss(t, 5, 5.6), hold = ss(t, 4.6, 5.15), away = ss(t, 10.6, 11.7);
+    const w = clamp((t - 6.45) / 5.1), b = w * w * 1.05 / (w + .05), press = ss(t, 5.3, 6.8), hold = ss(t, 4.6, 5.15), away = ss(t, 11.6, 12.7);
     draw({
-      turn: b + .05 * press * (1 - b), fill: mix(.12, 1, ss(t, 0, 3.5)), tug: .05 * ss(t, 4.9, 5.4) * (1 - ss(t, 5.8, 6.8)),
-      reach: .88 * ss(t, 3.8, 4.9) + .12 * hold - .17 * away, grip: hold * (1 - .7 * away), ink: .84 * ss(t, 3.8, 4.3) * (1 - ss(t, 10.7, 11.7)),
-      drawn: t < .4 ? 0 : t < 3.3 ? mix(.7, 3.5, (t - .4) / 2.9) : mix(3.5, 4.45, clamp((t - 3.3) / .6)), inn: ss(t, 5.7, 6.7) * (1 - ss(t, 10, 11)), show: ss(t, 0, .5) * (1 - ss(t, T - .6, T))
+      turn: b + .05 * press * (1 - b), fill: mix(.12, 1, ss(t, 0, 3.5)), tug: .05 * ss(t, 4.9, 5.4) * (1 - ss(t, 6.8, 7.8)), twist: press,
+      reach: .88 * ss(t, 3.8, 4.9) + .12 * hold - .17 * away, grip: hold * (1 - .7 * away), ink: .84 * ss(t, 3.8, 4.3) * (1 - ss(t, 11.7, 12.7)),
+      drawn: t < .4 ? 0 : t < 3.3 ? mix(.7, 3.5, (t - .4) / 2.9) : mix(3.5, 4.45, clamp((t - 3.3) / .6)), press: ss(t, 5.2, 5.6) * (1 - ss(t, 6.45, 6.7)), inn: ss(t, 6.7, 7.1) * (1 - ss(t, 11, 12)), show: ss(t, 0, .5) * (1 - ss(t, T - .6, T))
     });
   };
 
@@ -192,7 +193,7 @@ void main(){vec4 o=vec4(0.);vec3 L=normalize(vec3(-.35,.8,.6)),n=vec3(0.);float 
   const start = () => {
     if (!light()) return;
     f.replaceChildren(cv, ov); f.tabIndex = 0; f.setAttribute('role', 'button');
-    f.setAttribute('aria-label', 'A bag fills on the breath out, with the line of the voice printed on it: A, U, M, N. A hand inside takes hold of the back and draws it out through the opening on one breath in. The bag turns inside out and upside down, and the line on it is now the way back. Press to hold it, or to play it again.');
+    f.setAttribute('aria-label', 'A bag fills on the breath out, with the line of the voice printed on it: A, U, M, N. A hand inside takes hold of the back. A press turns the hand upside down, and at once it draws the back out through the opening, on one breath in. The bag turns inside out and upside down, and the line on it is now the way back. Press to hold it, or to play it again.');
     f.onclick = () => { if (left < 1) { t = 0; left = 1; held = false; } else held = !held; go(); };
     f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f.click(); } };
     cv.addEventListener('webglcontextlost', () => { left = 0; f.style.opacity = 1; f.onclick = null; f.replaceChildren(...still ? [still] : []); });
