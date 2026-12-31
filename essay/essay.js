@@ -183,105 +183,65 @@ const dot = (p, x, y, label) => { const b = document.createElement('button'); b.
   let W, Q, K, guide, path, sun, ls, U = null;
   let playing = false, visible = true, quiet = false, ran = false, seq = 0, place = 3;
   let seen = true, last = 0;
+  // The painting: its shape, where its water begins, and how high its hills stand along the way, in thousandths of its height
+  const LAKE = { wide: 1.46789, water: 0.58372, hills: '13141617181919181819171717181919202122232324262830323234404144505152525354566060595960616160606162636060606263676870727373727273'.match(/../g).map(v => v / 1000) };
+  const hill = u => { const x = clamp(u) * (LAKE.hills.length - 1), i = Math.min(LAKE.hills.length - 2, Math.floor(x)); return mix(LAKE.hills[i], LAKE.hills[i + 1], x - i); };
+  const lake = new Image();
+  let V = [0, 1, .55];  // what of it shows: its left edge, its share across, its share up and down
   const gl = cv.getContext('webgl', { antialias: false, alpha: false });
   if (gl) {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
     const P = gl.createProgram();
     gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform vec2 R;uniform float T,A,L,X,H,K;
+    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform vec2 R;uniform float T,A,L,X,H,K;uniform vec3 V;uniform sampler2D S,G;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
-vec3 sky(vec2 p,float d){
- float y=max(0.,(p.y-H)/(1.-H)),aspect=R.x/R.y;
- float dx=(p.x-X)*aspect;
- float high=H+A*K,r=length(vec2(dx,p.y-high));
- float up=smoothstep(-.93,.22,A);
- vec2 g=vec2(dx,p.y-max(high,H-.014));
- float gr=length(g*vec2(.79,1.1));
- // Deep blue to old rose. The high, translucent clouds catch the sun first.
- vec3 zen=mix(vec3(.014,.020,.075),vec3(.027,.045,.125),d);
- vec3 mid=mix(vec3(.098,.070,.171),vec3(.165,.182,.34),d);
- vec3 hor=mix(vec3(.49,.173,.207),vec3(2.12,.91,.49),d);
- vec3 c=mix(hor,mid,smoothstep(-.04,.48,y));c=mix(c,zen,smoothstep(.29,.94,y));
- vec2 flow=vec2(p.x*aspect*.88+T*.0019,y*10.5);
- float vapour=fb(flow*vec2(1.22,.55));
- float veil=fb(flow*vec2(2.,3.12)+vec2(0.,vapour*3.2));
- float wisps=pow(smoothstep(.33,.85,veil),2.)*(.37+.53*vapour);
- c+=vec3(1.,.47,.22)*(.36*wisps+.28*(vapour-.52))*(1.-smoothstep(.16,.55,y))*(.34+.66*d);
- c+=vec3(.165,.054,.036)*(1.-smoothstep(.1,.27,abs(y-.31)))*(vapour-.47);
- // Stars are fixed to angular positions and soften in the returning light.
- vec2 cell=p*R/14.;
- vec2 f=floor(cell);
- float seed=h1(f), a=h1(f+3.);
- vec2 dotp=fract(cell)-.18-.64*vec2(a,h1(f+19.));
- float sr=length(dotp);
- float star=step(.87,seed)*smoothstep(.37,.87,y)*(.81+.19*sin(T*.84+seed*930.));
- c+=star*mix(vec3(.49,.65,1.),vec3(1.,.87,.58),a)*(.22+.82*a*a)*(exp(-sr*sr*267.)+.093*exp(-sr*sr*22.))*(1.-.39*d);
- c+=vec3(1.,.55,.18)*exp(-gr*5.7)*mix(.23,.96,up);
- c+=vec3(1.,.72,.36)*exp(-gr*16.)*mix(.12,1.18,up);
- c+=vec3(.52,.31,.13)*exp(-abs(g.y)*24.)*up;
- // Ridges recede towards the light. Their feet disappear into the lake mist.
- if(y<.30){
-   float q=p.x;
-   for(int j=0;j<5;j++){
-     float i=float(j);
-     float side=clamp(abs(q-.342)*1.97-.088*i,0.,1.05);
-     float peak=fb(vec2(q*(7.+i*1.78)+47.*i,5.7+i));
-     float shale=fb(vec2(q*64.,34.+i*25.));
-     float hills=(.75+.20*cos(24.*q+1.64*i)+.75*(peak-.48)+.067*sin(74.*q+1.3*i))*(.052+.012*i);
-     float crest=side*(hills+.025*(shale-.49))+.0035*(4.-i);
-     float distance=i*.25;
-     vec3 stone=mix(vec3(.29,.156,.215),vec3(.067,.069,.147),distance);
-     stone+=vec3(.51,.29,.18)*(1.-distance)*(.32+.68*d);
-     float face=fb(vec2(q*28.+8.*i+4.*p.y,4.*p.y+15.*i));
-     stone+=vec3(.086,.056,.091)*(face-.43)*smoothstep(.005,.066,p.y-H);
-     stone+=vec3(.98,.47,.22)*exp(-gr*7.6)*(.16+.84*(1.-distance))*up;
-     stone+=vec3(.21,.129,.126)*exp(-abs(p.y-H)*86.)*(.67+.33*shale);
-     c=mix(c,stone,1.-smoothstep(crest,crest+1.4/R.y,p.y-H));
-   }
- }
- float disc=1.-smoothstep(.025-1./R.y,.025+1./R.y,r);
- return mix(c+vec3(.36,.28,.14)*exp(-abs(r-.026)*172.)*up,vec3(5.3,3.87,2.37),disc);
-}
+vec3 lit(vec3 a,vec3 b){return 1.-(1.-a)*(1.-clamp(b,0.,1.));}
 void main(){
  vec2 p=gl_FragCoord.xy/R;
- float d=smoothstep(-1.45,.5,A);
- vec3 c;
- if(p.y>=H)c=sky(p,d);
- else{
-  float z=(H-p.y)/H,k=1./(z*5.5+.41);
-  // Small wavelets near the horizon widen as they approach the viewer.
-  float t=T*.37;
-  vec2 at=vec2((p.x-.5)*R.x/R.y*k,z);
-  float ripple=ns(at*vec2(39.,367.)+vec2(t*.5,-t*1.7))-.5;
-  float swell=ns(at*vec2(16.,119.)+vec2(-t,t*.57))-.5;
-  float w=.62*swell+.38*ripple;
-  vec2 m=vec2(p.x+w*.023*(.32+z),2.*H-p.y+w*(.014+.124*z));
-  m.y=max(m.y,H+.001);
-  c=sky(m,d)*mix(.77,.23,smoothstep(0.,.71,z));
-  c=mix(c,vec3(.125,.076,.172),smoothstep(.02,.83,z)*.62);
-  c*=1.+(.064+.15*z)*w;
-  float gx=abs(p.x-X)*R.x/R.y;
-  float tr=exp(-gx/(.014+.091*z))*smoothstep(-.85,.17,A);
-  float glint=smoothstep(.04,.31,w+.08*sin(T*.71+z*91.));
-  c+=vec3(1.,.62,.29)*tr*(.23+2.04*glint)*(1.-.72*z);
-  c+=vec3(.29,.165,.045)*pow(max(0.,ripple*1.98),5.)*tr;
-  c=mix(c,vec3(.022,.028,.073),smoothstep(.15,.86,z)*.968);
+ float as=R.x/R.y,y=p.y-H,z=clamp(-y/H,0.,1.);
+ float day=smoothstep(-1.45,.5,A),rise=smoothstep(-.93,.22,A),high=A*K,dx=(p.x-X)*as;
+ vec2 q=vec2(V.x+p.x*V.y,WATER+y*V.z);
+ float w=ns(vec2(p.x*as*24./(.35+z*2.),z*84.)+vec2(T*.21,-T*.56))-.5;
+ // The water moves a little; the boat keeps still.
+ if(y<0.){vec2 e=abs(q-vec2(.336,WATER-.062))/vec2(.1,.055);q+=vec2(.0026,.0012)*w*smoothstep(0.,.1,z)*smoothstep(.8,1.25,max(e.x,e.y));}
+ vec3 c=texture2D(S,q).rgb;
+ float l=dot(c,vec3(.3,.59,.11)),night=smoothstep(.37,.47,q.x);
+ // The dawn side waits in the dark and brightens as the sun climbs.
+ c*=mix(mix(vec3(.34,.40,.58),vec3(.95,.91,.90),day),mix(vec3(.74,.78,.88),vec3(1.),day),night);
+ // Coral by day; past the turn, pale as a moon.
+ float late=smoothstep(.46,.93,X);
+ vec3 warm=mix(vec3(1.,.42,.26),vec3(1.,.86,.66),late),sun=mix(vec3(1.,.30,.21),vec3(1.,.92,.78),late);
+ float hill=texture2D(G,vec2(q.x,.5)).r*.1/V.z;
+ if(y>=0.){
+  float r=length(vec2(dx,y-max(high,-.012))*vec2(.8,1.1)),paint=.62+.75*l;  // the brushwork catches the light
+  c=lit(c,warm*paint*(exp(-r*6.5)*mix(.04,.36,rise)+exp(-r*19.)*mix(.02,.42,rise)));
+  float sky=smoothstep(hill,hill+1.6/R.y,y);
+  c*=1.+.4*night*sky*smoothstep(.42,.75,l)*sin(T*1.7+h1(floor(gl_FragCoord.xy/7.))*40.);
+  float rr=length(vec2(dx,y-high))+(ns(gl_FragCoord.xy*.13)-.5)*.0018;
+  c=mix(c,sun,(1.-smoothstep(.0215-1.3/R.y,.0215+1.3/R.y,rr))*sky);
+  c=lit(c,sun*.5*exp(-max(rr-.0215,0.)*46.)*sky*rise);
+ }else{
+  float dash=smoothstep(-.06,.24,ns(vec2(p.x*as*13.,z*62.-T*.3))-.5+w*.35);
+  c=lit(c,warm*exp(-abs(dx)/(.011+.075*z))*exp(-z*2.3)*rise*(.25+.75*dash)*.8);
+  float rm=length(vec2(dx+w*.02,-y-high)*vec2(1.,.55));
+  c=lit(c,sun*(1.-smoothstep(.016,.027,rm))*dash*smoothstep(-.4,.6,(high-hill)/.0215)*.85);
  }
- float hz=exp(-abs(p.y-H)*103.);
- c+=vec3(1.,.63,.37)*hz*mix(.099,.25,d);
- c*=1.+.087*L-.135*pow(2.*abs(p.x-.49),3.);
- c=1.-exp(-max(c,0.)*1.12);
- c+=(h1(gl_FragCoord.xy)-.5)/50.;
- gl_FragColor=vec4(c,1.);
-}`));
+ // Night comes down over the title, and the near water darkens under the words.
+ c*=mix(vec3(1.),vec3(.20,.24,.40),smoothstep(.10,.46,y))*mix(vec3(1.),vec3(.10,.13,.24),smoothstep(.22,.92,z));
+ c*=1.+.05*L;
+ gl_FragColor=vec4(c+(h1(gl_FragCoord.xy)-.5)/80.,1.);
+}`.replaceAll('WATER', (1 - LAKE.water).toFixed(5))));
     gl.linkProgram(P);
     if (gl.getProgramParameter(P, gl.LINK_STATUS)) {
       gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       U = n => gl.getUniformLocation(P, n);
-      U = Object.fromEntries([...'RTALXHK'].map(n => [n, U(n)]));
+      U = Object.fromEntries([...'RTALXHKVSG'].map(n => [n, U(n)]));
+      const tex = (unit, f) => { gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); f(); for (const [k, v] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]); };
+      tex(gl.TEXTURE1, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, LAKE.hills.length, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array(LAKE.hills.map(v => Math.round(v * 2550)))));
+      gl.uniform1i(U.S, 0); gl.uniform1i(U.G, 1);
+      lake.onload = () => { tex(gl.TEXTURE0, () => { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, lake); }); hero.classList.add('od-lit'); frame(calm ? 0 : performance.now()); };
     }
   }
   // The same moving sun and guide stay usable on devices without WebGL.
@@ -293,49 +253,26 @@ void main(){
     g = canvas.getContext('2d');
   }
   const scene=document.createElement('canvas'),sky=scene.getContext('2d');
-  function landscape(){
-    const w=W,h=Q,H=Math.round(h*.6);
-    scene.width=canvas.width;scene.height=canvas.height;sky.setTransform(scale,0,0,scale,0,0);
-    let seed=8764;
-    const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
-    const lin=sky.createLinearGradient(0,0,0,h);
-    for(const [t,c] of [[0,'#091329'],[.19,'#172746'],[.34,'#3d4462'],[.46,'#8d6879'],[.54,'#d2917a'],[.615,'#ffd192'],[.62,'#d89572'],[.68,'#986474'],[.78,'#39344d'],[.89,'#12172b'],[1,'#070d18']])lin.addColorStop(t,c);
-    sky.fillStyle=lin;sky.fillRect(0,0,w,h);
-    for(let i=0;i<w*.82;i++){
-      let x=rand()*w,y=rand()*.45*h,r=.15+rand()**5*.92;
-      sky.fillStyle='rgba(255,238,207,'+(.95*rand()*(1-y/(h*.45)))+')';sky.beginPath();sky.arc(x,y,r,0,Math.PI*2);sky.fill()
-    }
-    for(let j=0;j<4;j++) {
-      sky.beginPath();sky.moveTo(0,H);let y0=0;
-      for(let x=0;x<=w+1;x+=.7){
-        const q=x/w,u=Math.abs(2*q-1);
-        y0=.937*y0+(rand()-.5)*.95;
-        const hills=(.85+.2*Math.cos(25*q+1.4*j)+.1*Math.sin(59*q+3*j)+.05*Math.sin(100*q+j))*(.038+j*.017)*h;
-        const y=Math.max(0,(u-0.11*j)*hills+y0*(u+.08)+1.1*(3-j)+3*Math.sin(q*12-j)*u);
-        sky.lineTo(x,H-y)
-      }
-      sky.lineTo(w,H);sky.closePath();
-      sky.fillStyle=['#86556655','#65435b83','#34344ca8','#1a233be6'][j];sky.fill()
-    }
-    sky.fillStyle='#ffe2af';sky.fillRect(0,H,w,.6);
-    for(let i=0;i<Math.floor(w*21);i++){
-      const t=rand()**1.65,x=rand()*w,y=H+1+t*(h-H),l=(.6+rand()**3*22)*(.46+t*1.9);
-      sky.fillStyle=rand()>.48?'#211d3540':'#fff2ce36';sky.globalAlpha=(.15+.75*rand())*(1-t);
-      sky.fillRect(x,y,l,.29+rand()*t*.8)
-    }
-    sky.globalAlpha=1;
+  function landscape() {
+    scene.width = canvas.width; scene.height = canvas.height; sky.setTransform(scale, 0, 0, scale, 0, 0);
+    if (!lake.naturalWidth) { lake.onload ||= () => { landscape(); hero.classList.add('od-lit'); frame(calm ? 0 : performance.now()); }; return; }
+    const w = lake.naturalWidth, h = lake.naturalHeight;
+    sky.drawImage(lake, V[0] * w, (LAKE.water - (1 - H) * V[2]) * h, V[1] * w, V[2] * h, 0, 0, W, Q);
+    const dusk = sky.createLinearGradient(0, 0, 0, Q);
+    for (const [t, c] of [[0, '#0b1230d0'], [.2, '#0b1230b0'], [.5, '#0b123000'], [.68, '#0b123000'], [.95, '#070b1ae0']]) dusk.addColorStop(t, c);
+    sky.fillStyle = dusk; sky.fillRect(0, 0, W, Q);
   }
   function dawn2D(x, y, t) {
     const level = Q*(1-H);
     g.setTransform(scale,0,0,scale,0,0);
     g.drawImage(scene,0,0,W,Q);
     const glow = g.createRadialGradient(x,y,0,x,y,Q*.34);
-    glow.addColorStop(0,'#fff5beee');glow.addColorStop(.22,'#ffcd7f98');glow.addColorStop(1,'#ffae6a00');
+    glow.addColorStop(0,'#ff9a7acc');glow.addColorStop(.22,'#ff8a6660');glow.addColorStop(1,'#ff8a6600');
     g.fillStyle=glow;g.fillRect(0,0,W,Q);
     g.save();g.beginPath();g.rect(0,0,W,level);g.clip();
-    g.beginPath();g.arc(x,y,Q*.026,0,2*Math.PI);g.fillStyle='#fff7cd';g.fill();g.restore();
+    g.beginPath();g.arc(x,y,Q*.0215,0,2*Math.PI);g.fillStyle='#ff5a42';g.fill();g.restore();
     const a=clamp((level+Q*.05-y)/(.08*Q));
-    g.fillStyle='#ffefb9';
+    g.fillStyle='#ffb08e';
     for(let i=0;i<210;i++){
       const v=i/210, z=level+v*v*Q*.26;
       g.globalAlpha=a*(1-v)*.72;
@@ -348,6 +285,9 @@ void main(){
     W = hero.clientWidth; Q = hero.clientHeight;
     if (!W || !Q) return;
     scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1850000 / (W * Q)));
+    const across = Math.min(.9, .97 * W / Q / LAKE.wide);
+    V = [clamp(.33 - across / 2, 0, 1 - across), across, across * LAKE.wide * Q / W];
+    if (!lake.src) lake.src = 'img/lake.webp';
     const out = U ? cv : canvas;
     out.width = Math.round(W * scale); out.height = Math.round(Q * scale);
     if (!U) landscape();
@@ -382,11 +322,11 @@ void main(){
       gl.uniform1f(U.A, b);
       gl.uniform1f(U.L, playing && u < 3.5 ? 1 : 0);
       gl.uniform1f(U.X, X(u));
-      gl.uniform1f(U.H, H); gl.uniform1f(U.K, K);
+      gl.uniform1f(U.H, H); gl.uniform1f(U.K, K); gl.uniform3f(U.V, ...V);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     } else dawn2D(x(u), y(b), ms);
     sun.setAttribute('cx', x(u)); sun.setAttribute('cy', y(b));
-    sun.setAttribute('opacity', b < .06 ? .98 : 0);
+    sun.setAttribute('opacity', b * K < hill(V[0] + X(u) * V[1]) / V[2] ? .98 : 0);  // a bead on the line while the hills hide the sun
     if (visible) {
       path.setAttribute('d', playing ? line(x, y, .5, Math.min(u, 3.5), 60) : '');
       ls.forEach((e, i) => {
@@ -444,7 +384,31 @@ void main(){
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
 })();
 
+// ---- the red points in the paintings: the four voices, each with all eight levels
+$$('.paint .dot[data-k]').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, plan: [6, 6, 0, 0], depth: 8, T: 11, done: off })));
+// The sun over the jetty goes through one whole OM without a sound: up from under the water, over, down, and home to where it was painted.
+(function () {
+  const f = $('#mist'), s = $('.sun', f), g = $('.glint', f), im = $('img', f), y0 = +f.dataset.y, g0 = +f.dataset.g, w = +f.dataset.w, k = (w - y0) / 1.4, T = 11000;
+  let run = 0;
+  const set = (b, out = 1) => {
+    const up = ss(b, -.16, .12) * out;
+    s.style.top = `${(w - b * k) * 100}%`; g.style.top = `${(g0 - w + w + (b - 1.4) * k) * 100}%`;
+    s.style.opacity = up; g.style.opacity = up; im.style.filter = `brightness(${mix(.8, 1, ss(b, -1.2, .5)).toFixed(3)}) saturate(${mix(.75, 1, ss(b, -1.2, .5)).toFixed(3)})`;
+  };
+  s.onclick = () => {
+    if (run) { run = 0; set(1.4); s.setAttribute('aria-label', 'Follow a silent OM'); return; }
+    hush(); const me = run = performance.now(); s.setAttribute('aria-label', 'Stop the silent OM');
+    (function step(t) {
+      if (run !== me) return;
+      const x = t - me;
+      if (x < 900) set(1.4 - .5 * ss(x, 0, 900), 1 - ss(x, 0, 800)); else if (x < 900 + T) set(bend(.5 + (x - 900) / T * 8)); else { run = 0; set(1.4); s.setAttribute('aria-label', 'Follow a silent OM'); return; }
+      requestAnimationFrame(step);
+    })(me);
+  };
+})();
+
 // ---- at the end, the first OM again: up to the lake, and the sun
+$('[data-again]').onclick = () => $('#again').click();
 $('#again').onclick = () => {
   const go = $('#hear');
   ac().resume();

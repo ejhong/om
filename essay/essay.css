@@ -55,6 +55,18 @@ figcaption{margin-top:7px;text-wrap:pretty}
 .ul{position:relative;display:block}
 .ul i{position:absolute;height:2px;background:#d42b12;border-radius:2px}
 .ek{font:500 1.12em/1 'Noto Serif Gurmukhi','Gurmukhi MN',serif;color:var(--rub)}
+/* the paintings; a red point in one is a sound, as everywhere, only smaller, and lit from inside */
+.paint img{display:block;width:100%;height:auto}
+.paint .st{overflow:hidden}
+.paint .dot{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:#f0452f;box-shadow:0 0 0 1px #ffb9a380,0 0 16px 3px #ff5a3a8c}
+.paint .dot:hover{box-shadow:0 0 0 5px #ff6a4a40,0 0 18px 5px #ff5a3aa6}
+.paint .dot.go{background:#ffe3d3;box-shadow:inset 0 0 0 3px #f0452f,0 0 0 0 #ff6a4a80;animation:glow 1.5s ease-out infinite}
+@keyframes glow{to{box-shadow:inset 0 0 0 3px #f0452f,0 0 0 18px #ff6a4a00}}
+.paint .sun{position:absolute;transform:translate(-50%,-50%);background:url(img/jetty-sun.webp) center/100% 100%;border-radius:50%}
+.paint .sun::after{content:'';position:absolute;inset:-60%;border-radius:50%}
+.paint .glint{position:absolute;transform:translate(-50%,-50%);background:url(img/jetty-glint.webp) center/100% 100%;pointer-events:none}
+.paint .sun:hover{filter:drop-shadow(0 0 9px #ff7a5a)}
+.paint .dot::after{inset:-16px}
 .frieze>div{display:flex;gap:10px}
 .frieze a:has(img){flex:var(--a) 1 0;aspect-ratio:var(--a);overflow:hidden}
 .frieze img{width:100%;height:100%;object-fit:cover}
@@ -126,6 +138,9 @@ footer .cr{font-size:16px;color:var(--ink)}
   .intro{display:flex;flex-direction:column}.intro>p{order:2}.intro>p:first-of-type{order:0}.intro>.m{order:1}
     .wide{margin:18px 0}
   .stay,.bag{max-width:440px}
+  .wide.paint{margin-inline:-20px}.wide.paint figcaption{padding:0 20px}
+  .paint .dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}.paint .dot::after{inset:-18px}
+  .paint .dot.go{box-shadow:inset 0 0 0 2px #f0452f,0 0 0 0 #ff6a4a80}
   .yogi,.mirror{max-width:420px}.mirror{width:auto;margin-right:0}
   .frieze>div{flex-wrap:wrap}
   .frieze a:nth-child(1){flex-basis:100%}
@@ -153,8 +168,9 @@ footer .cr{font-size:16px;color:var(--ink)}
 
 /* The lake */
 #om-first-listen{position:relative;isolation:isolate}
-.od-sea{position:relative;isolation:isolate;height:clamp(430px,60svh,760px);overflow:hidden;text-align:center;background:linear-gradient(#0c1429,#4a4a67 45%,#e09876 61%,#513949 64%,#090e1c);color:#fff1d8}
-.od-sea canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.od-sea{position:relative;isolation:isolate;height:clamp(430px,60svh,760px);overflow:hidden;text-align:center;background:linear-gradient(#0b1230e6,#0b123000 52%,#0b123000 68%,#070b1ae6),url(data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAAAwBgCdASowACEAPq1Em0mmI6KhMdzMAMAViWMAxq/OL/4C/mcEMyDt237JrDptkhQSqSjSQhaVHLEgAPnoOyMcEdYMum672/XOwDMNTlO7Jb1wKjoakvAyEAtvuXVq1dSzzwpj8f3LhFWwGJusfINP5VkAh+lQuBLYx+f8CSgUgiqPxy3/w6ctnxsmlG7ymnohUSZiEJ1n0gInfpQvW23mik6/1zTO3mnLQHUwg0VS3nQGQef9yl/OBgz9kYjSrAAAAA==) 33% 58%/cover;color:#fff1d8}
+.od-sea canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity .8s}
+.od-lit canvas{opacity:1}
 .od-title{--h:clamp(36px,min(6.1vw,8.8svh),90px);position:absolute;top:32%;left:0;right:0;transform:translateY(-50%);padding:0 12px;text-align:center;color:#fff1d8;text-shadow:0 2px 16px #181a2e50}
 .od-title h1{font-size:var(--h);line-height:1.04;letter-spacing:-.04em;color:inherit;margin:0;text-wrap:balance}
 .od-title p{margin-top:.34em;font:italic 400 max(18px,calc(var(--h)*.33))/1.2 var(--serif);letter-spacing:-.005em;color:#ffe0b3}
