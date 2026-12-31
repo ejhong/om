@@ -2,7 +2,7 @@
 
 How an OM is built, and a player to build one in: up to eight levels deep, to hear or to follow in silence.
 
-- **Player:** [theomproject.org/om_prj](https://theomproject.org/om_prj)
+- **Player:** [theomproject.org/player](https://theomproject.org/player)
 - **Essay:** *The Architecture of OM*: [read online](https://theomproject.org/essay/)
 - **Position paper:** *The construction of OM: voice, breath and the scaffolding of meditation* (Eugene Jhong, 2026): [read online](https://theomproject.org/om_paper.html) · [PDF](https://theomproject.org/om_paper.pdf)
 

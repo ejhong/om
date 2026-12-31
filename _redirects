@@ -15,8 +15,7 @@
 /c /codex/ 302
 /d /om_paper 302
 /f /art/ 302
-/p /om_prj 302
+/p /player 302
 
-# addresses printed in the book as they are (page 80)
-/player /om_prj 302
-/player/ /om_prj 302
+# printed in the book as it is (page 80): /player, which is player.html; this one for a slash too many
+/player/ /player 302

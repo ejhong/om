@@ -535,7 +535,7 @@ const quad = (g, x, y, s, p, ink) => p.forEach((c, i) => tile(g, x + (i & 1) * s
   mk.addEventListener('click', e => {
     on = hit(e); over = null; mark();
     cap.textContent = `OM ${(on.reduce((a, c) => a * 8 + c, 0) + 1).toLocaleString('en-US')} of 4,096: ${STY.map((s, i) => `${s} it ${WAY[on[i] >> 1]}${on[i] & 1 ? ' with vibrato' : ''}`).join(', ')}. Then come back the opposite way. `;
-    cap.append(Object.assign(document.createElement('a'), { href: `../om_prj.html#smad${on.join('')}`, textContent: 'Open it in the player.' }));
+    cap.append(Object.assign(document.createElement('a'), { href: `../player.html#smad${on.join('')}`, textContent: 'Open it in the player.' }));
     sing({ kind: 0, plan: on, T: 8.2, done: () => { on = null; mark(); } });
   });
   let made = 0, rz;

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="night">
+<head>
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-HM4DHK3XSL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-HM4DHK3XSL');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The OM Player</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="description" content="Build an OM up to eight levels deep, hear it or follow it in silence, and give it a name.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The OM Project">
+  <meta property="og:title" content="The OM Player">
+  <meta property="og:description" content="Build an OM up to eight levels deep, hear it or follow it in silence, and give it a name.">
+  <link rel="canonical" href="https://theomproject.org/player">
+  <meta property="og:url" content="https://theomproject.org/player">
+  <meta property="og:image" content="https://theomproject.org/og.jpg?v=2">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:alt" content="The OM Player, beside an OM drawn as eight squares, each turned inside the last, in red, green, blue and gold inside a thin gold ring">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://theomproject.org/og.jpg?v=2">
+  <meta name="theme-color" content="#070d1d">
+  <script>
+    const root = document.documentElement, dark = () => root.classList.contains('night');
+    const shade = v => {  // dark or light, its bars too
+      root.classList.toggle('night', v);
+      document.querySelector('meta[name=theme-color]').content = v ? '#070d1d' : '#faf7f0';
+      document.querySelector('site-header')?.toggleAttribute('dark', v);
+    };
+    const LOOK = [true, false];  // sung dark, silent light, until changed
+    try { [localStorage.sung, localStorage.silent].forEach((v, i) => { if (v) LOOK[i] = v === 'dark'; }); } catch (e) { /* private */ }
+    shade(LOOK[new URLSearchParams(location.search).get('silent') === '1' ? 1 : 0]);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
+  <link rel="stylesheet" href="player/player.css?v=8cfecb63">
+  <script defer src="om_presets.js"></script>
+  <script defer src="om_audio_engine.js"></script>
+  <script defer src="oms.js"></script>
+  <script defer src="om_seal.js"></script>
+  <script defer src="om_paths.js"></script>
+  <script defer src="player/player.js?v=a81e6671"></script>
+</head>
+<body>
+<script src="header.js" data-dark></script>
+<main id="om-sounding" aria-label="The OM Player">
+  <header class="op-mast">
+    <h1 class="sr">The OM Player</h1>
+    <button type="button" class="op-shelf" aria-label="Library" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16M7 4v16M11 4v16M15 4l5 16M2 7h10M15 8l3-.9"/></svg><span>Library</span></button>
+    <nav aria-label="Player mode">
+      <button type="button" data-mode="listen" aria-pressed="true">Listen</button>
+      <button type="button" data-mode="compose" aria-pressed="false">Compose</button>
+    </nav>
+    <button type="button" class="op-options" aria-label="Settings" aria-haspopup="dialog"><span>Settings</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h6m5 0h9M2 17h10m5 0h5"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
+  </header>
+  <div class="op-body">
+    <section class="op-stage" aria-label="Sound and seal">
+      <div class="op-space">
+        <div class="op-sky">
+          <canvas class="op-seal" aria-hidden="true"></canvas>
+          <button type="button" class="op-surface" aria-label="Play one OM"></button>
+          <span class="op-quarter" aria-hidden="true">A</span><span class="op-quarter" aria-hidden="true">U</span><span class="op-quarter" aria-hidden="true">M</span><span class="op-quarter" aria-hidden="true">N</span>
+        </div>
+      </div>
+      <div class="op-score">
+        <canvas class="op-curve" role="slider" tabindex="0" aria-label="Trace the outward notes and their silent return" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+        <div class="op-score-leg"><span>+A</span><span>−U</span><span>−M</span><span>+N</span><span>return</span></div>
+      </div>
+      <div class="op-transport">
+        <label class="op-choice"><span class="op-style">Sung</span><select aria-label="Voice or silence" class="op-sound"><option value="sung">Sung</option><option value="silent">Silent</option></select></label>
+        <button type="button" class="op-play"><span class="op-vermilion" aria-hidden="true"></span><span class="op-verb">Play one OM</span></button>
+        <label class="op-choice"><span class="op-dur">6 sec</span><select aria-label="Length of one OM" class="op-time"><option value="3">3 seconds</option><option selected value="6">6 seconds</option><option value="11">11 seconds</option><option value="12">12 seconds</option><option value="24">24 seconds</option></select></label>
+      </div>
+      <div class="op-tools">
+        <button type="button" class="op-guide" aria-haspopup="dialog">How to listen</button>
+        <output class="op-words"></output>
+        <button type="button" class="op-copy">Copy link</button>
+      </div>
+      <div class="op-message" role="alert" hidden></div>
+    </section>
+    <section class="op-edit" aria-label="Compose an OM" hidden>
+      <div class="op-heading">
+        <label class="op-choice op-target"><span>All levels</span><select class="op-scope" aria-label="Which levels to change"></select></label>
+        <div class="op-depth"><label for="op-layers">Depth</label><button type="button" aria-label="Remove innermost level" data-step="-1">−</button><output id="op-layers">8</output><button type="button" aria-label="Add an inner level" data-step="1">+</button></div>
+      </div>
+      <div class="op-families" role="group" aria-label="OM family"></div>
+      <div class="op-notes" aria-label="Note to edit" role="group"></div>
+      <div class="op-timbre">
+        <span class="op-way-label">Path of A</span>
+        <label class="op-switch">Vibrato <input type="checkbox" class="op-vibrato" aria-label="Vibrato"></label>
+      </div>
+      <div class="op-ways" aria-label="Path home" role="group"></div>
+      <div class="op-study">
+        <canvas class="op-walk" aria-hidden="true"></canvas>
+        <a href="essay/#ways">The four ways home <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="op-end">
+        <button class="op-open" type="button" aria-expanded="false" aria-controls="op-full">Full score <span aria-hidden="true">+</span></button>
+        <button type="button" class="op-save" aria-haspopup="dialog">Name &amp; save</button>
+        <button type="button" class="op-undo" disabled>Undo</button>
+      </div>
+    </section>
+    <section id="op-full" aria-label="Full score" hidden>
+      <div class="op-address"><span>OM address</span><output></output></div>
+      <div class="op-matrix"></div>
+      <div class="op-exact"></div>
+    </section>
+  </div>
+  <div class="op-quiet" role="status" aria-live="polite"></div>
+
+  <dialog class="op-library" aria-labelledby="shelf-title">
+    <button type="button" class="op-close" aria-label="Close library">×</button>
+    <h2 id="shelf-title">Library</h2>
+    <p class="op-count"></p>
+    <p>Four steady voices, then the same four in reverse with vibrato. Choose a seal to listen.</p>
+    <div class="op-stock"></div>
+    <div class="op-mine">
+      <div class="op-line"><h3>Yours</h3><button class="op-export" type="button">Copy all</button></div>
+      <div class="op-saved"></div>
+    </div>
+    <div class="op-line"><h3>Open an OM</h3><button class="op-any" type="button">Random OM</button></div>
+    <form class="op-import">
+      <label class="sr" for="op-word">OM address or player link</label>
+      <textarea rows="2" spellcheck="false" autocapitalize="none" autocomplete="off" id="op-word" placeholder="smad6600x8"></textarea>
+      <button type="submit">Open</button>
+    </form>
+    <p class="op-invalid" role="alert" hidden>Enter one to eight levels, for example smad6600x8.</p>
+    <details><summary>What the four kinds are for</summary><div class="op-index"></div></details>
+  </dialog>
+
+  <dialog class="op-preferences" aria-labelledby="op-prefs-title">
+    <button type="button" class="op-close" aria-label="Close settings">×</button>
+    <h2 id="op-prefs-title">Settings</h2>
+    <label class="op-line">Appearance<select class="op-look"><option value="dark">Light on dark</option><option value="light">Ink on paper</option></select></label>
+    <label class="op-line">Sound<select class="op-voice"><option value="voice">Voice</option><option value="synth">Synth</option></select></label>
+    <label class="op-line">Space<select class="op-room"><option value="room">Room</option><option value="dry">Dry</option></select></label>
+    <label class="op-line">Volume<input type="range" class="op-vol" min="-24" max="24" value="24"></label>
+    <label class="op-line">Tuning <output class="op-semitones">0 st</output><input type="range" class="op-tune" min="-6" max="6" step="0.1" value="0"></label>
+    <button type="button" class="op-reset">Restore defaults</button>
+  </dialog>
+
+  <dialog class="op-info" aria-labelledby="op-guide-title">
+    <button type="button" class="op-close" aria-label="Close instructions">×</button>
+    <h2 id="op-guide-title">How to listen</h2>
+    <p>Press the red dot. Listen for A, U, then M. The voice stops three eighths of the way through. Follow the light through the remaining five parts.</p>
+    <p>In silence, trace the whole OM yourself. Each square holds another OM, half as long as the one around it.</p>
+    <h3>Compose</h3>
+    <p>Touch a petal to select its note and level. Change its path home or add vibrato. Choose All levels to change the whole seal. Drag across the score to pause anywhere along the curve.</p>
+    <p>A mixed OM can have a different voice on each level. A computer can sing all of them together. You can follow it in silence.</p>
+    <p class="op-keys">Use Space to play, Esc to stop, ↑ ↓ for notes, ← → for levels and 0–7 to change the path and vibrato.</p>
+    <a href="essay/#algorithm">Read about the structure ↗</a>
+  </dialog>
+
+  <dialog class="op-notebook" aria-labelledby="op-name-title">
+    <button type="button" class="op-close" aria-label="Close notebook">×</button>
+    <h2 id="op-name-title">Name this OM</h2>
+    <output class="op-spelling"></output>
+    <form class="op-write">
+      <label>Name<input class="op-name" type="text" autocomplete="off" placeholder="Untitled"></label>
+      <label>Notes<textarea class="op-note" rows="3" placeholder="What did you notice?"></textarea></label>
+      <p>Saved in this browser on this device.</p>
+      <div class="op-line">
+        <button type="button" class="op-remove">Remove</button>
+        <button type="submit" class="op-store">Save to library</button>
+      </div>
+      <p class="op-error" role="alert" hidden></p>
+    </form>
+  </dialog>
+  <dialog class="op-clipboard" aria-label="Copy manually">
+    <button type="button" class="op-close" aria-label="Close">×</button>
+    <h2>Copy manually</h2>
+    <textarea readonly rows="4" aria-label="Content to copy"></textarea>
+  </dialog>
+</main>
+</body>
+</html>
