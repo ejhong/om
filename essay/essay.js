@@ -569,8 +569,8 @@ $$('#strings canvas').forEach(cv => {
   draw(); addEventListener('resize', () => draw());
 });
 
-// ---- a mixed OM: every kind, straight and then with vibrato, one inside the next
-press(dot($('#mixed .st'), '50%', '50%', 'Hear a mixed OM'), 0, off => { const lv = omRead($('#mixed .st a').hash.slice(1)); sing({ kind: lv.map(l => KIND.findIndex(q => q[1] === l.t)), plan: lv.map(l => l.c), depth: lv.length, T: 16, done: off }); });
+// ---- one OM with seven more inside it, all of one kind (its place is still #mixed: a code in the book points there)
+press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it'), 0, off => { const lv = omRead($('#mixed .st a').hash.slice(1)); sing({ kind: lv.map(l => KIND.findIndex(q => q[1] === l.t)), plan: lv.map(l => l.c), depth: lv.length, T: 16, done: off }); });
 
 // ---- what stays: the breath over time, and under it what you build. That grows from the first moment to the turn; then it holds, or it's gone
 (function () {
@@ -589,9 +589,34 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear a mixed OM'), 0, off => { const l
   }
 })();
 
+// ---- the stack: up to eight silent OMs held at once, each a sheet of one kind, one on another. It builds itself when it comes into view; a press takes the top one off and puts another on
+(function () {
+  const f = $('#pile'), cv = $('canvas', f), g = cv.getContext('2d'), HOLD = ['smad6600', 'nndl6600', 'grat6600', 'meta6600', 'meta7711', 'grat7711', 'nndl7711', 'smad7711'], NEXT = ['grat0246', 'nndl3461', 'meta2064', 'smad1357', 'grat6402', 'meta4620', 'nndl0633', 'smad2046'];
+  const S = 232, TILT = .5, GAP = 24, W = 350, H = 384, BASE = H - 14 - S * Math.SQRT2 * TILT / 2, SHEET = {}, pile = []; let raf = 0, t0 = 0, busy = false, nth = 0, made = false;
+  const sheet = w => SHEET[w] ||= (() => {  // one OM, all eight of its levels the same, printed on its own sheet
+    const { seal, DYE, mix } = omSeal, k = 3, q = S + 14, c = Object.assign(document.createElement('canvas'), { width: q * k, height: q * k }), x = c.getContext('2d'), t = w.slice(0, 4), lv = Array.from({ length: 8 }, () => ({ t, c: Array.from(w.slice(4), Number) }));
+    x.scale(k, k); x.fillStyle = mix(DYE.day.paper, DYE.day[t], .07); x.fillRect(0, 0, q, q); x.strokeStyle = mix(DYE.day.paper, DYE.day[t], .55); x.lineWidth = 1.1; x.strokeRect(.55, .55, q - 1.1, q - 1.1); seal(x, q / 2, q / 2, S - 4, lv, { gap: 1.2 }); return c;
+  })();
+  function draw() {
+    const r = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth, z = w / W; if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(H * z * r); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const m = r * z, q = S + 14;
+    pile.forEach((s, i) => {
+      const up = s.up, y = BASE - i * GAP - up * 58, d = Math.SQRT1_2; g.globalAlpha = 1 - up * up;
+      g.setTransform(m * d, m * d * TILT, -m * d, m * d * TILT, m * W / 2, m * y);  // turned an eighth and seen from above, at an angle
+      g.save(); g.shadowColor = `rgba(72,46,20,${.34 - .16 * up})`; g.shadowBlur = m * (7 + 16 * up); g.shadowOffsetY = m * (6 + 34 * up); g.fillStyle = '#fff'; g.fillRect(-q / 2, -q / 2, q, q); g.restore(); g.drawImage(sheet(s.w), -q / 2, -q / 2, q, q);
+    }); g.globalAlpha = 1;
+  }
+  const go = (s, a, b, ms) => new Promise(ok => { const t0 = performance.now(), step = t => { const u = clamp((t - t0) / ms), e = 1 - (1 - u) ** 3; s.up = mix(a, b, e); draw(); u < 1 ? requestAnimationFrame(step) : ok(); }; calm ? (s.up = b, draw(), ok()) : requestAnimationFrame(step); });
+  const push = (w, ms = 620) => { const s = { w, up: 1 }; pile.push(s); return go(s, 1, 0, ms); }, pop = () => go(pile.at(-1), 0, 1, 420).then(() => { pile.pop(); draw(); });
+  const rest = ms => calm ? 0 : new Promise(r => setTimeout(r, ms));
+  async function build() { if (made) return; made = busy = true; for (const w of HOLD) { await push(w); await rest(90); } busy = false; }
+  $('.pile', f).onclick = async () => { if (busy) return; busy = true; await pop(); await rest(260); await push(NEXT[nth++ % NEXT.length], 760); busy = false; };
+  const ready = () => { new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); build(); } }, { threshold: .55 }).observe(cv); addEventListener('resize', draw); }; globalThis.omSeal ? ready() : document.addEventListener('omseal', ready, { once: true });
+})();
+
 // ---- the pseudocode
 (function () {
   const c = $('#src code'), e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
+  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|continue|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
 })();
 addEventListener('pagehide', hush);
