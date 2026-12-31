@@ -5,6 +5,7 @@ const host=document.getElementById('om-sounding')
 const one=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s))
 const iso=s=>one('.op-'+s)
 const tones=Object.keys(OM.types), names=['Adapt','Body','Mind','Soul'], letters='AUMN', manners=['Talk','Yodel','Rap','Sing'], ways=['Straight','Scale','Key','Both']
+const VOC={nrm:'plain',opr:'operatic',mdl:'modal',fls:'falsetto'}, kind=t=>OM.types[t].map(w=>VOC[w]), cap=s=>s[0].toUpperCase()+s.slice(1)
 const media=matchMedia('(prefers-reduced-motion: reduce)')
 const btn=(where,label)=>{
   const b=document.createElement('button')
@@ -255,9 +256,17 @@ all('[data-mode]').forEach(b=>b.onclick=()=>{
   if(walking)release()
   mode=b.dataset.mode;refresh();remember()
 })
+// A type is a register and a quality: each register over its pair, each quality under its name.
+for(let i=0;i<tones.length;){
+  const r=OM.types[tones[i]][1];let n=0
+  while(i<tones.length&&OM.types[tones[i]][1]===r)i++,n++
+  const p=plain(iso('families'),cap(VOC[r]));p.className='op-pair';p.setAttribute('aria-hidden','true');p.style.gridColumn='span '+n
+}
 const familyButtons=tones.map((t,i)=>{
-  const b=btn(iso('families'),names[i]+' · '+t)
+  const [q,r]=kind(t)
+  const b=btn(iso('families'),names[i]+', '+r+', '+q+' · '+t)
   plain(b,names[i])
+  plain(b,cap(q),'em')
   plain(b,t,'small')
   b.style.setProperty('--op-ochre',mix(DYE.day[t],'#291e11',.28))
   b.onclick=()=>revise(()=>{for(const l of selected())l.t=t})
@@ -757,13 +766,14 @@ function choose(lv,play){
   iso('library').close()
   openOM(lv,play)
 }
-function card(list,o,name,note){
-  const b=btn(list,'Play '+(name||o.om)+(note?', '+note:''))
+function card(list,o,name,note,voc){
+  const b=btn(list,'Play '+(name||o.om)+(voc?', '+voc:'')+(note?', '+note:''))
   b.className='op-card'
   b.onclick=()=>choose(omRead(o.om),true)
   const cv=plain(b,'','canvas')
   cv.setAttribute('aria-hidden','true')
   const label=plain(b,name||'Untitled')
+  if(voc)plain(label,cap(voc),'em')
   if(note)plain(label,note,'small')
   cv.dataset.om=o.om
 }
@@ -784,11 +794,13 @@ function shelf(){
   // Keep the eight in score order across all screen widths.
   for(const o of OMS.slice(0,8)){
     const first=omRead(o.om)[0]
-    card(stock,o,names[tones.indexOf(first.t)],first.t+' · '+(first.c[0]&1?'Vibrato':'Steady'))
+    card(stock,o,names[tones.indexOf(first.t)],first.t+' · '+(first.c[0]&1?'Vibrato':'Steady'),kind(first.t).reverse().join(', '))
   }
   tones.forEach((t,i)=>{
     const line=plain(index,'','p')
-    plain(line,names[i]+' · ','b')
+    plain(line,names[i],'b')
+    plain(line,' '+kind(t).reverse().join(', '),'em')
+    line.append(' · ')
     FOR[t].forEach((purpose,j)=>{
       if(j)line.append(', ')
       const o=[...OMS,...mine].find(o=>String(o.name).toLowerCase()===purpose)
