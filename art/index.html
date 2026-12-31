@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Art · The OM Project</title>
-<meta name="description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, ONE OM, The Boy and Death, and two earlier films.">
+<meta name="description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, ONE OM, The Boy and Death, Surrender and Transcend.">
 <meta name="author" content="Eugene Jhong">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The OM Project">
 <meta property="og:title" content="Films from The OM Project">
-<meta property="og:description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, ONE OM, The Boy and Death, and two earlier films.">
+<meta property="og:description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, ONE OM, The Boy and Death, Surrender and Transcend.">
 <meta property="og:url" content="https://theomproject.org/art/">
 <meta property="og:image" content="https://theomproject.org/art/og.jpg?v=4">
 <meta property="og:image:width" content="2400">
@@ -45,9 +45,7 @@ main{position:relative;z-index:0}
 .wall{width:min(100vw - 64px,1096px);margin:0 auto;padding:44px 0 6px}
 h1{font-size:46px;line-height:1.05;letter-spacing:-.018em}
 .wall .lead{color:var(--dim);font-size:19px;margin:5px 0 25px}
-.wall h2{margin-top:60px;font-size:31px}.wall h2+.lead{font-size:18px;margin:3px 0 21px}
 .wall ul{list-style:none;margin:0;padding:0;display:grid;gap:36px 28px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.wall .three{gap:32px 24px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .card{display:block;text-decoration:none}
 .pic{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;box-shadow:0 0 0 1px #ffffff12,0 16px 44px #0007}
 .pic img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1),filter .5s}
@@ -58,7 +56,6 @@ h1{font-size:46px;line-height:1.05;letter-spacing:-.018em}
 .txt b{font-weight:400;font-size:25px;line-height:1.15;letter-spacing:-.016em}
 .txt span{grid-column:1/-1;font-size:17.5px;line-height:1.36;color:#cfc3b0;text-wrap:pretty}
 .txt em{grid-area:1/2;font-size:16px;color:var(--low);white-space:nowrap}
-.three .txt b{font-size:22px}.three .txt span{font-size:16.5px}.three .txt em{font-size:15px}.three .dot{width:14px;height:14px;left:13px;bottom:13px}
 
 /* one film at a time, the wall away */
 .film:not(:target){display:none}
@@ -138,12 +135,12 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 .meta a,.meta button{color:var(--gold)}
 @media(max-width:760px){  /* on a phone, a program: the picture at the left, the words beside it */
   .wall{width:calc(100vw - 32px);padding-top:24px}
-  h1{font-size:36px}.wall .lead{font-size:17.6px;margin:3px 0 17px}.wall h2{margin-top:36px;font-size:27px}.wall h2+.lead{font-size:17px;margin-bottom:15px}
-  .wall ul,.wall .three{grid-template-columns:1fr;gap:15px}
+  h1{font-size:36px}.wall .lead{font-size:17.6px;margin:3px 0 17px}
+  .wall ul{grid-template-columns:1fr;gap:15px}
   .card{display:grid;grid-template-columns:43% 1fr;gap:0 15px;align-items:center}
-  .txt,.three .txt{padding:0;grid-template-columns:1fr;gap:2px}.txt em,.three .txt em{grid-area:auto;font-size:15px;margin-top:1px}
-  .txt b,.three .txt b{font-size:20.5px}.txt span,.three .txt span{font-size:16px;line-height:1.3}
-  .pic .dot,.three .dot{width:12px;height:12px;left:9px;bottom:9px}
+  .txt{padding:0;grid-template-columns:1fr;gap:2px}.txt em{grid-area:auto;font-size:15px;margin-top:1px}
+  .txt b{font-size:20.5px}.txt span{font-size:16px;line-height:1.3}
+  .pic .dot{width:12px;height:12px;left:9px;bottom:9px}
   .away{padding-top:14px;font-size:17px}footer{width:calc(100vw - 32px)}
 }
 </style>
@@ -154,17 +151,13 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <section class="wall" id="films" aria-labelledby="wh">
 <h1 id="wh">Films</h1>
 <p class="lead">Short films about one syllable, and about what it opens onto.</p>
-<ul class="two">
+<ul>
   <li><a class="card" href="#the-architecture-of-om"><span class="pic"><img src="wall/the-architecture-of-om.webp" width="1120" height="630" alt="A face in golden dust breathes toward a square of nested colored petals"><i class="dot"></i></span><span class="txt"><b>The Architecture of OM</b><span>One syllable holds sixty-four notes. Forty are silent.</span><em>2 min</em></span></a></li>
   <li><a class="card" href="#the-eight"><span class="pic"><img src="wall/the-eight.webp" width="1120" height="630" alt="A flower of golden light, open, on black"><i class="dot"></i></span><span class="txt"><b>The Eight</b><span>Four voices. They return in reverse order, with vibrato.</span><em>1 min 12 s</em></span></a></li>
   <li><a class="card" href="#one-om"><span class="pic"><img src="wall/one-om.webp?v=2" width="1120" height="630" alt="A man stands waist-deep in a golden, misty river at sunrise, small and far away"><i class="dot"></i></span><span class="txt"><b>ONE OM</b><span>One man sings one Om. Everyone else holds their breath.</span><em>46 s</em></span></a></li>
   <li><a class="card" href="#the-boy-and-death"><span class="pic"><img src="wall/the-boy-and-death.webp" width="1120" height="630" alt="At night an enormous old man bends down to a small boy in white with an oil lamp beside him"><i class="dot"></i></span><span class="txt"><b>The Boy and Death</b><span>A boy waits three nights at Death’s door, and is told one word.</span><em>2 min 38 s</em></span></a></li>
-</ul>
-<h2>Earlier films</h2>
-<p class="lead">Made before The OM Project, around the same question.</p>
-<ul class="two">
-  <li><a class="card" href="#surrender"><span class="pic"><img src="wall/surrender.webp" width="800" height="450" loading="lazy" alt="A man kneels, very small, in a wide golden emptiness"><i class="dot"></i></span><span class="txt"><b>Surrender</b><span>The hand that gripped at last opens.</span><em>4 min 13 s</em></span></a></li>
-  <li><a class="card" href="#transcend"><span class="pic"><img src="wall/transcend.webp" width="800" height="450" loading="lazy" alt="An empty wooden chair in a patch of sunlight"><i class="dot"></i></span><span class="txt"><b>Transcend</b><span>“All that is said about nonduality, including these statements, is false.”</span><em>3 min 41 s</em></span></a></li>
+  <li><a class="card" href="#surrender"><span class="pic"><img src="wall/surrender.webp?v=2" width="1120" height="630" loading="lazy" alt="A man kneels, very small, in a wide golden emptiness"><i class="dot"></i></span><span class="txt"><b>Surrender</b><span>The hand that gripped at last opens.</span><em>4 min 13 s</em></span></a></li>
+  <li><a class="card" href="#transcend"><span class="pic"><img src="wall/transcend.webp?v=2" width="1120" height="630" loading="lazy" alt="An empty wooden chair in a patch of sunlight"><i class="dot"></i></span><span class="txt"><b>Transcend</b><span>“All that is said about nonduality, including these statements, is false.”</span><em>3 min 41 s</em></span></a></li>
 </ul>
 </section>
 <nav class="away dim" aria-label="Films"><a href="#films">← All films</a><a class="next" href="#films"></a></nav>
