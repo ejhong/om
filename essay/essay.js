@@ -305,8 +305,8 @@ void main(){
       el(guide, 'path', { d: 'M' + (a-r) + ' ' + b + 'a' + r + ' ' + r + ' 0 1 0 ' + (2*r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2*r) + ' 0', fill: j <= 3 ? '#fff4ce' : '#5a4349', stroke: j <= 3 ? '#bd8850' : '#ffefd3', 'stroke-width': .94 });
     }
     path = el(guide, 'path', { fill: 'none', stroke: '#fff2d0', 'stroke-width': 2.25, 'stroke-linecap': 'round' });
-    // The breath in begins as the N ends, and carries the rest of the way.
-    ls = [...SEC.slice(0, 4), 'breathe in'].map((c, i) => el(guide, 'text', { x: x(i < 4 ? i + 1 : 4.62), y: baseline, 'text-anchor': i < 4 ? 'middle' : 'start' }, c));
+    // The turn begins as the N ends, and the breath in carries it the rest of the way.
+    ls = [...SEC.slice(0, 4), 'turn inside out, breathe in'].map((c, i) => el(guide, 'text', { x: x(i < 4 ? i + 1 : 4.62), y: baseline, 'text-anchor': i < 4 ? 'middle' : 'start' }, c));
     const from = x(4.62) + ls[4].getComputedTextLength() + 12, to = x(8.5) - 1, ay = baseline - (W > 720 ? 6.5 : 5);
     if (to - from > 24) el(guide, 'path', { class: 'od-breath', d: `M${from} ${ay}H${to}m-6 -4l6 4l-6 4`, fill: 'none', stroke: '#fff0d2', 'stroke-opacity': .5, 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     el(guide, 'text', { x: home.offsetLeft + 19, y: hy - 10 }, 'home');

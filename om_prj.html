@@ -25,12 +25,12 @@
   <meta property="og:image:alt" content="The OM Player, beside an OM drawn as eight squares, each turned inside the last, in red, green, blue and gold inside a thin gold ring">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://theomproject.org/og.jpg?v=2">
-  <meta name="theme-color" content="#101014">
+  <meta name="theme-color" content="#070d1d">
   <script>
     const root = document.documentElement, dark = () => root.classList.contains('night');
     const shade = v => {  // dark or light, its bars too
       root.classList.toggle('night', v);
-      document.querySelector('meta[name=theme-color]').content = v ? '#101014' : '#faf7f0';
+      document.querySelector('meta[name=theme-color]').content = v ? '#070d1d' : '#faf7f0';
       document.querySelector('site-header')?.toggleAttribute('dark', v);
     };
     const LOOK = [true, false];  // sung dark, silent light, until changed
@@ -39,7 +39,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy:ital@0;1&display=swap">
-  <link rel="stylesheet" href="player/player.css?v=b4d44ab8">
+  <link rel="stylesheet" href="player/player.css?v=e1c11099">
   <script defer src="om_presets.js"></script>
   <script defer src="om_audio_engine.js"></script>
   <script defer src="oms.js"></script>

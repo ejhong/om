@@ -1,11 +1,12 @@
 html,body{margin:0;min-height:100%;background:#faf7f0}
-html.night,html.night body{background:#101014}
+html.night,html.night body{background:#070d1d}
+html.night site-header{--bar:#070d1d}
 body:has(dialog[open]){overflow:hidden}
 button,select,summary,input[type=checkbox],input[type=range]{cursor:pointer}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #om-sounding{
- --op-night:#101014;--op-milk:#f9f1df;--op-flax:#c8bbab;--op-gold:#dcb880;--op-brass:rgba(218,184,129,.23);
+ --op-night:#070d1d;--op-milk:#f9f1df;--op-flax:#c8bbab;--op-gold:#dcb880;--op-brass:rgba(218,184,129,.23);
  --op-ink:#322a22;--op-page:#f6f0e5;--op-muted:#695a49;--op-hair:#d9ccba;--op-ochre:#9e371d;
  --op-serif:"Sorts Mill Goudy","Iowan Old Style",Georgia,serif;--op-sans:"Avenir Next",system-ui,sans-serif;
  color:var(--op-milk);background:var(--op-night);font:17px/1.35 var(--op-serif);-webkit-font-smoothing:antialiased;
@@ -24,7 +25,7 @@ button,select,summary,input[type=checkbox],input[type=range]{cursor:pointer}
 #om-sounding .op-mast button[aria-pressed=true]{color:var(--op-milk)}
 #om-sounding .op-mast button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;height:2px;inset-inline:0;background:var(--op-gold)}
 #om-sounding .op-body{display:grid;grid-template-columns:minmax(0,1fr)}
-#om-sounding .op-stage{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 0 20px;min-width:0;isolation:isolate;background:radial-gradient(ellipse at 50% 38%,#24201c 1%,transparent 61%),linear-gradient(0deg,#0e0e11,#121216 80%,#101014);overflow:hidden}
+#om-sounding .op-stage{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 0 20px;min-width:0;isolation:isolate;background:radial-gradient(ellipse at 50% 38%,#2a221d 1%,transparent 61%),linear-gradient(0deg,#060b18,#0a0f1e 80%,#070d1d);overflow:hidden}
 #om-sounding .op-stage:before{content:"";position:absolute;inset:0;background-image:var(--op-grain);pointer-events:none;opacity:.19;z-index:-1}
 #om-sounding .op-space{position:relative;display:flex;align-items:center;width:100%;justify-content:center}
 #om-sounding .op-sky{width:min(98%,clamp(350px,100svh - 434px,735px));aspect-ratio:1;position:relative}
@@ -132,7 +133,7 @@ button,select,summary,input[type=checkbox],input[type=range]{cursor:pointer}
 #om-sounding .op-mast :is(.op-shelf,.op-options){display:flex;align-items:center;gap:10px;color:var(--op-flax);font-size:18px;justify-self:start}
 #om-sounding .op-mast .op-options{justify-self:end;justify-content:flex-end}
 #om-sounding .op-mast button:hover,#om-sounding .op-tools button:hover{color:var(--op-gold)}
-#om-sounding .op-stage{min-height:calc(100svh - 138px);background:radial-gradient(ellipse at 50% 39%,#30251c 0%,#1d1918 24%,#121216 55%,#0e0e11 100%)}
+#om-sounding .op-stage{min-height:calc(100svh - 138px);background:radial-gradient(ellipse at 50% 39%,#30251c 0%,#1b1819 24%,#0d1120 55%,#060b18 100%)}
 #om-sounding .op-stage:before{opacity:.16}
 #om-sounding .op-sky{margin:0 auto 4px}
 #om-sounding .op-quarter{font-size:clamp(19px,2.3vw,26px)}
@@ -215,7 +216,7 @@ html:not(.night) #om-sounding .op-stage::before{opacity:.32}
 
 /* Library, notebook and controls */
 #om-sounding dialog{width:min(92vw,455px);max-width:none;max-height:90svh;overflow:auto;border:1px solid #b6976b80;background:var(--op-page);color:var(--op-ink);padding:34px clamp(21px,4vw,42px);margin:auto;overscroll-behavior:contain;font-size:18px;line-height:1.4}
-#om-sounding dialog::backdrop{background:#080810cb;backdrop-filter:blur(10px)}
+#om-sounding dialog::backdrop{background:#04080fcb;backdrop-filter:blur(10px)}
 #om-sounding .op-close{position:absolute;right:6px;top:4px;color:var(--op-muted);font:300 26px/1 sans-serif;width:44px}
 #om-sounding dialog :is(h2,h3){font-weight:400;letter-spacing:-.028em;margin:0;line-height:1.14}
 #om-sounding dialog h2{font-size:36px;margin:0 18px 12px 0}
@@ -234,9 +235,9 @@ html:not(.night) #om-sounding .op-stage::before{opacity:.32}
 #om-sounding .op-import #op-word{margin:0;font-size:16px}
 #om-sounding dialog summary{margin-top:12px;padding:11px 0}
 #om-sounding .op-library{
-  --op-ink:#f7eedc;--op-page:#141216;--op-muted:#c3b4a3;--op-hair:#f0c38940;--op-ochre:#f1cc90;
+  --op-ink:#f7eedc;--op-page:#080e1d;--op-muted:#c3b4a3;--op-hair:#f0c38940;--op-ochre:#f1cc90;
   width:min(97vw,960px);padding:clamp(20px,4vw,50px);text-align:center;
-  background:radial-gradient(ellipse at top,#33261f,transparent 520px),var(--op-grain),var(--op-page);
+  background:radial-gradient(ellipse at top,#2b2220,transparent 520px),var(--op-grain),var(--op-page);
   background-blend-mode:normal,soft-light,normal;color:var(--op-ink);border-color:var(--op-hair)
 }
 #om-sounding .op-library h2{margin-inline:0;font-size:clamp(36px,5vw,52px)}
