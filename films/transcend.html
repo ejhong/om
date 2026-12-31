@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Every film has its own page beside index.html, howl.html and so on: a copy of index.html, made by add_film.py. Change index.html, then run it again. -->
+<title>Transcend · The OM Project</title>
+<meta name="description" content="A short film, 3 minutes 41 seconds. “All that is said about nonduality, including these statements, is false.”">
+<meta name="author" content="Eugene Jhong">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The OM Project">
+<meta property="og:title" content="Transcend · a short film">
+<meta property="og:description" content="A short film, 3 minutes 41 seconds. “All that is said about nonduality, including these statements, is false.”">
+<meta property="og:url" content="https://theomproject.org/films/transcend">
+<meta property="og:image" content="https://theomproject.org/films/link/transcend.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An empty wooden chair in a patch of sunlight">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070d1d">
+<link rel="canonical" href="https://theomproject.org/films/transcend">
+<link rel="preload" as="image" href="transcend.jpg">
+<link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@1&family=Sorts+Mill+Goudy:ital@0;1&family=Tiro+Devanagari+Sanskrit&display=swap">
+<style>
+/* A dark room with one lit screen. The room takes its light from the film. Every red dot is a sound, as in the essay. */
+:root{--room:#070d1d;--pale:#f1e8da;--dim:#b8ab97;--low:#8d806e;--rule:#1a2036;--gold:#e3c68c;--red:#d43a22;
+--serif:'Sorts Mill Goudy','Goudy Old Style','Iowan Old Style',Palatino,Georgia,serif;--exact:'EB Garamond','Iowan Old Style',Palatino,Georgia,serif;
+--w:max(min(100vw - 64px,560px),min(100vw - 64px,(100svh - 124px - 138px)*16/9,1720px))}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--room);overflow-x:clip}
+body{margin:0;background:var(--room);color:var(--pale);font:400 18.5px/1.46 var(--serif);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p,ol,figure{margin:0;padding:0;font-weight:400}
+ol{list-style:none}
+p{text-wrap:pretty}
+a{color:inherit;text-decoration-color:#6d6355;text-decoration-thickness:1px;text-underline-offset:.17em}
+a:hover{text-decoration-color:var(--red)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2px}
+img,video,canvas{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main{position:relative;z-index:0}
+.film,.away{width:var(--w);margin:0 auto}
+
+/* the wall: every film small, one press from the big screen */
+.wall{width:min(100vw - 64px,1096px);margin:0 auto;padding:44px 0 6px}
+h1{font-size:46px;line-height:1.05;letter-spacing:-.018em}
+.wall .lead{color:var(--dim);font-size:19px;margin:5px 0 25px}
+.wall ul{list-style:none;margin:0;padding:0;display:grid;gap:36px 28px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{display:block;text-decoration:none}
+.pic{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;box-shadow:0 0 0 1px #ffffff12,0 16px 44px #0007}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1),filter .5s}
+.pic .dot{position:absolute;left:16px;bottom:16px;box-shadow:0 0 0 1px #ffd9b34d,0 0 18px 2px #d43a2280}
+.card:hover img,.card:focus-visible img{transform:scale(1.028);filter:brightness(1.07)}
+.card:hover .dot{box-shadow:0 0 0 1px #ffd9b380,0 0 0 7px #d43a2240,0 0 26px 5px #d43a2299}
+.txt{display:grid;grid-template-columns:1fr auto;gap:1px 18px;align-items:baseline;padding-top:12px}
+.txt b{font-weight:400;font-size:25px;line-height:1.15;letter-spacing:-.016em}
+.txt span{grid-column:1/-1;font-size:17.5px;line-height:1.36;color:#cfc3b0;text-wrap:pretty}
+.txt em{grid-area:1/2;font-size:16px;color:var(--low);white-space:nowrap}
+
+/* one film at a time, the wall away. The script opens a film; before it runs, an old link's #name does */
+.film:not(.open){display:none}html:not(.js) .film:target{display:block}
+.away{display:none;justify-content:space-between;gap:24px;padding:19px 0 0;font-size:18px}
+footer{width:min(100vw - 64px,1096px)}body:has(.film.open) footer,html:not(.js) body:has(.film:target) footer{width:var(--w)}
+body:has(.film.open) .away,html:not(.js) body:has(.film:target) .away{display:flex}body:has(.film.open) .wall,html:not(.js) body:has(.film:target) .wall{display:none}
+.away a{text-decoration:none;color:var(--gold)}.away a:hover{color:var(--pale)}
+.film{scroll-margin-top:140px}
+.dim{transition:opacity 1.2s}
+.on .dim{opacity:.3}.on .dim:hover,.on .dim:focus-within{opacity:1;transition-duration:.3s}
+
+/* the screen */
+.cinema{position:relative;padding-top:16px}
+.glow{position:absolute;left:-9%;top:14px;width:118%;height:auto;aspect-ratio:1.87;filter:blur(64px) saturate(1.35);opacity:.42;pointer-events:none;transition:opacity 1.6s;z-index:-1}
+.playing .glow{opacity:.62}
+.screen{transition:opacity 1.2s}.on .film:not(.playing) .screen{opacity:.3}
+.screen{position:relative;aspect-ratio:16/9;background:#000;box-shadow:0 0 0 1px #ffffff0f,0 30px 90px #000a}
+.screen video{width:100%;height:100%;background:#000}
+.play{position:absolute;inset:0;width:100%;transition:opacity .7s,visibility .7s}
+.play span{position:absolute;left:0;right:0;bottom:6.2%;display:flex;flex-direction:column;align-items:center;gap:11px;font-size:clamp(15px,1.5vw,20px);line-height:1;font-style:italic;text-shadow:0 1px 8px #000,0 0 3px #000c}
+.play:focus-visible{outline-offset:-6px}
+.short{position:absolute;right:2.2%;bottom:3.6%;display:flex;align-items:center;gap:10px;padding:8px;font-size:clamp(14px,1.3vw,18px);line-height:1;font-style:italic;color:#d9cdb9;text-shadow:0 1px 8px #000;transition:opacity .7s,visibility .7s,color .25s}
+.short .dot{width:11px;height:11px;box-shadow:0 0 14px 1px #d43a2266}
+.short:hover{color:var(--pale)}.short:hover .dot{box-shadow:0 0 0 5px #d43a2240}
+.shown .play,.shown .short{opacity:0;visibility:hidden}
+.dot{position:relative;display:block;width:17px;height:17px;border-radius:50%;background:var(--red);flex:none;transition:box-shadow .25s,transform .25s}
+.play .dot{width:clamp(24px,2.7vw,40px);height:clamp(24px,2.7vw,40px);box-shadow:0 0 0 1px #ffd9b34d,0 0 34px 4px #d43a2280}
+.play:hover .dot{transform:scale(1.08);box-shadow:0 0 0 1px #ffd9b380,0 0 0 11px #d43a2238,0 0 46px 8px #d43a2299}
+
+.cap{position:relative;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 48px;padding-top:17px}
+h2{font-size:38px;line-height:1.08;letter-spacing:-.014em}
+.cap div{text-align:right}
+.cap p{font-size:19.5px;line-height:1.36}
+.meta{font-style:italic;color:var(--dim)}
+.cap .meta{font-size:17px;margin-top:2px}
+.more{font-style:italic;text-decoration:underline #6d6355 1px;text-underline-offset:.17em}
+.more:hover{text-decoration-color:var(--red);color:var(--pale)}
+
+/* the words */
+.words{position:relative;padding-top:30px}
+.lines{margin-top:12px;border-bottom:1px solid var(--rule)}
+.lines li{display:grid;grid-template-columns:17px 88px minmax(0,1.35fr) minmax(0,1fr);gap:0 22px;align-items:center;border-top:1px solid var(--rule);padding:12px 14px 13px 6px;transition:background .5s}
+.lines .dot{width:13px;height:13px;margin:auto;padding:0}
+.lines .dot::after{content:'';position:absolute;inset:-15px;border-radius:50%}
+.lines .dot:hover{box-shadow:0 0 0 5px #d43a2240}
+.lines .dot.go{background:var(--room);box-shadow:inset 0 0 0 2.5px var(--red),0 0 0 0 #d43a2266;animation:ring 1.5s ease-out infinite}
+@keyframes ring{to{box-shadow:inset 0 0 0 2.5px var(--red),0 0 0 13px #d43a2200}}
+.who{font-style:italic;color:var(--dim);font-size:16.5px}
+.sa{font:25px/1.42 'Tiro Devanagari Sanskrit','Kohinoor Devanagari',serif;color:var(--gold)}
+.tr{font:italic 17.5px/1.32 var(--exact);color:var(--low);margin-top:2px}
+.en{font-size:19.5px;line-height:1.36}
+.lines .now{background:linear-gradient(90deg,#e3c68c1c,#e3c68c08 70%,#0000)}
+
+footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;font-size:15px;color:var(--low)}
+
+@media (max-width:900px){
+  :root{--w:min(100vw - 40px,(100svh - 80px)*16/9)}
+  .cap{display:block;padding-top:14px}.cap div{text-align:left;margin-top:5px}
+  .lines li{grid-template-columns:17px minmax(0,1fr);gap:3px 16px;padding:13px 4px 14px;align-items:start}
+  .lines .dot{grid-row:1/4;margin:5px 0 0}
+  .who{line-height:1.3}
+  .sa{font-size:22.5px;line-height:1.46}
+  .en{font-size:18px;margin-top:4px}
+}
+@media (max-width:600px){
+  :root{--w:calc(100vw - 32px)}
+  body{font-size:17.6px}
+  .cinema{padding-top:12px}
+  .screen{margin:0 -16px;box-shadow:none}
+  .play span{gap:8px}
+  .short{right:6px;bottom:2px;font-size:13.5px;gap:7px}.short .dot{width:9px;height:9px}
+  h2{font-size:32px}
+  .cap p{font-size:18px}.cap .meta{font-size:16.5px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{animation:none!important;transition:none!important}}
+.cap h2{letter-spacing:-.025em}
+.meta a,.meta button{color:var(--gold)}
+@media(max-width:760px){  /* on a phone, a program: the picture at the left, the words beside it */
+  .wall{width:calc(100vw - 32px);padding-top:24px}
+  h1{font-size:36px}.wall .lead{font-size:17.6px;margin:3px 0 17px}
+  .wall ul{grid-template-columns:1fr;gap:15px}
+  .card{display:grid;grid-template-columns:43% 1fr;gap:0 15px;align-items:center}
+  .txt{padding:0;grid-template-columns:1fr;gap:2px}.txt em{grid-area:auto;font-size:15px;margin-top:1px}
+  .txt b{font-size:20.5px}.txt span{font-size:16px;line-height:1.3}
+  .pic .dot{width:12px;height:12px;left:9px;bottom:9px}
+  .away{padding-top:14px;font-size:17px}footer{width:calc(100vw - 32px)}
+}
+</style>
+</head>
+<body>
+<script src="../header.js" data-dark></script>
+<main>
+<section class="wall" id="films" aria-labelledby="wh">
+<h1 id="wh">Films</h1>
+<p class="lead">Short films about one syllable, and about what it opens onto.</p>
+<ul>
+  <li><a class="card" href="the-architecture-of-om"><span class="pic"><img src="wall/the-architecture-of-om.webp" width="1120" height="630" loading="lazy" alt="A face in golden dust breathes toward a square of nested colored petals"><i class="dot"></i></span><span class="txt"><b>The Architecture of OM</b><span>One syllable holds sixty-four notes. Forty are silent.</span><em>2 min</em></span></a></li>
+  <li><a class="card" href="the-eight"><span class="pic"><img src="wall/the-eight.webp" width="1120" height="630" loading="lazy" alt="A flower of golden light, open, on black"><i class="dot"></i></span><span class="txt"><b>The Eight</b><span>Four voices. They return in reverse order, with vibrato.</span><em>1 min 12 s</em></span></a></li>
+  <li><a class="card" href="howl"><span class="pic"><img src="wall/howl.webp" width="1120" height="630" loading="lazy" alt="A curly golden dog tilts his head in the lamplight, listening"><i class="dot"></i></span><span class="txt"><b>Howl</b><span>Toby has never howled. Then someone sings an Om.</span><em>1 min</em></span></a></li>
+  <li><a class="card" href="one-om"><span class="pic"><img src="wall/one-om.webp?v=2" width="1120" height="630" loading="lazy" alt="A man stands waist-deep in a golden, misty river at sunrise, small and far away"><i class="dot"></i></span><span class="txt"><b>ONE OM</b><span>One man sings one Om. Everyone else holds their breath.</span><em>46 s</em></span></a></li>
+  <li><a class="card" href="the-serpent-ladder"><span class="pic"><img src="wall/the-serpent-ladder.webp" width="1120" height="630" loading="lazy" alt="A gold Om at the center of a carved red and gold wheel"><i class="dot"></i></span><span class="txt"><b>The Serpent Ladder</b><span>The knots in a body open one by one, until a single OM breaks through.</span><em>3 min 30 s</em></span></a></li>
+  <li><a class="card" href="the-boy-and-death"><span class="pic"><img src="wall/the-boy-and-death.webp" width="1120" height="630" loading="lazy" alt="At night an enormous old man bends down to a small boy in white with an oil lamp beside him"><i class="dot"></i></span><span class="txt"><b>The Boy and Death</b><span>A boy waits three nights at Death’s door, and is told one word.</span><em>2 min 38 s</em></span></a></li>
+  <li><a class="card" href="when-was-i-less-by-dying"><span class="pic"><img src="wall/when-was-i-less-by-dying.webp" width="1120" height="630" loading="lazy" alt="An old hand and a young one hold each other by candlelight"><i class="dot"></i></span><span class="txt"><b>When Was I Less by Dying?</b><span>Rumi’s poem of dying from stone to plant to animal to human, and on.</span><em>3 min 12 s</em></span></a></li>
+  <li><a class="card" href="surrender"><span class="pic"><img src="wall/surrender.webp?v=2" width="1120" height="630" loading="lazy" alt="A man kneels, very small, in a wide golden emptiness"><i class="dot"></i></span><span class="txt"><b>Surrender</b><span>The hand that gripped at last opens.</span><em>4 min 13 s</em></span></a></li>
+  <li><a class="card" href="transcend"><span class="pic"><img src="wall/transcend.webp?v=2" width="1120" height="630" loading="lazy" alt="An empty wooden chair in a patch of sunlight"><i class="dot"></i></span><span class="txt"><b>Transcend</b><span>“All that is said about nonduality, including these statements, is false.”</span><em>3 min 41 s</em></span></a></li>
+  <li><a class="card" href="one-light-many-lamps"><span class="pic"><img src="wall/one-light-many-lamps.webp" width="1120" height="630" loading="lazy" alt="Many small lamps, all different, burning in the dark"><i class="dot"></i></span><span class="txt"><b>One Light, Many Lamps</b><span>Sages in every land ask one question, and keep finding one answer.</span><em>3 min 56 s</em></span></a></li>
+</ul>
+</section>
+<nav class="away dim" aria-label="Films"><a href="./">← All films</a><a class="next" href="./"></a></nav>
+<section class="film cinema" id="the-architecture-of-om" aria-label="The Architecture of OM, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="the-architecture-of-om.jpg" width="1920" height="1080" aria-label="The Architecture of OM, 2 minutes. Animated geometry, singing and text on screen.">
+      <source src="the-architecture-of-om.hevc.mp4?v=4" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="the-architecture-of-om.av1.mp4?v=4" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="the-architecture-of-om.mp4?v=4" type="video/mp4">
+      <a href="the-architecture-of-om.mp4?v=4">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play The Architecture of OM, 2 minutes"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>The Architecture of OM</h2>
+    <div><p>One syllable holds sixty-four notes. Forty are silent.</p>
+    <p class="meta">2 minutes. <a href="../player.html#smad0356.smad1247.smad2174.smad3065.smad4712.smad5603.smad6530.smad7421">Explore the final OM in the player.</a></p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="the-eight" aria-label="The Eight, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="the-eight.jpg" width="1920" height="1080" aria-label="The Eight, 1 minute 12 seconds. Four voices, each sung twice, accompanied by flowers of light.">
+      <source src="the-eight.hevc.mp4?v=3" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="the-eight.av1.mp4?v=3" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="the-eight.mp4?v=3" type="video/mp4">
+      <a href="the-eight.mp4?v=3">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play The Eight, 1 minute 12 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>The Eight</h2>
+    <div><p>Four voices. They return in reverse order, with vibrato.</p>
+    <p class="meta">1 minute 12 seconds. <a href="../player.html#smad6600x8">Hear the first OM in the player.</a></p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="howl" aria-label="Howl, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="howl.jpg" width="1920" height="1080" aria-label="Howl, 1 minute. A man sings a long Om, a dog answers it, and others join in. Nobody speaks.">
+      <source src="howl.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="howl.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="howl.mp4?v=1" type="video/mp4">
+      <a href="howl.mp4?v=1">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play Howl, 1 minute"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>Howl</h2>
+    <div><p>Toby has never howled. Then someone sings an Om.</p>
+    <p class="meta">1 minute. With Toby, as himself.</p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="one-om" aria-label="ONE OM, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="one-om.jpg" width="1920" height="1080" aria-label="ONE OM, 46 seconds. One man sings a single Om. Nobody speaks.">
+      <source src="one-om.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="one-om.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="one-om.mp4?v=1" type="video/mp4">
+      <a href="one-om.mp4">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play ONE OM, 46 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>ONE OM</h2>
+    <div><p>One man sings one Om. Everyone else holds their breath.</p><p class="meta">46 seconds, with a line from the Rig Veda.</p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="the-serpent-ladder" aria-label="The Serpent Ladder, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="the-serpent-ladder.jpg" width="1920" height="1080" aria-label="The Serpent Ladder, 3 minutes 30 seconds. Narrated, with the words on the picture.">
+      <source src="the-serpent-ladder.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="the-serpent-ladder.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="the-serpent-ladder.mp4?v=1" type="video/mp4">
+      <a href="the-serpent-ladder.mp4?v=1">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play The Serpent Ladder, 3 minutes 30 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>The Serpent Ladder</h2>
+    <div><p>The knots in a body open one by one, until a single OM breaks through.</p>
+    <p class="meta">3 minutes 30 seconds.</p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="the-boy-and-death" aria-label="The Boy and Death, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38 seconds. Spoken in Sanskrit, with English subtitles in the picture.">
+      <source src="the-boy-and-death.hevc.mp4?v=1e" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="the-boy-and-death.av1.mp4?v=1e" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="the-boy-and-death.mp4?v=1e" type="video/mp4">
+      <a href="the-boy-and-death.mp4">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play The Boy and Death, 2 minutes 38 seconds"><span><i class="dot"></i>Play</span></button>
+    <button class="short" data-src="the-boy-and-death-30s.mp4?v=1e" aria-label="Play the 30-second version">or just 30 seconds<i class="dot"></i></button>
+  </div>
+  <div class="cap dim">
+    <h2>The Boy and Death</h2>
+    <div><p>A boy waits three nights at Death’s door, and is told one word.</p>
+    <p class="meta">From the <a href="../codex/katha-upanishad/">Katha Upanishad</a>, in Sanskrit with subtitles. <button class="more" aria-expanded="false" aria-controls="words">Read the words</button></p></div>
+  </div>
+  <div class="words dim" id="words" hidden>
+  <p class="meta">Press a red dot to hear the line.</p>
+  <ol class="lines">
+    <li data-a="15.4" data-z="25.2"><button class="dot" aria-label="Hear the boy ask his father"></button><span class="who">The boy</span><div><p class="sa" lang="sa">तत कस्मै मां दास्यसि</p><p class="tr" lang="sa-Latn">tata kasmai māṃ dāsyasi</p></div><p class="en">Father, who will you give me to?</p></li>
+    <li data-a="27.1" data-z="30.3"><button class="dot" aria-label="Hear his father answer"></button><span class="who">His father</span><div><p class="sa" lang="sa">मृत्यवे त्वा ददामि</p><p class="tr" lang="sa-Latn">mṛtyave tvā dadāmi</p></div><p class="en">I give you to Death.</p></li>
+    <li data-a="30.5" data-z="36.9"><button class="dot" aria-label="Hear the boy on the road"></button><span class="who">The boy</span><div><p class="sa" lang="sa">सस्यमिव मर्त्यः पच्यते सस्यमिवाजायते पुनः</p><p class="tr" lang="sa-Latn">sasyam iva martyaḥ pacyate sasyam ivājāyate punaḥ</p></div><p class="en">We ripen like grain, and like grain we are born again.</p></li>
+    <li data-a="68.8" data-z="76"><button class="dot" aria-label="Hear Death offer three wishes"></button><span class="who">Death</span><div><p class="sa" lang="sa">तिस्रो रात्रीर्यदवात्सीर्गृहे मेऽनश्नन् … त्रीन्वरान्वृणीष्व</p><p class="tr" lang="sa-Latn">tisro rātrīr yad avātsīr gṛhe me ’naśnan … trīn varān vṛṇīṣva</p></div><p class="en">Three nights you waited in my house without food. Choose three wishes.</p></li>
+    <li data-a="80.7" data-z="86.3"><button class="dot" aria-label="Hear the boy’s question"></button><span class="who">The boy</span><div><p class="sa" lang="sa">येयं प्रेते विचिकित्सा मनुष्येऽस्तीत्येके नायमस्तीति चैके</p><p class="tr" lang="sa-Latn">yeyaṃ prete vicikitsā manuṣye ’stīty eke nāyam astīti caike</p></div><p class="en">When someone dies, some say “He is.” Others say “He is not.”</p></li>
+    <li data-a="86.5" data-z="93.6"><button class="dot" aria-label="Hear Death avoid the question"></button><span class="who">Death</span><div><p class="sa" lang="sa">देवैरत्रापि विचिकित्सितं पुरा … अन्यं वरं नचिकेतो वृणीष्व</p><p class="tr" lang="sa-Latn">devair atrāpi vicikitsitaṃ purā … anyaṃ varaṃ naciketo vṛṇīṣva</p></div><p class="en">Even the gods have wondered. Choose another wish, Nachiketa.</p></li>
+    <li data-a="97.9" data-z="110.3"><button class="dot" aria-label="Hear Death offer him the world"></button><span class="who">Death</span><div><p class="sa" lang="sa">शतायुषः पुत्रपौत्रान्वृणीष्वा बहून्पशून् हस्तिहिरण्यमश्वान् … नचिकेतो मरणं माऽनुप्राक्षीः</p><p class="tr" lang="sa-Latn">śatāyuṣaḥ putrapautrān vṛṇīṣvā bahūn paśūn hastihiraṇyam aśvān … naciketo maraṇaṃ mānuprākṣīḥ</p></div><p class="en">Sons who live a hundred years. Elephants, gold, horses. But don’t ask me about dying.</p></li>
+    <li data-a="110.4" data-z="117.3"><button class="dot" aria-label="Hear the boy turn it all down"></button><span class="who">The boy</span><div><p class="sa" lang="sa">अपि सर्वं जीवितमल्पमेव तवैव वाहास्तव नृत्यगीते</p><p class="tr" lang="sa-Latn">api sarvaṃ jīvitam alpam eva tavaiva vāhās tava nṛtyagīte</p></div><p class="en">Even a whole life is short. Keep your horses. Keep your dancing and your song.</p></li>
+    <li data-a="128.7" data-z="139.6"><button class="dot" aria-label="Hear Death say the word"></button><span class="who">Death</span><div><p class="sa" lang="sa">तत्ते पदं संग्रहेण ब्रवीम्योमित्येतत्</p><p class="tr" lang="sa-Latn">tat te padaṃ saṃgraheṇa bravīmy om ity etat</p></div><p class="en">Then I will tell you the word. It is Om.</p></li>
+  </ol>
+  </div>
+</section>
+
+<section class="film cinema" id="when-was-i-less-by-dying" aria-label="When Was I Less by Dying?, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="when-was-i-less-by-dying.jpg" width="1920" height="1080" aria-label="When Was I Less by Dying?, 3 minutes 12 seconds. Narrated, with the words on the picture and Rumi’s Persian.">
+      <source src="when-was-i-less-by-dying.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="when-was-i-less-by-dying.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="when-was-i-less-by-dying.mp4?v=1" type="video/mp4">
+      <a href="when-was-i-less-by-dying.mp4?v=1">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play When Was I Less by Dying?, 3 minutes 12 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>When Was I Less by Dying?</h2>
+    <div><p>Rumi’s poem of dying from stone to plant to animal to human, and on.</p>
+    <p class="meta">3 minutes 12 seconds. From the <i>Masnavi</i>, in our own translation.</p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="surrender" aria-label="Surrender, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="surrender.jpg" width="1920" height="1080" aria-label="Surrender, 4 minutes 13 seconds. Narrated, with the words on the picture.">
+      <source src="surrender.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="surrender.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="surrender.mp4?v=1" type="video/mp4">
+      <a href="surrender.mp4?v=1">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play Surrender, 4 minutes 13 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>Surrender</h2>
+    <div><p>The hand that gripped at last opens.</p>
+    <p class="meta">4 minutes 13 seconds.</p></div>
+  </div>
+</section>
+
+<section class="film cinema open" id="transcend" aria-label="Transcend, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="transcend.jpg" width="1920" height="1080" aria-label="Transcend, 3 minutes 41 seconds. Music, and the words on the picture.">
+      <source src="transcend.hevc.mp4?v=2" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="transcend.av1.mp4?v=2" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="transcend.mp4?v=2" type="video/mp4">
+      <a href="transcend.mp4?v=2">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play Transcend, 3 minutes 41 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>Transcend</h2>
+    <div><p>“All that is said about nonduality, including these statements, is false.”</p>
+    <p class="meta">3 minutes 41 seconds. Words by <a href="https://www.siftingtothetruth.com/">Akilesh Ayyar</a>, from <i>No, Don’t Integrate, Transcend!</i></p></div>
+  </div>
+</section>
+
+<section class="film cinema" id="one-light-many-lamps" aria-label="One Light, Many Lamps, a film">
+  <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="screen">
+    <video playsinline preload="none" data-poster="one-light-many-lamps.jpg" width="1920" height="1080" aria-label="One Light, Many Lamps, 3 minutes 56 seconds. Narrated, with the words and their sources on the picture.">
+      <source src="one-light-many-lamps.hevc.mp4?v=1" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
+      <source src="one-light-many-lamps.av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
+      <source src="one-light-many-lamps.mp4?v=1" type="video/mp4">
+      <a href="one-light-many-lamps.mp4?v=1">Watch the film</a>
+    </video>
+    <button class="play" aria-label="Play One Light, Many Lamps, 3 minutes 56 seconds"><span><i class="dot"></i>Play</span></button>
+  </div>
+  <div class="cap dim">
+    <h2>One Light, Many Lamps</h2>
+    <div><p>Sages in every land ask one question, and keep finding one answer.</p>
+    <p class="meta">3 minutes 56 seconds.</p></div>
+  </div>
+</section>
+</main>
+<footer class="dim">© 2026 Eugene Jhong. Made with AI (Midjourney, Kling, Seedance and ElevenLabs) and with code.</footer>
+<script>
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
+for (const el of document.querySelectorAll('.film')) {
+  const $ = q => el.querySelector(q), film = $('video'), box = $('.screen'), glow = $('.glow').getContext('2d'), rows = [...el.querySelectorAll('.lines li')], short = $('.short'), more = $('.more')
+  let stop = 0, seen = true, cut = 'full', kept = []
+  const cuts = { full: [...film.querySelectorAll('source')], short: short ? [Object.assign(document.createElement('source'), { src: short.dataset.src, type: 'video/mp4' })] : [] }
+  const use = c => { if (cut !== c) { cut = c; film.replaceChildren(...cuts[c]); film.load() } }
+
+  // the room takes its light from the film
+  const light = s => { try { glow.drawImage(s, 0, 0, 32, 18) } catch {} }
+  const still = new Image(); still.onload = () => film.paused && light(still)
+  el.ready = () => { if (!film.poster) film.poster = still.src = film.dataset.poster }
+  if (!calm) setInterval(() => film.paused || film.readyState < 2 || light(film), 110)
+  const lights = () => { el.classList.toggle('playing', !film.paused); document.body.classList.toggle('on', !film.paused && seen) }
+  new IntersectionObserver(e => { seen = e[0].intersectionRatio > .5; film.paused || lights() }, { threshold: [0, .5, 1] }).observe(box)
+
+  const open = () => { box.classList.add('shown'); film.controls = true }
+  const start = c => {
+    stop = 0
+    const at = kept[1] === c ? kept[0] : 0; kept = []
+    // Select the source on the tap. With preload="none" WebKit can stop at metadata.
+    if (c === cut && film.readyState === 0) film.load()
+    else use(c)
+    open()
+    if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at }, { once: true })  // where it was left
+    film.play().catch(() => {})
+    film.focus({ preventScroll: true })
+  }
+  el.start = () => start('full')
+  // A film that's left gives up its files. Otherwise Chrome keeps its decoder, and a few films into a visit the next one waits 10 to 15 seconds.
+  el.stop = () => { if (!box.classList.contains('shown')) return; kept = [film.ended ? 0 : film.currentTime, cut]; film.pause(); box.classList.remove('shown'); film.controls = false; cut = ''; film.replaceChildren(); film.load(); light(still); lights() }
+  $('.play').onclick = el.start
+  if (short) short.onclick = () => start('short')
+  film.onplay = () => { document.querySelectorAll('video').forEach(v => v === film || v.pause()); lights() }
+  film.onpause = lights
+  film.onended = () => { lights(); box.classList.remove('shown'); film.controls = false; film.load(); light(still) }
+
+  // the words, one line at a time
+  if (more) more.onclick = () => { const w = document.getElementById(more.getAttribute('aria-controls')); w.hidden = !w.hidden; more.setAttribute('aria-expanded', !w.hidden); more.textContent = w.hidden ? 'Read the words' : 'Hide the words'; w.hidden || w.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }) }
+  const mark = () => {
+    const t = film.currentTime, going = !film.paused
+    if (stop && t >= stop) { film.pause(); stop = 0 }
+    for (const r of rows) { const on = cut === 'full' && going && t >= r.dataset.a - .1 && t < +r.dataset.z; r.classList.toggle('now', on); r.firstChild.classList.toggle('go', on && !!stop) }
+  }
+  for (const e of ['timeupdate', 'pause']) film.addEventListener(e, mark)
+  film.addEventListener('seeking', () => { if (stop && Math.abs(film.currentTime - stop) > 30) stop = 0 })
+  for (const r of rows) r.firstChild.onclick = () => {
+    if (r.firstChild.classList.contains('go')) return film.pause()
+    const a = +r.dataset.a, go = () => { film.currentTime = a; stop = +r.dataset.z; film.play() }
+    use('full'); open(); film.readyState ? go() : (film.addEventListener('loadedmetadata', go, { once: true }), film.load())
+  }
+}
+
+// The wall and the rooms. Every film has its own address, /films/howl, and a page there: a copy of this one that opens on it and brings its own picture when the link is shared. Old links, /films/#howl, still open it.
+const films = [...document.querySelectorAll('.film')], name = el => el.querySelector('h2').textContent, next = document.querySelector('.next')
+let was = 0
+const show = () => {
+  const old = films.find(f => '#' + f.id === location.hash), el = old || films.find(f => location.pathname.replace(/\.html$/, '').endsWith('/' + f.id))
+  if (old) history.replaceState(null, '', old.id)
+  for (const f of films) { f.classList.toggle('open', f === el); if (f !== el) f.stop() }
+  document.documentElement.classList.add('js')
+  document.title = (el ? name(el) : 'Films') + ' · The OM Project'
+  if (!el) return scrollTo({ top: was, behavior: 'instant' })
+  el.ready(); const n = films[(films.indexOf(el) + 1) % films.length]; next.href = n.id; next.textContent = 'Next: ' + name(n) + ' →'
+  scrollTo({ top: 0, behavior: 'instant' })
+}
+const go = to => { history.pushState(null, '', to); show() }, plain = e => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+for (const a of document.querySelectorAll('.card')) a.onclick = e => {  // a press on the wall opens its film and starts it
+  if (!plain(e)) return
+  e.preventDefault(); was = scrollY; const id = a.getAttribute('href'); go(id); document.getElementById(id).start()
+}
+for (const a of document.querySelectorAll('.away a')) a.onclick = e => { if (plain(e)) { e.preventDefault(); go(a.getAttribute('href')) } }
+for (const e of ['popstate', 'hashchange']) addEventListener(e, show)
+show()
+addEventListener('keydown', e => { if (e.key === 'Escape' && !document.fullscreenElement && films.some(f => f.classList.contains('open'))) go('./') })
+</script>
+</body>
+</html>

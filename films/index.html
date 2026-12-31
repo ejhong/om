@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Every film has its own page beside index.html, howl.html and so on: a copy of index.html, made by add_film.py. Change index.html, then run it again. -->
 <title>Films · The OM Project</title>
 <meta name="description" content="One syllable holds sixty-four notes. Forty are silent. Watch The Architecture of OM, The Eight, Howl, ONE OM, The Boy and Death and more short films.">
 <meta name="author" content="Eugene Jhong">
@@ -57,11 +58,11 @@ h1{font-size:46px;line-height:1.05;letter-spacing:-.018em}
 .txt span{grid-column:1/-1;font-size:17.5px;line-height:1.36;color:#cfc3b0;text-wrap:pretty}
 .txt em{grid-area:1/2;font-size:16px;color:var(--low);white-space:nowrap}
 
-/* one film at a time, the wall away */
-.film:not(:target){display:none}
+/* one film at a time, the wall away. The script opens a film; before it runs, an old link's #name does */
+.film:not(.open){display:none}html:not(.js) .film:target{display:block}
 .away{display:none;justify-content:space-between;gap:24px;padding:19px 0 0;font-size:18px}
-footer{width:min(100vw - 64px,1096px)}body:has(.film:target) footer{width:var(--w)}
-body:has(.film:target) .away{display:flex}body:has(.film:target) .wall{display:none}
+footer{width:min(100vw - 64px,1096px)}body:has(.film.open) footer,html:not(.js) body:has(.film:target) footer{width:var(--w)}
+body:has(.film.open) .away,html:not(.js) body:has(.film:target) .away{display:flex}body:has(.film.open) .wall,html:not(.js) body:has(.film:target) .wall{display:none}
 .away a{text-decoration:none;color:var(--gold)}.away a:hover{color:var(--pale)}
 .film{scroll-margin-top:140px}
 .dim{transition:opacity 1.2s}
@@ -152,19 +153,19 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <h1 id="wh">Films</h1>
 <p class="lead">Short films about one syllable, and about what it opens onto.</p>
 <ul>
-  <li><a class="card" href="#the-architecture-of-om"><span class="pic"><img src="wall/the-architecture-of-om.webp" width="1120" height="630" alt="A face in golden dust breathes toward a square of nested colored petals"><i class="dot"></i></span><span class="txt"><b>The Architecture of OM</b><span>One syllable holds sixty-four notes. Forty are silent.</span><em>2 min</em></span></a></li>
-  <li><a class="card" href="#the-eight"><span class="pic"><img src="wall/the-eight.webp" width="1120" height="630" alt="A flower of golden light, open, on black"><i class="dot"></i></span><span class="txt"><b>The Eight</b><span>Four voices. They return in reverse order, with vibrato.</span><em>1 min 12 s</em></span></a></li>
-  <li><a class="card" href="#howl"><span class="pic"><img src="wall/howl.webp" width="1120" height="630" alt="A curly golden dog tilts his head in the lamplight, listening"><i class="dot"></i></span><span class="txt"><b>Howl</b><span>Toby has never howled. Then someone sings an Om.</span><em>1 min</em></span></a></li>
-  <li><a class="card" href="#one-om"><span class="pic"><img src="wall/one-om.webp?v=2" width="1120" height="630" alt="A man stands waist-deep in a golden, misty river at sunrise, small and far away"><i class="dot"></i></span><span class="txt"><b>ONE OM</b><span>One man sings one Om. Everyone else holds their breath.</span><em>46 s</em></span></a></li>
-  <li><a class="card" href="#the-serpent-ladder"><span class="pic"><img src="wall/the-serpent-ladder.webp" width="1120" height="630" loading="lazy" alt="A gold Om at the center of a carved red and gold wheel"><i class="dot"></i></span><span class="txt"><b>The Serpent Ladder</b><span>The knots in a body open one by one, until a single OM breaks through.</span><em>3 min 30 s</em></span></a></li>
-  <li><a class="card" href="#the-boy-and-death"><span class="pic"><img src="wall/the-boy-and-death.webp" width="1120" height="630" loading="lazy" alt="At night an enormous old man bends down to a small boy in white with an oil lamp beside him"><i class="dot"></i></span><span class="txt"><b>The Boy and Death</b><span>A boy waits three nights at Death’s door, and is told one word.</span><em>2 min 38 s</em></span></a></li>
-  <li><a class="card" href="#when-was-i-less-by-dying"><span class="pic"><img src="wall/when-was-i-less-by-dying.webp" width="1120" height="630" loading="lazy" alt="An old hand and a young one hold each other by candlelight"><i class="dot"></i></span><span class="txt"><b>When Was I Less by Dying?</b><span>Rumi’s poem of dying from stone to plant to animal to human, and on.</span><em>3 min 12 s</em></span></a></li>
-  <li><a class="card" href="#surrender"><span class="pic"><img src="wall/surrender.webp?v=2" width="1120" height="630" loading="lazy" alt="A man kneels, very small, in a wide golden emptiness"><i class="dot"></i></span><span class="txt"><b>Surrender</b><span>The hand that gripped at last opens.</span><em>4 min 13 s</em></span></a></li>
-  <li><a class="card" href="#transcend"><span class="pic"><img src="wall/transcend.webp?v=2" width="1120" height="630" loading="lazy" alt="An empty wooden chair in a patch of sunlight"><i class="dot"></i></span><span class="txt"><b>Transcend</b><span>“All that is said about nonduality, including these statements, is false.”</span><em>3 min 41 s</em></span></a></li>
-  <li><a class="card" href="#one-light-many-lamps"><span class="pic"><img src="wall/one-light-many-lamps.webp" width="1120" height="630" loading="lazy" alt="Many small lamps, all different, burning in the dark"><i class="dot"></i></span><span class="txt"><b>One Light, Many Lamps</b><span>Sages in every land ask one question, and keep finding one answer.</span><em>3 min 56 s</em></span></a></li>
+  <li><a class="card" href="the-architecture-of-om"><span class="pic"><img src="wall/the-architecture-of-om.webp" width="1120" height="630" alt="A face in golden dust breathes toward a square of nested colored petals"><i class="dot"></i></span><span class="txt"><b>The Architecture of OM</b><span>One syllable holds sixty-four notes. Forty are silent.</span><em>2 min</em></span></a></li>
+  <li><a class="card" href="the-eight"><span class="pic"><img src="wall/the-eight.webp" width="1120" height="630" alt="A flower of golden light, open, on black"><i class="dot"></i></span><span class="txt"><b>The Eight</b><span>Four voices. They return in reverse order, with vibrato.</span><em>1 min 12 s</em></span></a></li>
+  <li><a class="card" href="howl"><span class="pic"><img src="wall/howl.webp" width="1120" height="630" alt="A curly golden dog tilts his head in the lamplight, listening"><i class="dot"></i></span><span class="txt"><b>Howl</b><span>Toby has never howled. Then someone sings an Om.</span><em>1 min</em></span></a></li>
+  <li><a class="card" href="one-om"><span class="pic"><img src="wall/one-om.webp?v=2" width="1120" height="630" alt="A man stands waist-deep in a golden, misty river at sunrise, small and far away"><i class="dot"></i></span><span class="txt"><b>ONE OM</b><span>One man sings one Om. Everyone else holds their breath.</span><em>46 s</em></span></a></li>
+  <li><a class="card" href="the-serpent-ladder"><span class="pic"><img src="wall/the-serpent-ladder.webp" width="1120" height="630" loading="lazy" alt="A gold Om at the center of a carved red and gold wheel"><i class="dot"></i></span><span class="txt"><b>The Serpent Ladder</b><span>The knots in a body open one by one, until a single OM breaks through.</span><em>3 min 30 s</em></span></a></li>
+  <li><a class="card" href="the-boy-and-death"><span class="pic"><img src="wall/the-boy-and-death.webp" width="1120" height="630" loading="lazy" alt="At night an enormous old man bends down to a small boy in white with an oil lamp beside him"><i class="dot"></i></span><span class="txt"><b>The Boy and Death</b><span>A boy waits three nights at Death’s door, and is told one word.</span><em>2 min 38 s</em></span></a></li>
+  <li><a class="card" href="when-was-i-less-by-dying"><span class="pic"><img src="wall/when-was-i-less-by-dying.webp" width="1120" height="630" loading="lazy" alt="An old hand and a young one hold each other by candlelight"><i class="dot"></i></span><span class="txt"><b>When Was I Less by Dying?</b><span>Rumi’s poem of dying from stone to plant to animal to human, and on.</span><em>3 min 12 s</em></span></a></li>
+  <li><a class="card" href="surrender"><span class="pic"><img src="wall/surrender.webp?v=2" width="1120" height="630" loading="lazy" alt="A man kneels, very small, in a wide golden emptiness"><i class="dot"></i></span><span class="txt"><b>Surrender</b><span>The hand that gripped at last opens.</span><em>4 min 13 s</em></span></a></li>
+  <li><a class="card" href="transcend"><span class="pic"><img src="wall/transcend.webp?v=2" width="1120" height="630" loading="lazy" alt="An empty wooden chair in a patch of sunlight"><i class="dot"></i></span><span class="txt"><b>Transcend</b><span>“All that is said about nonduality, including these statements, is false.”</span><em>3 min 41 s</em></span></a></li>
+  <li><a class="card" href="one-light-many-lamps"><span class="pic"><img src="wall/one-light-many-lamps.webp" width="1120" height="630" loading="lazy" alt="Many small lamps, all different, burning in the dark"><i class="dot"></i></span><span class="txt"><b>One Light, Many Lamps</b><span>Sages in every land ask one question, and keep finding one answer.</span><em>3 min 56 s</em></span></a></li>
 </ul>
 </section>
-<nav class="away dim" aria-label="Films"><a href="#films">← All films</a><a class="next" href="#films"></a></nav>
+<nav class="away dim" aria-label="Films"><a href="./">← All films</a><a class="next" href="./"></a></nav>
 <section class="film cinema" id="the-architecture-of-om" aria-label="The Architecture of OM, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
@@ -257,13 +258,13 @@ footer{border-top:1px solid var(--rule);margin:58px auto 0;padding:15px 0 46px;f
 <section class="film cinema" id="the-boy-and-death" aria-label="The Boy and Death, a film">
   <canvas class="glow" width="32" height="18" aria-hidden="true"></canvas>
   <div class="screen">
-    <video playsinline preload="none" data-poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38. Spoken in Sanskrit, with English subtitles in the picture.">
+    <video playsinline preload="none" data-poster="the-boy-and-death.jpg" width="1920" height="1080" aria-label="The Boy and Death, 2 minutes 38 seconds. Spoken in Sanskrit, with English subtitles in the picture.">
       <source src="the-boy-and-death.hevc.mp4?v=1e" type='video/mp4; codecs="hvc1.2.4.L120.90, mp4a.40.2"'>
       <source src="the-boy-and-death.av1.mp4?v=1e" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"'>
       <source src="the-boy-and-death.mp4?v=1e" type="video/mp4">
       <a href="the-boy-and-death.mp4">Watch the film</a>
     </video>
-    <button class="play" aria-label="Play The Boy and Death, 2 minutes 38"><span><i class="dot"></i>Play</span></button>
+    <button class="play" aria-label="Play The Boy and Death, 2 minutes 38 seconds"><span><i class="dot"></i>Play</span></button>
     <button class="short" data-src="the-boy-and-death-30s.mp4?v=1e" aria-label="Play the 30-second version">or just 30 seconds<i class="dot"></i></button>
   </div>
   <div class="cap dim">
@@ -413,23 +414,28 @@ for (const el of document.querySelectorAll('.film')) {
   }
 }
 
-// the wall and the rooms: the address says which film is open, so every film has its own link and Back works
-const films = [...document.querySelectorAll('.film')], name = el => el.querySelector('h2').textContent, title = document.title, next = document.querySelector('.next')
+// The wall and the rooms. Every film has its own address, /films/howl, and a page there: a copy of this one that opens on it and brings its own picture when the link is shared. Old links, /films/#howl, still open it.
+const films = [...document.querySelectorAll('.film')], name = el => el.querySelector('h2').textContent, next = document.querySelector('.next')
 let was = 0
 const show = () => {
-  const el = films.find(f => '#' + f.id === location.hash)
-  for (const f of films) if (f !== el) f.stop()
-  document.title = el ? name(el) + ' · The OM Project' : title
+  const old = films.find(f => '#' + f.id === location.hash), el = old || films.find(f => location.pathname.replace(/\.html$/, '').endsWith('/' + f.id))
+  if (old) history.replaceState(null, '', old.id)
+  for (const f of films) { f.classList.toggle('open', f === el); if (f !== el) f.stop() }
+  document.documentElement.classList.add('js')
+  document.title = (el ? name(el) : 'Films') + ' · The OM Project'
   if (!el) return scrollTo({ top: was, behavior: 'instant' })
-  el.ready(); const n = films[(films.indexOf(el) + 1) % films.length]; next.href = '#' + n.id; next.textContent = 'Next: ' + name(n) + ' →'
+  el.ready(); const n = films[(films.indexOf(el) + 1) % films.length]; next.href = n.id; next.textContent = 'Next: ' + name(n) + ' →'
   scrollTo({ top: 0, behavior: 'instant' })
 }
+const go = to => { history.pushState(null, '', to); show() }, plain = e => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
 for (const a of document.querySelectorAll('.card')) a.onclick = e => {  // a press on the wall opens its film and starts it
-  if (e.metaKey || e.ctrlKey || e.shiftKey) return
-  e.preventDefault(); was = scrollY; const el = document.querySelector(a.getAttribute('href')); el.ready(); location.hash = el.id; el.start()
+  if (!plain(e)) return
+  e.preventDefault(); was = scrollY; const id = a.getAttribute('href'); go(id); document.getElementById(id).start()
 }
-addEventListener('hashchange', show); show()
-addEventListener('keydown', e => { if (e.key === 'Escape' && !document.fullscreenElement && films.some(f => '#' + f.id === location.hash)) location.hash = 'films' })
+for (const a of document.querySelectorAll('.away a')) a.onclick = e => { if (plain(e)) { e.preventDefault(); go(a.getAttribute('href')) } }
+for (const e of ['popstate', 'hashchange']) addEventListener(e, show)
+show()
+addEventListener('keydown', e => { if (e.key === 'Escape' && !document.fullscreenElement && films.some(f => f.classList.contains('open'))) go('./') })
 </script>
 </body>
 </html>

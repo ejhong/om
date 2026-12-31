@@ -21,5 +21,8 @@
 /art /films/ 301
 /art/* /films/:splat 301
 
+# a film's own page, /films/howl, for a slash too many
+/films/:film/ /films/:film 301
+
 # printed in the book as it is (page 80): /player, which is player.html; this one for a slash too many
 /player/ /player 302
