@@ -101,7 +101,7 @@ const cloth = (() => {
 
 // Loaded as a module on the essay so the ink drawings can use the player's own glyphs.
 if (typeof document !== 'undefined') {
-  globalThis.omSeal = { seal, DYE, mix };  // for the essay's stack
+  globalThis.omSeal = { seal, DYE, mix };  // for the essay's slots
   document.dispatchEvent(new Event('omseal'));
   // Let the address define both the picture and the performance.
   for (const cv of document.querySelectorAll('canvas[data-mixed]')) {  // its words, the type once or on each level, as until 12-31

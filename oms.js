@@ -1,6 +1,6 @@
 // The library, and how an om is written. An om's words are its type, then its levels, outermost first, four digits each, its notes
 // A U M N as sung on the way out (the way back is each reversed): a note's way home, 0 straight, 2 up the scale, 4 up the key, 6 up
-// both, and 1 more with vibrato. smad.6600x8 is one eight deep. An om keeps to one type; a stack holds up to eight, of any types.
+// both, and 1 more with vibrato. smad.6600x8 is one eight deep. An om keeps to one type; eight slots hold eight, of any types.
 // Needs om_presets.js
 const OMS = [  // the oms known by name: add one here. SLD out, VBR in reverse
   { om: 'smad.6600x8', name: 'smad', note: 'adapt' },
