@@ -23,8 +23,8 @@ const bend = u => {
 const line = (X, Y, a, b, n = 120) => Array.from({ length: n + 1 }, (_, i) => { const u = mix(a, b, i / n); return `${i ? 'L' : 'M'}${X(u).toFixed(1)} ${Y(bend(u)).toFixed(2)}`; }).join('');
 const SEC = 'AUMNNMUA', VOX = 3,  // the first three sections are heard
   KIND = [['Adapt', 'smad'], ['Body', 'nndl'], ['Mind', 'grat'], ['Soul', 'meta']];
-// each note's style on the way out, and a basic OM's four notes: the model's own (om_presets.js, oms.js)
-const STY = OUT.map(s => ({ tlk: 'talk', ydl: 'yodel', rap: 'rap', sng: 'sing' })[s.voices[0]]), BASE = omRead(OMS[0].om)[0].c;
+// each note's style on the way out, and the OM to open with, its kind and its four notes: the model's own (om_presets.js, oms.js)
+const STY = OUT.map(s => ({ tlk: 'talk', ydl: 'yodel', rap: 'rap', sng: 'sing' })[s.voices[0]]), DEF = omRead(OMD)[0], ONE = KIND.findIndex(q => q[1] === DEF.t), BASE = DEF.c;
 const WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
 const COL = ['#2f6787', '#55784f', '#c08a2a', '#7a4a78'], INK = '#2a2622', RED = '#c0321c', LINE = '#ddd4c6';
 
@@ -108,6 +108,7 @@ function breath(t, a, d, lv = .026) {  // a breath in, through the nose
   s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.value = lv;
   s.connect(f); f.connect(g); g.connect(t.out); s.start(t.t0 + a); t.src.push(s);
 }
+const shake = (x, at, l) => ss(x, at, at + .14) * ss(at + l - x, 0, .08) * Math.sin(2 * Math.PI * 5.6 * x);  // a vibrato at x seconds, in a note l long from at
 async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = () => {}, done }) {
   const t = start(T, x => on(.5 + x / T * 8, x), done), ns = notes(kind, plan, depth), D = T / 8, use = [...new Set(ns.map(n => n.kind))];
   const bs = new Map(await Promise.all(use.map(async k => [k, await load(KIND[k][1])])));
@@ -120,7 +121,7 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
   }
   const DB = { A: 0, U: -1.5, M: -4 }, end = VOX * D + .5;
   const cur = x => { let q = sung[0]; for (const n of sung) { if (at(n) > x) break; q = n; } return q; };
-  const wob = x => { const q = cur(x); return q.vib ? ss(x - at(q), 0, .14) * ss(at(q) + q.w * D - x, 0, .08) * Math.sin(2 * Math.PI * 5.6 * x) : 0; };
+  const wob = x => { const q = cur(x); return q.vib ? shake(x, at(q), q.w * D) : 0; };
   const rate = x => {
     const q = cur(x), s = Math.max(0, x - at(q)), z = STY[q.st] === 'yodel' ? 110 * Math.exp(-s / .045) * ss(s, 0, .012) : STY[q.st] === 'talk' ? -26 * clamp(s / (q.w * D)) : 0;
     return 2 ** ((100 * bend(.5 + x / T * 8) + 46 * wob(x) + z) / 1200);
@@ -131,7 +132,7 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
   const len = r => r.ns.reduce((x, n) => x + n.w * D, 0), join = (p, q) => Math.min(depth === 1 ? .8 : .09, len(p) * .8, len(q) * .8);
   runs.forEach((r, i) => {
     const a0 = at(r.ns[0]), l = r.ns.at(-1), b0 = at(l) + l.w * D, p = runs[i - 1], n = runs[i + 1], xa = p ? join(p, r) : 0, xb = n ? join(r, n) : 0;
-    const a = a0 - xa / 2, b = n ? b0 + xb / 2 : b0 + .3, fi = r.kind > 1 ? -4 : 0, bl = (o, z) => o.kind === r.kind ? z : Math.sin(Math.PI / 2 * z);
+    const a = a0 - xa / 2, b = n ? b0 + xb / 2 : b0 + .3, fi = OM.types[KIND[r.kind][1]][1] === 'fls' ? -4 : 0, bl = (o, z) => o.kind === r.kind ? z : Math.sin(Math.PI / 2 * z);
     strand(t, bs.get(r.kind)[r.v], a, b, rate, x => {
       const q = cur(x), s = Math.max(0, x - at(q));
       let g = 10 ** ((DB[r.v] + fi - 6 + 1.2 * wob(x) + (STY[q.st] === 'rap' ? 3.2 * Math.exp(-s / .08) * ss(s, 0, .015) : 0) - (STY[q.st] === 'talk' ? 2 * clamp(s / (q.w * D)) : 0)) / 20);
@@ -144,7 +145,7 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
 }
 const climb = omClimb;
 async function walk(w, on, done) {
-  const st = climb(w), ts = [], T = st.reduce((x, s) => (ts.push(x), x + s[1]), 0), t = start(T + .3, x => on(x, ts, st), done), [p, o] = await Promise.all([load('smad'), load('nndl')]);
+  const st = climb(w), ts = [], T = st.reduce((x, s) => (ts.push(x), x + s[1]), 0), t = start(T + .3, x => on(x, ts, st), done), [p, o] = await Promise.all([load('grat'), load('meta')]);  // the modal voices, plain and operatic
   if (snd.now !== t) return;
   t.t0 = t.c.currentTime + .08;
   const up = 5, h = st.findIndex(s => !s[2]), cut = h > 0 ? ts[h] : 0;
@@ -182,7 +183,11 @@ const dot = (p, x, y, label) => { const b = document.createElement('button'); b.
   const hear = $('.od-hear', hero), home = $('#hear', hero), shape = $('.od-show', hero);
   const label = $('.od-label', hero), info = $('[aria-live]', hero), controls = $('.od-control', hero);
   const H = .4, X = u => mix(.055, .965, (u - .5) / 8);
-  let W, Q, K, guide, path, sun, ls, U = null;
+  // at rest the line is the bend alone; the voice leaves it rippled, by its vibrato, made small enough to draw
+  const T = 11, SUNG = notes(ONE, BASE, 8).filter(n => n.n <= VOX);
+  const sung = u => { const q = u < 3.5 && SUNG.findLast(n => n.u <= u), s = T / 8; return bend(u) + (q && q.vib ? .035 * clamp(W / 1100, .5, 1) * shake((u - .5) * s, (q.u - .5) * s, q.w * s) : 0); };
+  const voice = (a, b, n = Math.ceil((b - a) * 130)) => Array.from({ length: n + 1 }, (_, i) => { const u = mix(a, b, i / n); return `${i ? 'L' : 'M'}${x(u).toFixed(1)} ${y(sung(u)).toFixed(2)}`; }).join('');
+  let W, Q, K, guide, lead, path, sun, ls, U = null;
   let playing = false, visible = true, quiet = false, ran = false, seq = 0, place = 3;
   let seen = true, last = 0;
   // The painting: its shape, where its water begins, and how high its hills stand along the way, in thousandths of its height
@@ -299,7 +304,7 @@ void main(){
     arc.replaceChildren(); arc.setAttribute('viewBox', `0 0 ${W} ${Q}`);
     el(arc, 'line', { x1: 0, x2: W, y1: hy, y2: hy, stroke: '#ffe2b0', 'stroke-opacity': .58 });
     guide = el(arc, 'g', { class: 'od-guide' });
-    el(guide, 'path', { d: line(x, y, .5, 3.5), fill: 'none', stroke: '#fff1d9', 'stroke-opacity': .95, 'stroke-width': 1.55 });
+    lead = el(guide, 'path', { fill: 'none', stroke: '#fff1d9', 'stroke-opacity': .95, 'stroke-width': 1.55 });
     el(guide, 'path', { d: line(x, y, 3.55, 8.5), fill: 'none', stroke: '#fff3d9', 'stroke-opacity': .93, 'stroke-width': 1.85, 'stroke-dasharray': '.4 5.1', 'stroke-linecap': 'round' });
     // Eight points of rest on the same curve as the player.
     for (let j = 1; j <= 8; j++) {
@@ -316,7 +321,7 @@ void main(){
     render();
   }
   function frame(ms) {
-    const u = place, b = bend(u);
+    const u = place, b = playing ? sung(u) : bend(u);
     if (U) {
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform2f(U.R, cv.width, cv.height);
@@ -330,7 +335,8 @@ void main(){
     sun.setAttribute('cx', x(u)); sun.setAttribute('cy', y(b));
     sun.setAttribute('opacity', b * K < hill(V[0] + X(u) * V[1]) / V[2] ? .98 : 0);  // a bead on the line while the hills hide the sun
     if (visible) {
-      path.setAttribute('d', playing ? line(x, y, .5, Math.min(u, 3.5), 60) : '');
+      const from = playing ? clamp(u, .5, 3.5) : .5;
+      lead.setAttribute('d', from < 3.5 ? line(x, y, from, 3.5) : ''); path.setAttribute('d', from > .5 ? voice(.5, from) : '');
       ls.forEach((e, i) => {
         const active = playing && Math.min(5, Math.floor(u + .5)) === i + 1;
         e.classList.toggle('od-step',active);
@@ -370,7 +376,7 @@ void main(){
     try {
       await ac().resume();
       if (turn !== seq) return;
-      await sing({ kind:0, plan:BASE, depth:8, T:11, on:u => {
+      await sing({ kind:ONE, plan:BASE, depth:8, T, on:u => {
         if (turn !== seq) return;
         place = clamp(u,.5,8.45);
         if (u >= 3.5 && !quiet) {
@@ -497,7 +503,7 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
     q.style.left = (big ? 12 : 9) + 'px'; q.style.top = hy + 'px';
   }
   draw(); new ResizeObserver(draw).observe(f);
-  press(q, 0, off => sing({ kind: 0, plan: [0, 0, 1, 0], T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); p.setAttribute('cy', Y(bend(u))); }, done: () => { off(); p.setAttribute('opacity', 0); } }));
+  press(q, 0, off => sing({ kind: ONE, plan: [0, 0, 1, 0], T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); p.setAttribute('cy', Y(bend(u))); }, done: () => { off(); p.setAttribute('opacity', 0); } }));
 })();
 
 // ---- the cloth of 4,096
@@ -537,17 +543,17 @@ const quad = (g, x, y, s, p, ink) => p.forEach((c, i) => tile(g, x + (i & 1) * s
   mk.addEventListener('click', e => {
     on = hit(e); over = null; mark();
     cap.textContent = `OM ${(on.reduce((a, c) => a * 8 + c, 0) + 1).toLocaleString('en-US')} of 4,096: ${STY.map((s, i) => `${s} it ${WAY[on[i] >> 1]}${on[i] & 1 ? ' with vibrato' : ''}`).join(', ')}. Then come back the opposite way. `;
-    cap.append(Object.assign(document.createElement('a'), { href: `../player.html#smad${on.join('')}`, textContent: 'Open it in the player.' }));
-    sing({ kind: 0, plan: on, T: 8.2, done: () => { on = null; mark(); } });
+    cap.append(Object.assign(document.createElement('a'), { href: `../player.html#${DEF.t}.${on.join('')}`, textContent: 'Open it in the player.' }));
+    sing({ kind: ONE, plan: on, T: 8.2, done: () => { on = null; mark(); } });
   });
   let made = 0, rz;
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { made = 1; o.disconnect(); draw(); } }, { rootMargin: '900px' }).observe(wv);
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => made && draw(), 160); });
 })();
 
-// ---- OMs inside OMs: beads on a breath out and a breath in, in the color of their kind
+// ---- OMs inside OMs: beads on a breath out and a breath in
 $$('#strings canvas').forEach(cv => {
-  const d = +cv.dataset.d, plan = [0, 3, 5, 6], b = cv.nextElementSibling, ns = notes(0, plan, d);
+  const d = +cv.dataset.d, plan = [0, 3, 5, 6], b = cv.nextElementSibling, ns = notes(ONE, plan, d);
   function draw(u = 0) {
     const r = Math.min(2.5, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, g = cv.getContext('2d'), hy = H * .5, x0 = 22, sw = (W - x0 - 8) / 8, X = v => x0 + (v - .5) * sw, Y = v => hy - v * H * .24, R = Math.min(sw * .32, H * .155);
     if (cv.width !== Math.round(W * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
@@ -565,7 +571,7 @@ $$('#strings canvas').forEach(cv => {
       else { const h = g.createRadialGradient(x - q * .36, y - q * .42, q * .06, x, y, q * 1.05); h.addColorStop(0, '#fff4dc'); h.addColorStop(.28, c); h.addColorStop(1, '#1a120b'); g.fillStyle = h; g.fill(); }
     }
   }
-  press(b, 0, off => sing({ kind: 0, plan, depth: d, T: 8 + 2.4 * (d - 1), on: draw, done: () => { off(); draw(); } }));
+  press(b, 0, off => sing({ kind: ONE, plan, depth: d, T: 8 + 2.4 * (d - 1), on: draw, done: () => { off(); draw(); } }));
   draw(); addEventListener('resize', () => draw());
 });
 
@@ -589,11 +595,11 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
   }
 })();
 
-// ---- the eight slots: whole silent OMs held at once, each a sheet of one kind. Slot 1 is higher and to the left, slot 8 lower and to the right, as they're felt.
+// ---- the eight slots: whole silent OMs held at once, each a sheet of one kind. Slot 1 is higher and to the right, slot 8 lower and to the left, as they're felt.
 // They fill from 1 to 8 as the air (the red dot) goes down. A press undoes one, on a slight breath out, and after a small breath in another OM is built there
 (function () {
-  const f = $('#held'), cv = $('canvas', f), g = cv.getContext('2d'), HOLD = ['smad6600', 'nndl6600', 'grat6600', 'meta6600', 'meta7711', 'grat7711', 'nndl7711', 'smad7711'], NEXT = ['smad1357', 'nndl3461', 'meta2064', 'grat0246', 'smad2046', 'nndl0633', 'meta4620', 'grat6402'], TURN = [3, 5, 1, 6, 2, 7, 4, 0];
-  const W = 350, H = 432, Q = 154, S = Q - 9, R = Q * Math.SQRT1_2, TILT = .5, X = k => 32 + R + 14 * k, Y = k => 66 + 42 * k, MARGIN = '#8b8177', SHEET = {}, font = getComputedStyle(f).fontFamily;
+  const f = $('#held'), cv = $('canvas', f), g = cv.getContext('2d'), HOLD = OMS.slice(0, 8).map(o => o.om.replace('.', '').slice(0, 8)), NEXT = ['smad1357', 'nndl3461', 'meta2064', 'grat0246', 'smad2046', 'nndl0633', 'meta4620', 'grat6402'], TURN = [3, 5, 1, 6, 2, 7, 4, 0];
+  const W = 350, H = 432, Q = 154, S = Q - 9, R = Q * Math.SQRT1_2, TILT = .5, X = k => W - 32 - R - 14 * k, Y = k => 66 + 42 * k, MARGIN = '#8b8177', SHEET = {}, font = getComputedStyle(f).fontFamily;
   const slot = Array.from({ length: 8 }, () => ({ w: null, u: 1, out: 0, busy: false })), air = { k: -.35, up: 0 }, jobs = new Set(); let raf = 0, over = -1, nth = 0, tick = 0;
   // one OM, all eight of its levels the same, printed on its own sheet; u, how much of it is built, from the big one in
   const print = (w, u) => {
@@ -605,10 +611,10 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
   function draw() {
     const r = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth, m = w / W * r, d = Math.SQRT1_2, q = Q / 2; if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(H * m); }
     g.setTransform(m, 0, 0, m, 0, 0); g.clearRect(0, 0, W, H); g.font = `15px ${font}`; g.textBaseline = 'middle'; g.fillStyle = MARGIN;
-    const x = k => X(k) - R - 9, at = Math.max(-.35, air.k); g.textAlign = 'left'; g.fillText('more air', 0, Y(0) - 27); g.textAlign = 'right'; g.fillText('less air', x(7) + 5, Y(7) + 27);
-    g.strokeStyle = '#d9cbb9'; g.lineWidth = 1; g.beginPath(); g.moveTo(x(-.35) - 12, Y(-.35)); g.lineTo(x(7.35) - 12, Y(7.35)); g.stroke();
+    const x = k => X(k) + R + 9, at = Math.max(-.35, air.k); g.textAlign = 'right'; g.fillText('more air', W, Y(0) - 27); g.textAlign = 'left'; g.fillText('less air', x(7) - 5, Y(7) + 27);
+    g.strokeStyle = '#d9cbb9'; g.lineWidth = 1; g.beginPath(); g.moveTo(x(-.35) + 12, Y(-.35)); g.lineTo(x(7.35) + 12, Y(7.35)); g.stroke();
     slot.forEach((s, k) => { g.textAlign = 'center'; g.fillStyle = k === over || Math.abs(at - k) < .3 ? RED : MARGIN; g.fillText(k + 1, x(k), Y(k)); });
-    g.fillStyle = RED; g.beginPath(); g.arc(x(at) - 12, Y(at) - air.up, 4, 0, 7); g.fill();
+    g.fillStyle = RED; g.beginPath(); g.arc(x(at) + 12, Y(at) - air.up, 4, 0, 7); g.fill();
     for (let k = 7; k >= 0; k--) {  // turned an eighth and seen from above, at an angle
       const s = slot[k]; g.setTransform(m * d, m * d * TILT, -m * d, m * d * TILT, m * X(k), m * Y(k)); g.globalAlpha = 1;
       g.fillStyle = 'rgba(246,239,228,.72)'; g.fillRect(-q, -q, Q, Q); g.strokeStyle = k === over ? '#a8927a' : '#cdbda8'; g.lineWidth = 1; g.strokeRect(-q + .5, -q + .5, Q - 1, Q - 1);

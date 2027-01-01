@@ -1,17 +1,18 @@
 // The library, and how an om is written. An om's words are its type, then its levels, outermost first, four digits each, its notes
 // A U M N as sung on the way out (the way back is each reversed): a note's way home, 0 straight, 2 up the scale, 4 up the key, 6 up
-// both, and 1 more with vibrato. smad.6600x8 is one eight deep. An om keeps to one type; eight slots hold eight, of any types.
+// both, and 1 more with vibrato. smad.1177x8 is one eight deep. An om keeps to one type; eight slots hold eight, of any types.
 // Needs om_presets.js
-const OMS = [  // the oms known by name: add one here. SLD out, VBR in reverse
-  { om: 'smad.6600x8', name: 'smad', note: 'adapt' },
-  { om: 'nndl.6600x8', name: 'nndl', note: 'body' },
-  { om: 'grat.6600x8', name: 'grat', note: 'mind' },
-  { om: 'meta.6600x8', name: 'meta', note: 'soul' },
-  { om: 'meta.7711x8', name: 'meta', note: 'soul, with vibrato' },
-  { om: 'grat.7711x8', name: 'grat', note: 'mind, with vibrato' },
-  { om: 'nndl.7711x8', name: 'nndl', note: 'body, with vibrato' },
-  { om: 'smad.7711x8', name: 'smad', note: 'adapt, with vibrato' }
+const OMS = [  // the oms known by name: add one here. VBR out, SLD in reverse (Eugene 1-1: vbr, fls, nrm first)
+  { om: 'smad.1177x8', name: 'smad', note: 'adapt, with vibrato' },
+  { om: 'nndl.1177x8', name: 'nndl', note: 'body, with vibrato' },
+  { om: 'grat.1177x8', name: 'grat', note: 'mind, with vibrato' },
+  { om: 'meta.1177x8', name: 'meta', note: 'soul, with vibrato' },
+  { om: 'meta.0066x8', name: 'meta', note: 'soul' },
+  { om: 'grat.0066x8', name: 'grat', note: 'mind' },
+  { om: 'nndl.0066x8', name: 'nndl', note: 'body' },
+  { om: 'smad.0066x8', name: 'smad', note: 'adapt' }
 ];
+const OMD = OMS[3].om;  // the om everything opens with: the biggest type's, meta, with vibrato (Eugene 1-1: "our one to default to everywhere")
 const FOR = {  // what each type is for: an om by one of these names is found
   smad: ['cold', 'heat', 'pain', 'releasing knots'],
   nndl: ['bowel', 'urinary', 'sinuses', 'sex'],

@@ -34,7 +34,7 @@ function spell(par,lv,ink){
 }
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x))
 const turn=Math.PI*2
-let levels=omRead(OMS[0].om),scope=-1,focus=0,duration=6,silent=false,mode='listen',expanded=false
+let levels=omRead(OMD),scope=-1,focus=0,duration=6,silent=false,mode='listen',expanded=false
 let ns=[],times=[],curve=null,draft=[],active=null,frame=0,phase=-1,completed=false
 const performing=()=>!!active
 const quiet=()=>silent
