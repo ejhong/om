@@ -37,9 +37,9 @@
     var h = location.hash.slice(1); s = {};
     h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) s[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
     var row = L.filter(function (e) { return e.id === h; })[0];
-    if (h === 'all' || h === 'context' || row && !row.classList.contains('w5')) s.all = 1;
+    if (h === 'all' || h === 'context' || h === 'yin-yang' || row && !row.classList.contains('w5')) s.all = 1;
     q.value = s.q || ''; show();
-    var to = h.indexOf('=') > 0 || h === 'all' ? $('#catalogue') : h === 'context' ? $('#context') : row;
+    var to = h.indexOf('=') > 0 || h === 'all' ? $('#catalogue') : h === 'context' || h === 'yin-yang' ? $('#' + h) : row;
     if (go && to) to.scrollIntoView();
   }
   q.addEventListener('focus', load);
