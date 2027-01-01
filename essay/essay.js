@@ -634,6 +634,6 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
 // ---- the pseudocode
 (function () {
   const c = $('#src code'), e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|del|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SLOTS|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
+  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SLOTS|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
 })();
 addEventListener('pagehide', hush);

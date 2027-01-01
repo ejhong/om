@@ -311,7 +311,7 @@ def om(kind, levels, slot, out_loud):
     They must all be one kind out loud, and probably in silence."""
     if not out_loud:
         open_up(face, throat, chest)         # the third eye
-    breathe_in(to=slot)                      # the most air is slot 1, the least is slot 8
+    breathe(to=slot)                         # the most air is slot 1, the least is slot 8
 
     # The way out: build it, one note at a time, on one breath.
     for i, sound in enumerate("AUMN"):
@@ -330,21 +330,31 @@ def om(kind, levels, slot, out_loud):
     pull(bag, breathe_in(through=nose))      # at once: inside out, last note first
     keep(feeling)
 
-# Find yours.
-slots = {}                                   # what your body is holding
-while not intuition.likes(slots):
-    n = intuition.pick(SLOTS)                # 1 to 8 is easiest, with less air each time
-    if n in slots:                           # undo it: probably the way back in reverse
-        breathe_out(slightly)
-        untwist(hand)                        # let the press go, and it opens and fades
-        del slots[n]                         # the others stay
+def undo(n):
+    """Clear slot n: probably the way back in reverse, but small."""
+    breathe(to=n)
+    breathe_out(slightly)
+    untwist(hand)                            # let the press go, and it opens and fades
+
+def find(n):
+    """An OM for slot n, by feel."""
     kind, levels = intuition.pick(KINDS), []
     while len(levels) < DEPTH:               # learn it one level at a time
         levels.append(choose())              # each level makes its own choices
         om(kind, levels, n, out_loud=True)   # write it
         om(kind, levels, n, out_loud=False)  # run it. The pressure you feel is your guide
-    if pressure.stays():                     # all eight, closed right. Otherwise it fades
-        slots[n] = (kind, levels)            # it worked, so the slot holds it
+    if pressure.stays():                     # all eight, closed right
+        return kind, levels
+    return find(n)                           # it faded, so try another
+
+# Find yours. In order is easiest, with a little less air each time.
+slots = {n: find(n) for n in SLOTS}
+
+# Then change any of them, any time. The others stay.
+while meditating:
+    n = intuition.pick(SLOTS)
+    undo(n)
+    slots[n] = find(n)
 </code></pre>
 
 <footer>
@@ -360,7 +370,7 @@ while not intuition.likes(slots):
 <script src="../om_presets.js"></script>
 <script src="../oms.js"></script>
 <script type="module" src="../om_seal.js"></script>
-<script src="essay.js?v=bf92de63"></script>
+<script src="essay.js?v=77a2efca"></script>
 <script src="bag.js?v=f2711092"></script>
 </body>
 </html>
