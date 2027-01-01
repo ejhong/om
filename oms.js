@@ -12,7 +12,7 @@ const OMS = [  // the oms known by name: add one here. VBR out, SLD in reverse (
   { om: 'nndl.0066x8', name: 'nndl', note: 'body' },
   { om: 'smad.0066x8', name: 'smad', note: 'adapt' }
 ];
-const OMD = OMS[3].om;  // the om everything opens with: the biggest type's, meta, with vibrato (Eugene 1-1: "our one to default to everywhere")
+const OMD = OMS[4].om;  // the om everything opens with: the biggest type's, meta, straight (Eugene 1-1: "our one to default to everywhere"; with vibrato until later that day)
 const FOR = {  // what each type is for: an om by one of these names is found
   smad: ['cold', 'heat', 'pain', 'releasing knots'],
   nndl: ['bowel', 'urinary', 'sinuses', 'sex'],
