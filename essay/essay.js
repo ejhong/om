@@ -589,34 +589,50 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
   }
 })();
 
-// ---- the stack: up to eight silent OMs held at once, each a sheet of one kind, one on another. It builds itself when it comes into view; a press takes the top one off and puts another on
+// ---- the eight slots: whole silent OMs held at once, each a sheet of one kind. Slot 1 is higher and to the left, slot 8 lower and to the right, as they're felt.
+// They fill from 1 to 8 as the air (the red dot) goes down. A press clears one on a small breath in, and another OM is built there
 (function () {
-  const f = $('#pile'), cv = $('canvas', f), g = cv.getContext('2d'), HOLD = ['smad6600', 'nndl6600', 'grat6600', 'meta6600', 'meta7711', 'grat7711', 'nndl7711', 'smad7711'], NEXT = ['grat0246', 'nndl3461', 'meta2064', 'smad1357', 'grat6402', 'meta4620', 'nndl0633', 'smad2046'];
-  const S = 232, TILT = .5, GAP = 24, W = 350, H = 384, BASE = H - 14 - S * Math.SQRT2 * TILT / 2, SHEET = {}, pile = []; let raf = 0, t0 = 0, busy = false, nth = 0, made = false;
-  const sheet = w => SHEET[w] ||= (() => {  // one OM, all eight of its levels the same, printed on its own sheet
-    const { seal, DYE, mix } = omSeal, k = 3, q = S + 14, c = Object.assign(document.createElement('canvas'), { width: q * k, height: q * k }), x = c.getContext('2d'), t = w.slice(0, 4), lv = Array.from({ length: 8 }, () => ({ t, c: Array.from(w.slice(4), Number) }));
-    x.scale(k, k); x.fillStyle = mix(DYE.day.paper, DYE.day[t], .07); x.fillRect(0, 0, q, q); x.strokeStyle = mix(DYE.day.paper, DYE.day[t], .55); x.lineWidth = 1.1; x.strokeRect(.55, .55, q - 1.1, q - 1.1); seal(x, q / 2, q / 2, S - 4, lv, { gap: 1.2 }); return c;
-  })();
+  const f = $('#held'), cv = $('canvas', f), g = cv.getContext('2d'), HOLD = ['smad6600', 'nndl6600', 'grat6600', 'meta6600', 'meta7711', 'grat7711', 'nndl7711', 'smad7711'], NEXT = ['smad1357', 'nndl3461', 'meta2064', 'grat0246', 'smad2046', 'nndl0633', 'meta4620', 'grat6402'], TURN = [3, 5, 1, 6, 2, 7, 4, 0];
+  const W = 350, H = 432, Q = 154, S = Q - 9, R = Q * Math.SQRT1_2, TILT = .5, X = k => 32 + R + 14 * k, Y = k => 66 + 42 * k, MARGIN = '#8b8177', SHEET = {}, font = getComputedStyle(f).fontFamily;
+  const slot = Array.from({ length: 8 }, () => ({ w: null, u: 1, out: 0, busy: false })), air = { k: -.35, up: 0 }, jobs = new Set(); let raf = 0, over = -1, nth = 0, tick = 0;
+  // one OM, all eight of its levels the same, printed on its own sheet; u, how much of it is built, from the big one in
+  const print = (w, u) => {
+    const { seal, DYE, mix } = omSeal, z = 3, c = Object.assign(document.createElement('canvas'), { width: Q * z, height: Q * z }), x = c.getContext('2d'), t = w.slice(0, 4), lv = Array.from({ length: 8 }, () => ({ t, c: Array.from(w.slice(4), Number) }));
+    x.scale(z, z); x.fillStyle = mix(DYE.day.paper, DYE.day[t], .07); x.fillRect(0, 0, Q, Q); x.strokeStyle = mix(DYE.day.paper, DYE.day[t], .55); x.lineWidth = 1.1; x.strokeRect(.55, .55, Q - 1.1, Q - 1.1);
+    seal(x, Q / 2, Q / 2, S, lv, { gap: 1.1 }, u < 1 ? (k, d) => ({ open: ss(u * 11, d + k * .25, d + k * .25 + 2) }) : undefined); return c;
+  };
+  const sheet = s => s.u < 1 ? print(s.w, s.u) : SHEET[s.w] ||= print(s.w, 1);
   function draw() {
-    const r = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth, z = w / W; if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(H * z * r); }
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const m = r * z, q = S + 14;
-    pile.forEach((s, i) => {
-      const up = s.up, y = BASE - i * GAP - up * 58, d = Math.SQRT1_2; g.globalAlpha = 1 - up * up;
-      g.setTransform(m * d, m * d * TILT, -m * d, m * d * TILT, m * W / 2, m * y);  // turned an eighth and seen from above, at an angle
-      g.save(); g.shadowColor = `rgba(72,46,20,${.34 - .16 * up})`; g.shadowBlur = m * (7 + 16 * up); g.shadowOffsetY = m * (6 + 34 * up); g.fillStyle = '#fff'; g.fillRect(-q / 2, -q / 2, q, q); g.restore(); g.drawImage(sheet(s.w), -q / 2, -q / 2, q, q);
-    }); g.globalAlpha = 1;
+    const r = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth, m = w / W * r, d = Math.SQRT1_2, q = Q / 2; if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(H * m); }
+    g.setTransform(m, 0, 0, m, 0, 0); g.clearRect(0, 0, W, H); g.font = `15px ${font}`; g.textBaseline = 'middle'; g.fillStyle = MARGIN;
+    const x = k => X(k) - R - 9, at = Math.max(-.35, air.k); g.textAlign = 'left'; g.fillText('more air', 0, Y(0) - 27); g.textAlign = 'right'; g.fillText('less air', x(7) + 5, Y(7) + 27);
+    g.strokeStyle = '#d9cbb9'; g.lineWidth = 1; g.beginPath(); g.moveTo(x(-.35) - 12, Y(-.35)); g.lineTo(x(7.35) - 12, Y(7.35)); g.stroke();
+    slot.forEach((s, k) => { g.textAlign = 'center'; g.fillStyle = k === over || Math.abs(at - k) < .3 ? RED : MARGIN; g.fillText(k + 1, x(k), Y(k)); });
+    g.fillStyle = RED; g.beginPath(); g.arc(x(at) - 12, Y(at) - air.up, 4, 0, 7); g.fill();
+    for (let k = 7; k >= 0; k--) {  // turned an eighth and seen from above, at an angle
+      const s = slot[k]; g.setTransform(m * d, m * d * TILT, -m * d, m * d * TILT, m * X(k), m * Y(k)); g.globalAlpha = 1;
+      g.fillStyle = 'rgba(246,239,228,.72)'; g.fillRect(-q, -q, Q, Q); g.strokeStyle = k === over ? '#a8927a' : '#cdbda8'; g.lineWidth = 1; g.strokeRect(-q + .5, -q + .5, Q - 1, Q - 1);
+      if (!s.w) continue;
+      g.globalAlpha = (1 - s.out) * Math.min(1, s.u * 5); g.setTransform(m * d, m * d * TILT, -m * d, m * d * TILT, m * X(k), m * (Y(k) - 16 * s.out)); g.save(); g.shadowColor = 'rgba(72,46,20,.3)'; g.shadowBlur = m * 9; g.shadowOffsetY = m * 7; g.fillStyle = '#fff'; g.fillRect(-q, -q, Q, Q); g.restore(); g.drawImage(sheet(s), -q, -q, Q, Q);
+    }
+    g.globalAlpha = 1;
   }
-  const go = (s, a, b, ms) => new Promise(ok => { const t0 = performance.now(), step = t => { const u = clamp((t - t0) / ms), e = 1 - (1 - u) ** 3; s.up = mix(a, b, e); draw(); u < 1 ? requestAnimationFrame(step) : ok(); }; calm ? (s.up = b, draw(), ok()) : requestAnimationFrame(step); });
-  const push = (w, ms = 620) => { const s = { w, up: 1 }; pile.push(s); return go(s, 1, 0, ms); }, pop = () => go(pile.at(-1), 0, 1, 420).then(() => { pile.pop(); draw(); });
-  const rest = ms => calm ? 0 : new Promise(r => setTimeout(r, ms));
-  async function build() { if (made) return; made = busy = true; for (const w of HOLD) { await push(w); await rest(90); } busy = false; }
-  $('.pile', f).onclick = async () => { if (busy) return; busy = true; await pop(); await rest(260); await push(NEXT[nth++ % NEXT.length], 760); busy = false; };
-  const ready = () => { new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); build(); } }, { threshold: .55 }).observe(cv); addEventListener('resize', draw); }; globalThis.omSeal ? ready() : document.addEventListener('omseal', ready, { once: true });
+  const frame = now => { for (const j of jobs) { j.t0 ??= now; const u = clamp((now - j.t0) / j.ms); j.fn(u); if (u === 1) { jobs.delete(j); j.ok(); } } draw(); raf = jobs.size ? requestAnimationFrame(frame) : 0; };
+  const run = (ms, fn) => new Promise(ok => { if (calm) { fn(1); draw(); return ok(); } jobs.add({ ms, fn, ok }); raf ||= requestAnimationFrame(frame); }), rest = ms => calm ? 0 : new Promise(r => setTimeout(r, ms));
+  const move = (k, ms) => { const a = air.k, n = ++tick; return run(ms, u => { if (n === tick) air.k = mix(a, k, ss(u, 0, 1)); }); };
+  const build = (k, w, ms) => { const s = slot[k]; s.w = w; s.out = s.u = 0; return run(ms, u => { s.u = u; }); };
+  const clear = k => { const s = slot[k], n = tick; return run(560, u => { s.out = ss(u, .15, 1); if (n === tick) air.up = 6 * Math.sin(Math.PI * u); }).then(() => { s.w = null; }); };
+  async function change(k) { const s = slot[k]; if (s.busy || !s.w) return; s.busy = true; await move(k, 420); await clear(k); await rest(180); await build(k, NEXT[nth++ % NEXT.length], 1100); s.busy = false; }
+  async function fill() { for (let k = 0; k < 8; k++) { move(k, 300); const b = build(k, HOLD[k], 900); await rest(330); if (k === 7) await b; } await rest(1500); if (!nth) change(3); }
+  const hit = e => { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H; return slot.findIndex((_, k) => Math.abs(x - X(k)) / R + Math.abs(y - Y(k)) / (R * TILT) <= 1); };
+  $('.held', f).onclick = e => { const k = e.detail ? hit(e) : TURN[nth % 8]; if (k >= 0) change(k); };
+  cv.onpointermove = e => { const k = e.pointerType === 'mouse' ? hit(e) : -1; if (k !== over) { over = k; cv.style.cursor = k < 0 ? 'default' : ''; if (!raf) draw(); } }; cv.onpointerleave = () => { over = -1; if (!raf) draw(); };
+  const ready = () => { draw(); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); fill(); } }, { threshold: .55 }).observe(cv); addEventListener('resize', draw); document.fonts?.ready.then(draw); }; globalThis.omSeal ? ready() : document.addEventListener('omseal', ready, { once: true });
 })();
 
 // ---- the pseudocode
 (function () {
   const c = $('#src code'), e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|continue|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
+  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|del|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SLOTS|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
 })();
 addEventListener('pagehide', hush);

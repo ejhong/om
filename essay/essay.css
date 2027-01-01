@@ -160,7 +160,7 @@ footer .cr{font-size:16px;color:var(--ink)}
   .m{float:none;width:auto;margin:14px 0 16px}
   .intro{display:flex;flex-direction:column}.intro>p{order:2}.intro>p:first-of-type{order:0}.intro>.m{order:1}
     .wide{margin:18px 0}
-  .stay,.bag,#pile{max-width:440px}
+  .stay,.bag,#held{max-width:440px}
   .wide.paint{margin-inline:-20px}.wide.paint figcaption{padding:0 20px}
   .side{max-width:440px;margin:16px 0 18px;padding-left:15px;border-left:1px solid #d9cbb9}
   .paint .dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}.paint .dot::after{inset:-18px}
@@ -282,5 +282,5 @@ p code{font:400 .8em/1 var(--mono);color:#7a4a78}
 .ways .lb a:hover canvas,.ways .lb a:focus-visible canvas{filter:drop-shadow(0 2px 5px #bc521441)}
 .ways figcaption{text-align:center;margin:1px 0 12px}
 #mixed canvas{display:block;width:100%;height:auto}
-.pile{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.pile canvas{display:block;width:100%;aspect-ratio:350/384}
+.held{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.held canvas{display:block;width:100%;aspect-ratio:350/432}
 .ways figcaption{font-size:15px;color:var(--soft)}
