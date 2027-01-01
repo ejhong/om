@@ -590,7 +590,7 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
 })();
 
 // ---- the eight slots: whole silent OMs held at once, each a sheet of one kind. Slot 1 is higher and to the left, slot 8 lower and to the right, as they're felt.
-// They fill from 1 to 8 as the air (the red dot) goes down. A press clears one on a small breath in, and another OM is built there
+// They fill from 1 to 8 as the air (the red dot) goes down. A press undoes one, on a slight breath out, and after a small breath in another OM is built there
 (function () {
   const f = $('#held'), cv = $('canvas', f), g = cv.getContext('2d'), HOLD = ['smad6600', 'nndl6600', 'grat6600', 'meta6600', 'meta7711', 'grat7711', 'nndl7711', 'smad7711'], NEXT = ['smad1357', 'nndl3461', 'meta2064', 'grat0246', 'smad2046', 'nndl0633', 'meta4620', 'grat6402'], TURN = [3, 5, 1, 6, 2, 7, 4, 0];
   const W = 350, H = 432, Q = 154, S = Q - 9, R = Q * Math.SQRT1_2, TILT = .5, X = k => 32 + R + 14 * k, Y = k => 66 + 42 * k, MARGIN = '#8b8177', SHEET = {}, font = getComputedStyle(f).fontFamily;
@@ -619,10 +619,11 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
   }
   const frame = now => { for (const j of jobs) { j.t0 ??= now; const u = clamp((now - j.t0) / j.ms); j.fn(u); if (u === 1) { jobs.delete(j); j.ok(); } } draw(); raf = jobs.size ? requestAnimationFrame(frame) : 0; };
   const run = (ms, fn) => new Promise(ok => { if (calm) { fn(1); draw(); return ok(); } jobs.add({ ms, fn, ok }); raf ||= requestAnimationFrame(frame); }), rest = ms => calm ? 0 : new Promise(r => setTimeout(r, ms));
-  const move = (k, ms) => { const a = air.k, n = ++tick; return run(ms, u => { if (n === tick) air.k = mix(a, k, ss(u, 0, 1)); }); };
+  const move = (k, ms) => { const a = air.k, n = ++tick; air.up = 0; return run(ms, u => { if (n === tick) air.k = mix(a, k, ss(u, 0, 1)); }); };
   const build = (k, w, ms) => { const s = slot[k]; s.w = w; s.out = s.u = 0; return run(ms, u => { s.u = u; }); };
-  const clear = k => { const s = slot[k], n = tick; return run(560, u => { s.out = ss(u, .15, 1); if (n === tick) air.up = 6 * Math.sin(Math.PI * u); }).then(() => { s.w = null; }); };
-  async function change(k) { const s = slot[k]; if (s.busy || !s.w) return; s.busy = true; await move(k, 420); await clear(k); await rest(180); await build(k, NEXT[nth++ % NEXT.length], 1100); s.busy = false; }
+  const clear = k => { const s = slot[k], n = tick; return run(560, u => { s.out = ss(u, .15, 1); if (n === tick) air.up = -6 * ss(u, 0, .6); }).then(() => { s.w = null; }); };
+  const back = () => { const n = tick, a = air.up; return run(260, u => { if (n === tick) air.up = a * (1 - u); }); };
+  async function change(k) { const s = slot[k]; if (s.busy || !s.w) return; s.busy = true; await move(k, 420); await clear(k); await back(); await build(k, NEXT[nth++ % NEXT.length], 1100); s.busy = false; }
   async function fill() { for (let k = 0; k < 8; k++) { move(k, 300); const b = build(k, HOLD[k], 900); await rest(330); if (k === 7) await b; } await rest(1500); if (!nth) change(3); }
   const hit = e => { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H; return slot.findIndex((_, k) => Math.abs(x - X(k)) / R + Math.abs(y - Y(k)) / (R * TILT) <= 1); };
   $('.held', f).onclick = e => { const k = e.detail ? hit(e) : TURN[nth % 8]; if (k >= 0) change(k); };

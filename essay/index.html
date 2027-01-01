@@ -178,7 +178,7 @@
   <figcaption>Each bead is a note, and each string is one breath out and one breath in. The open beads are silent.</figcaption>
 </figure>
 <a class="film-link" href="../films/#the-architecture-of-om">
-  <img loading="lazy" src="../films/the-architecture-of-om.jpg?v=2" width="160" height="90" alt="">
+  <img loading="lazy" src="../films/the-architecture-of-om.jpg?v=3" width="160" height="90" alt="">
   <span><small>Watch the film · 2 min</small>The Architecture of OM</span>
 </a>
 <p>Plato had a picture like this, for the heavens. At the end of the <i>Republic</i>, eight hollow circles fit one inside the next, and on each one a siren sings a single note. <a href="https://www.gutenberg.org/ebooks/1497">“The eight together form one harmony.”</a></p>
@@ -238,7 +238,7 @@
 <p>What stays can be added to. Once a silent OM is holding, you can build another one beside it. I believe your body can hold up to eight at a time, each one complete, with its own eight levels inside it. Think of them as eight slots. A ninth won’t go in. Everything just feels full, and even part of one doesn’t stick.</p>
 <p>This is where the four kinds come together. An OM is probably always one kind, but each slot can hold any of the four. (What I used to take for one OM of mixed kinds was probably several.) They act together to make one effect, and you can feel it build as each one goes in. Which goes where seems to matter.</p>
 <p>What picks the slot is how much air is in your lungs when you start. It’s a small range around the middle, perhaps an eighth to a quarter of what you can hold. The most air is slot 1, which I feel higher and to the left. Let a little out for slot 2, and so on down to slot 8, lower and to the right. (Yours could be the mirror image.) So it’s easiest to fill them in order. Skipping one, or breathing in to go back up, feels less natural.</p>
-<p>You can also change any of them on the fly. Bring your breath to where a slot is, take one small breath in, like the way back in miniature, and it clears. Then build a different OM there while the others stay. I think it has to work this way, or you couldn’t change states deep in meditation. It’s the same guessing and feeling as before, only now you get to keep what works.</p>
+<p>There has to be an undo, I think, or you couldn’t change states deep in meditation. Bring your breath to a slot and play the way back in reverse, but small: probably a slight breath out, then let the press go. The OM opens again and fades. A small breath in brings you back to build another, and the others stay. So you guess and feel as before, but now you keep what works.</p>
 <p>I think this may be what hypnosis does. A hypnotist will often walk you down a staircase, or through door after door, a little deeper each time. Each step could be the next slot, with a little less air. One popular script has <a href="https://www.hypnoticworld.com/hypnosis-scripts/deepeners/deepener-7-doors">seven doors</a>. I’d add one. (Seven works too, if you build the first OM before the first door.) So imagine eight. Build an OM, close it, breathe out a little, and go through. The eighth door is as deep as it goes.</p>
 
 <h3>Both waves</h3>
@@ -334,9 +334,10 @@ def om(kind, levels, slot, out_loud):
 slots = {}                                   # what your body is holding
 while not intuition.likes(slots):
     n = intuition.pick(SLOTS)                # 1 to 8 is easiest, with less air each time
-    if n in slots:
-        breathe_in(subtly)                   # clears that one. The others stay
-        del slots[n]
+    if n in slots:                           # undo it: probably the way back in reverse
+        breathe_out(slightly)
+        untwist(hand)                        # let the press go, and it opens and fades
+        del slots[n]                         # the others stay
     kind, levels = intuition.pick(KINDS), []
     while len(levels) < DEPTH:               # learn it one level at a time
         levels.append(choose())              # each level makes its own choices
@@ -359,7 +360,7 @@ while not intuition.likes(slots):
 <script src="../om_presets.js"></script>
 <script src="../oms.js"></script>
 <script type="module" src="../om_seal.js"></script>
-<script src="essay.js?v=74a61131"></script>
+<script src="essay.js?v=bf92de63"></script>
 <script src="bag.js?v=f2711092"></script>
 </body>
 </html>
