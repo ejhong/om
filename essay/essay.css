@@ -119,6 +119,7 @@ blockquote{margin:0}
 .stay .c{font-size:14px;font-style:italic;fill:var(--soft)}
 .bag .st{aspect-ratio:350/270}
 .bag .st>*{position:absolute;inset:0;width:100%;height:100%}
+.turn .st{aspect-ratio:1}.turn img,.turn canvas{width:100%;height:100%}
 .bag [role=button]{cursor:pointer}
 .cloth>div{position:relative;aspect-ratio:4;cursor:pointer}
 .cloth canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -160,7 +161,7 @@ footer .cr{font-size:16px;color:var(--ink)}
   .m{float:none;width:auto;margin:14px 0 16px}
   .intro{display:flex;flex-direction:column}.intro>p{order:2}.intro>p:first-of-type{order:0}.intro>.m{order:1}
     .wide{margin:18px 0}
-  .stay,.bag,#held{max-width:440px}
+  .stay,.bag,.turn,#held{max-width:440px}
   .wide.paint{margin-inline:-20px}.wide.paint figcaption{padding:0 20px}
   .side{max-width:440px;margin:16px 0 18px;padding-left:15px;border-left:1px solid #d9cbb9}
   .paint .dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}.paint .dot::after{inset:-18px}
