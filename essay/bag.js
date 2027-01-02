@@ -11,6 +11,7 @@
   // ---- the line, as in the bend: semitones from home at place u, 1 to 4 for A U M N
   const BEND = [-1.4, 0, .4, 0], TAN = [0, 1.12 / 1.8, 0, 0], SX = .4024, SY = .46;
   const bend = u => {
+    if (u < .7) return BEND[0] * (1 - (1 - clamp((u - .64) / .06)) ** 2);  // it starts on home and falls at once; here, where the bag has room for it
     const x = clamp(u - 1, 0, 3), i = Math.min(2, Math.floor(x)), t = x - i;
     return mix(BEND[i], BEND[i + 1], t * t * (3 - 2 * t)) + TAN[i] * t * (1 - t) ** 2 - TAN[i + 1] * t * t * (1 - t);
   };
@@ -53,8 +54,8 @@
     return [a, Math.asin(clamp(y / r, -1, 1))];
   };
   rings(0, 1, 0, 0);
-  const LINE = Array.from({ length: 141 }, (_, i) => { const u = mix(.7, 4.45, i / 140); return [...pin((u - 2.5) * SX, bend(u) * SY), u]; });
-  const MARK = [...'AUMN'].flatMap((c, i) => [[0, 0], [[-.02, .17], [-.13, .13], [0, .15], [.02, .15]][i]].map(([x, y], k) => {
+  const LINE = Array.from({ length: 157 }, (_, i) => { const u = i < 16 ? .64 + .06 * i / 16 : mix(.7, 4.45, (i - 16) / 140); return [...pin((u - 2.5) * SX, bend(u) * SY), u]; });
+  const MARK = [...'AUMN'].flatMap((c, i) => [[0, 0], [[.035, .3], [-.13, .13], [0, .15], [.02, .15]][i]].map(([x, y], k) => {
     const p = pin((i - 1.5) * SX + x, BEND[i] * SY + y), [a, b, d, e] = step(...p), q = a * e - b * d;
     return { u: i + 1, c: k && SIGN[i] + c, p, inv: [e / q, -b / q, -d / q, a / q] };
   }));
@@ -149,7 +150,7 @@ void main(){vec4 o=vec4(0.);vec3 L=normalize(vec3(-.35,.8,.6)),n=vec3(0.);float 
     [[0, .1 + .1 * big], [.55, .04 + .03 * big], [1, 0]].forEach(([a, b]) => gr.addColorStop(a, `rgba(70,52,36,${b})`));
     g.fillStyle = gr; g.fillRect(-px, -px, 2 * px, 2 * px); g.restore();
     g.strokeStyle = g.fillStyle = INK; g.lineWidth = 1.9 * K;
-    for (let i = 0; i < 140 && LINE[i][2] <= drawn; i++) {
+    for (let i = 0; i < 156 && LINE[i][2] <= drawn; i++) {
       const [s, h, u] = LINE[i], [t, k, v] = LINE[i + 1], a = at(s, h), b = at(t, k), q = u > 3.5 ? 1 : ss(a[2], .42, .6), dx = X(b) - X(a), dy = Y(b) - Y(a), l = 1 + .4 / (Math.hypot(dx, dy) || 1);
       if (q < 1) { g.globalAlpha = see(a) * (1 - q); g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(a) + dx * l, Y(a) + dy * l); g.stroke(); }
       run += Math.hypot((v - u) * 40.24, (bend(v) - bend(u)) * 46);

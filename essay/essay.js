@@ -12,22 +12,28 @@ function el(p, n, a = {}, t) {
   return e;
 }
 
-// ---- the bend: semitones from home at place u among the eight sections (1 to 8): level, up through home, over and home again,
-// then the same line turned half around; a monotone cubic through each section's own bend
+// ---- the bend: semitones from home at place u among the eight sections (1 to 8). It starts on home and falls at once, in the first
+// 6% of the A, fastest at the start; then level, up through home, over and home again, a monotone cubic through each section's own
+// bend; then the same line turned half around, so the last A falls back onto home
 const BEND = [-1.4, 0, .4, 0, 0, -.4, 0, 1.4], RISE = BEND.slice(1).map((v, i) => v - BEND[i]);
 const TAN = BEND.map((_, i) => i && i < 7 && RISE[i - 1] * RISE[i] > 0 ? 2 * RISE[i - 1] * RISE[i] / (RISE[i - 1] + RISE[i]) : 0);
+const FALL = OM.fall ?? .06;
 const bend = u => {
+  if (u < .5 + FALL) return BEND[0] * (1 - (1 - clamp((u - .5) / FALL)) ** 2);
+  if (u > 8.5 - FALL) return BEND[7] * (1 - clamp((u - 8.5 + FALL) / FALL) ** 2);
   const x = clamp(u - 1, 0, 7), i = Math.min(6, Math.floor(x)), t = x - i;
   return mix(BEND[i], BEND[i + 1], t * t * (3 - 2 * t)) + TAN[i] * t * (1 - t) ** 2 - TAN[i + 1] * t * t * (1 - t);
 };
-const line = (X, Y, a, b, n = 120) => Array.from({ length: n + 1 }, (_, i) => { const u = mix(a, b, i / n); return `${i ? 'L' : 'M'}${X(u).toFixed(1)} ${Y(bend(u)).toFixed(2)}`; }).join('');
+// places from a to b to draw it by, close together in the two falls
+const along = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n)).concat(...Array.from({ length: 17 }, (_, i) => [.5 + FALL * i / 16, 8.5 - FALL * i / 16]).map(p => p.filter(u => u > a && u < b))).sort((p, q) => p - q);
+const line = (X, Y, a, b, n = 120) => along(a, b, n).map((u, i) => `${i ? 'L' : 'M'}${X(u).toFixed(2)} ${Y(bend(u)).toFixed(2)}`).join('');
 const SEC = 'AUMNNMUA', VOX = 3,  // the first three sections are heard
   KIND = [['Adapt', 'smad'], ['Mind', 'grat'], ['Body', 'nndl'], ['Soul', 'meta']];
 // each note's style on the way out, and the OM to open with, its kind and its four notes: the model's own (om_presets.js, oms.js)
 const STY = OUT.map(s => ({ tlk: 'talk', ydl: 'yodel', rap: 'rap', sng: 'sing' })[s.voices[0]]), DEF = omRead(OMD)[0], ONE = KIND.findIndex(q => q[1] === DEF.t), BASE = DEF.c;
 // the eight notes' signs, the model's own: + is a note as it is, − the same note turned over
 const SIGN = OM.steps.map(s => s.label[0] === '-' ? '−' : '+'), PLUS = SIGN.map(c => c === '+');
-const WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
+const PATH = ['straight home', 'up the scale', 'up the key', 'up both'];
 const COL = ['#2f6787', '#55784f', '#c08a2a', '#7a4a78'], INK = '#2a2622', RED = '#c0321c', LINE = '#ddd4c6';
 
 // note k's letter in the middle of its place, its sign at its left
@@ -145,7 +151,7 @@ async function sing({ kind = 0, plan = [0, 1, 0, 1], depth = 1, T = 8.6, on = ()
     strand(t, bs.get(r.kind)[r.v], a, b, rate, x => {
       const q = cur(x), s = Math.max(0, x - at(q));
       let g = 10 ** ((DB[r.v] + fi - 6 + 1.2 * wob(x) + (STY[q.st] === 'rap' ? 3.2 * Math.exp(-s / .08) * ss(s, 0, .015) : 0) - (STY[q.st] === 'talk' ? 2 * clamp(s / (q.w * D)) : 0)) / 20);
-      g *= p ? bl(p, ss(x, a, a + xa)) : ss(x, 0, .16);
+      g *= p ? bl(p, ss(x, a, a + xa)) : ss(x, 0, .015);  // at once, so that the moment on home is heard
       return g * (n ? bl(n, ss(b - x, 0, xb)) : ss(b - x, 0, .42));
     }, pos(a));
   });
@@ -207,7 +213,7 @@ if (location.hash.length > 1 && performance.getEntriesByType('navigation')[0]?.t
   // at rest the line is the bend alone; the voice leaves it rippled, by its vibrato, made small enough to draw
   const T = 11, SUNG = notes(ONE, BASE, 8).filter(n => n.n <= VOX);
   const sung = u => { const q = u < 3.5 && SUNG.findLast(n => n.u <= u), s = T / 8; return bend(u) + (q && q.vib ? .035 * clamp(W / 1100, .5, 1) * shake((u - .5) * s, (q.u - .5) * s, q.w * s) : 0); };
-  const voice = (a, b, n = Math.ceil((b - a) * 130)) => Array.from({ length: n + 1 }, (_, i) => { const u = mix(a, b, i / n); return `${i ? 'L' : 'M'}${x(u).toFixed(1)} ${y(sung(u)).toFixed(2)}`; }).join('');
+  const voice = (a, b) => along(a, b, Math.ceil((b - a) * 130)).map((u, i) => `${i ? 'L' : 'M'}${x(u).toFixed(2)} ${y(sung(u)).toFixed(2)}`).join('');
   let W, Q, K, guide, lead, path, sun, ls, U = null;
   let playing = false, visible = true, quiet = false, ran = false, seq = 0, place = 3;
   let seen = true, last = 0;
@@ -399,7 +405,7 @@ void main(){
       if (turn !== seq) return;
       await sing({ kind:ONE, plan:BASE, depth:8, T, on:u => {
         if (turn !== seq) return;
-        place = clamp(u,.5,8.45);
+        place = clamp(u,.5,8.5);
         if (u >= 3.5 && !quiet) {
           quiet = true; render(); info.textContent = 'The voice has ended. The sun continues in silence.';
         }
@@ -415,7 +421,7 @@ void main(){
 
 // ---- the red points in the paintings: the four voices, each with all eight levels
 $$('.paint .dot[data-k]').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, plan: BASE, depth: 8, T: 11, done: off })));
-// The sun over the jetty goes through one whole OM without a sound: up from under the water, over, down, and home to where it was painted.
+// The sun over the jetty goes through one whole OM without a sound: it drops under the water, comes up, over and down, climbs, and drops onto the water's edge, which is home; then it rises to where it was painted.
 (function () {
   const f = $('#mist'), s = $('.sun', f), g = $('.glint', f), im = $('img', f), y0 = +f.dataset.y, g0 = +f.dataset.g, w = +f.dataset.w, k = (w - y0) / 1.4, T = 11000;
   let run = 0;
@@ -430,7 +436,7 @@ $$('.paint .dot[data-k]').forEach(b => press(b, 0, off => sing({ kind: +b.datase
     (function step(t) {
       if (run !== me) return;
       const x = t - me;
-      if (x < 900) set(1.4 - .5 * ss(x, 0, 900), 1 - ss(x, 0, 800)); else if (x < 900 + T) set(bend(.5 + (x - 900) / T * 8)); else { run = 0; set(1.4); s.setAttribute('aria-label', 'Follow a silent OM'); return; }
+      if (x < 900) set(1.4 - .5 * ss(x, 0, 900), 1 - ss(x, 0, 800)); else if (x < 900 + T) set(bend(.5 + (x - 900) / T * 8)); else if (x < 3700 + T) set(1.4 * ss(x, 1300 + T, 3700 + T)); else { run = 0; set(1.4); s.setAttribute('aria-label', 'Follow a silent OM'); return; }
       requestAnimationFrame(step);
     })(me);
   };
@@ -448,7 +454,7 @@ $('#again').onclick = () => {
 // ---- four kinds
 $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, plan: [0, 1, 0, 1], T: 7.6, done: off })));
 
-// ---- four ways home, on one set of lines, lightest to heaviest. The ink is the key, the floor under the voice: it comes up with a climb of the key, and stays down there under the scale
+// ---- four paths home, on one set of lines, lightest to heaviest. The ink is the key, the floor under the voice: it comes up with a climb of the key, and stays down there under the scale
 (function () {
   const f = $('#ways .st'), s = $('svg', f), hy = 24, oc = 70, y = v => hy - v * oc / 12, name = ['straight there', 'up the scale', 'up the key', 'up both'];
   // ink wash: the grain of the paper, and an edge that isn't quite straight
@@ -493,7 +499,7 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
       el(s, 'path', { d, fill: 'none', stroke: INK, 'stroke-width': 1.1, 'stroke-linecap': 'round' });
     }
     const p = el(s, 'circle', { r: 6.5, fill: '#e59a35', stroke: '#fff6e2', 'stroke-width': 1.5, opacity: 0 });
-    press(dot(f, `${b / 5.7}%`, `${hy / 1.76}%`, `Hear the way home: ${nm}`), 0, off => walk(w, (t, ts) => {
+    press(dot(f, `${b / 5.7}%`, `${hy / 1.76}%`, `Hear the path home: ${nm}`), 0, off => walk(w, (t, ts) => {
       const i = Math.max(0, ts.findLastIndex(v => v <= t)), q = clamp((t - ts[i]) / Math.min(.09, st[i][1])), j = Math.max(0, i - 1);
       p.setAttribute('opacity', i === n - 1 && q === 1 ? 0 : 1); p.setAttribute('cx', mix(x(j), x(i), i ? q : 1)); p.setAttribute('cy', mix(y(st[j][0]), y(st[i][0]), i ? q : 1));
     }, () => { off(); p.setAttribute('opacity', 0); }));
@@ -580,7 +586,7 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
   press(q, 0, off => sing({ kind: ONE, plan: BASE, T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); ls.forEach((g, k) => g.style.opacity = Math.floor(u - .5) === k ? 1 : .45); }, done: () => { off(); p.setAttribute('opacity', 0); ls.forEach(g => g.style.opacity = 1); } }));
 })();
 
-// ---- the square: the four ways home at its corners, home in the middle, and one OM down its sides. Every note stands across home from itself, turned over
+// ---- the square: the four paths home at its corners, home in the middle, and one OM down its sides. Every note stands across home from itself, turned over
 (function () {
   const f = $('#square .st'), s = $('svg', f), q = dot(f, '0', '0', 'Hear one OM come home from the corners of the square'), W8 = '#fffdf7', SOFT = '#685b4c';
   const by = ['sing', 'rap', 'yodel', 'talk'], coin = [.94, 1.113, 1, 1.273];  // a dime, a nickel, a penny, a quarter
@@ -623,7 +629,7 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
 })();
 
 // ---- the cloth of 4,096
-// a tile for one style's choice: the corner it turns on is its way home, the corners of the square, clockwise from the top left straight, key, scale, both; solid is straight, waves are vibrato
+// a tile for one style's choice: the corner it turns on is its path home, the corners of the square, clockwise from the top left straight, key, scale, both; solid is straight, waves are vibrato
 function tile(g, x, y, s, c, ink) {
   const w = [0, 2, 1, 3][c >> 1], vx = x + (w === 1 || w === 2 ? s : 0), vy = y + (w > 1 ? s : 0), a = [0, Math.PI / 2, Math.PI, -Math.PI / 2][w];
   if (c & 1) for (const r of [.96, .66, .36]) { g.beginPath(); g.arc(vx, vy, s * r - s * .07, a, a + Math.PI / 2); g.lineWidth = s * .13; g.strokeStyle = ink; g.stroke(); }
@@ -658,7 +664,7 @@ const quad = (g, x, y, s, p, ink) => p.forEach((c, i) => tile(g, x + (i & 1) * s
   mk.addEventListener('pointerleave', () => { over = null; mark(); });
   mk.addEventListener('click', e => {
     on = hit(e); over = null; mark();
-    cap.textContent = `OM ${(on.reduce((a, c) => a * 8 + c, 0) + 1).toLocaleString('en-US')} of 4,096: ${STY.map((s, i) => `${s} it ${WAY[on[i] >> 1]}${on[i] & 1 ? ' with vibrato' : ''}`).join(', ')}. Then come back the opposite way. `;
+    cap.textContent = `OM ${(on.reduce((a, c) => a * 8 + c, 0) + 1).toLocaleString('en-US')} of 4,096: ${STY.map((s, i) => `${s} it ${PATH[on[i] >> 1]}${on[i] & 1 ? ' with vibrato' : ''}`).join(', ')}. Then come back the opposite way. `;
     cap.append(Object.assign(document.createElement('a'), { href: `../player.html#${DEF.t}.${on.join('')}`, textContent: 'Open it in the player.' }));
     sing({ kind: ONE, plan: on, T: 8.2, done: () => { on = null; mark(); } });
   });
@@ -677,7 +683,7 @@ $$('#strings canvas').forEach(cv => {
     g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
     g.strokeStyle = RED; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, hy); g.lineTo(W, hy); g.stroke();
     g.strokeStyle = '#6b5a45'; g.lineWidth = 1.1; g.beginPath();
-    for (let v = .5; v <= 8.5; v += .03) g.lineTo(X(v), Y(bend(v)));
+    for (const v of along(.5, 8.5, 268)) g.lineTo(X(v), Y(bend(v)));
     g.stroke();
     for (const n of ns) {
       const m = n.u + n.w / 2, x = X(m), y = Y(bend(m)), q = Math.min(R * 1.8 ** -n.k, n.w * sw * .49), c = '#a93620';
@@ -756,6 +762,6 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
 // ---- the pseudocode
 (function () {
   const c = $('#src code'), e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|not|True|False)\b|\b(NOTES|PATHS|BASICS|KINDS|STYLES|WAYS|TONES|DEPTH|SLOTS|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
+  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|not|True|False)\b|\b(NOTES|ROUTE|BASICS|KINDS|STYLES|PATHS|TONES|DEPTH|SLOTS|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
 })();
 addEventListener('pagehide', hush);
