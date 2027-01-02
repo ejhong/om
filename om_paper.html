@@ -641,17 +641,21 @@ def yinyng(a, b, c, d):              # four, lightest to heaviest:
     out = [+a, *turn([+b, +c]), +d]  # the middle two turned over,
     return out + turn(out)           # then the whole way out
 
-# the ways home round a square, lightest to heaviest, a quarter
-# turn apart (Figure 3); turned over, a way is the corner across,
-# -SCALE is STRAIGHT and -KEY is BOTH, and the tone turns too
-STRAIGHT, KEY, SCALE, BOTH = 1, 1j, -1, -1j
+# a note is made in a way home and a tone: the ways round a square,
+# lightest to heaviest, a quarter turn apart (Figure 3), the tones
+# vibrato and straight. Turned over, a note takes the corner across
+# and the other tone, so minus turns both: -up_the_scale is
+# straight_home, -up_the_key is up_both, and -vibrato is straight
+straight_home, up_the_key, up_the_scale, up_both = 1, 1j, -1, -1j
+vibrato, straight = +1, -1
 
 # the OM: +A -U -M +N, then -N +M +U -A
 STYLES = yinyng(singing, yodelling, rapping, talking)
 # each style&#39;s own way, light with light, and turned with it: a
 # basic OM goes out straight home, straight home, up both, up both
-WAYS = yinyng(STRAIGHT, KEY, SCALE, BOTH)
-# the eight basic OMs, in order: + with vibrato, - straight
+WAYS = yinyng(straight_home, up_the_key, up_the_scale, up_both)
+# the eight basic OMs, in order, each with its tone on the way out,
+# + vibrato and - straight, and the other tone on the way back
 BASICS = yinyng(smad, nndl, grat, meta)
 </code></pre>
 <pre><code class="language-python">def om(type, levels, silent=False):
