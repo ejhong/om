@@ -1,6 +1,7 @@
 // The OM page's om, written by gen_om_presets.py from bmm.py, which copies the notes' SIDDHI: don't edit by hand
 const OM = {
  "tune": 2,
+ "fall": 0.06,
  "voices": ["sng", "ydl", "rap", "tlk"],
  "types": {
   "smad": ["nrm", "fls"],
@@ -19,6 +20,7 @@ const OM = {
    "label": "+A",
    "sound": "A",
    "trj": -0.7,
+   "from": 0.0,
    "breath": "e",
    "voices": ["sng"],
    "turn": {"ub.sld": "ub.sld", "ub.vbr": "ub.vbr", "db.sld": "db.sld", "db.vbr": "db.vbr", "df.sld": "df.sld", "df.vbr": "df.vbr", "uf.sld": "uf.sld", "uf.vbr": "uf.vbr"}
@@ -75,6 +77,7 @@ const OM = {
    "label": "-A",
    "sound": "A",
    "trj": 0.7,
+   "to": 0.0,
    "breath": "",
    "voices": ["sng"],
    "turn": {"ub.sld": "df.vbr", "ub.vbr": "df.sld", "db.sld": "uf.vbr", "db.vbr": "uf.sld", "df.sld": "ub.vbr", "df.vbr": "ub.sld", "uf.sld": "db.vbr", "uf.vbr": "db.sld"}

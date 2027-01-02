@@ -120,6 +120,8 @@ function makeNote(n, trj, group, qdr = null) {
     midi: n.midi, noteName: n.note.replace(/-?\d+$/, o => +o + SING / 12), trj, group, section: group.match(/[AUMN]/)?.[0] ?? 'A',
     breath, silent: breath !== 'e',  // e the breath out, sung; i in, the way back, silent; '' stifled, +N and -A
     back: k >= OM.steps.length / 2,  // the way back, nothing built (Eugene 12-29)
+    ...(OM.steps[k]?.from != null && { from: OM.steps[k].from }), ...(OM.steps[k]?.to != null && { to: OM.steps[k].to }),  // its
+    // fall: the om's line from home at once to trj as it starts, and from trj at once onto home as it ends (Eugene 1-2)
     frequency, startFrequency: frequency, endFrequency: frequency
   };
 }
@@ -154,7 +156,9 @@ function weave(g, key, playing) {
 
 // The om's bend as one smooth line: a monotone cubic (pchip) through each step's trj at the step's middle note,
 // flat where steps repeat a trj and before the first middle and after the last; p is a place among the notes, 0 to n - 1.
-// Notes with their own len lie along it by their time: a step's notes, however many, on its one place in the tune
+// Notes with their own len lie along it by their time: a step's notes, however many, on its one place in the tune.
+// A first step with a fall starts the line on its from and drops at once, fastest first, onto its trj in OM.fall of its time;
+// a last step with one leaves its trj as late, onto its to, the same turned half around (Eugene 1-2: "it starts descent immediately")
 function bendLine(notes) {
   const ks = [], own = notes[0]?.len != null, at = own ? notes.reduce((c, x) => [...c, c[c.length - 1] + x.len], [0]) : null;
   const pl = p => {  // place p by time, still 0 to n - 1
@@ -166,12 +170,17 @@ function bendLine(notes) {
     if (k && k.group === n.group) k.n++;
     else ks.push({ group: n.group, p: i, n: 1, t: n.trj });
   });
-  const xs = ks.map(k => own ? (pl(k.p - 0.5) + pl(k.p + k.n - 0.5 - 1e-9)) / 2 : k.p + (k.n - 1) / 2), ys = ks.map(k => k.t), e = xs.length - 1;
+  const sp = ks.map(k => own ? [pl(k.p - 0.5), pl(k.p + k.n - 0.5 - 1e-9)] : [k.p - 0.5, k.p + k.n - 0.5]);  // each step's span
+  const xs = sp.map(([a, b]) => (a + b) / 2), ys = ks.map(k => k.t), e = xs.length - 1;
+  const f0 = ks.length && notes[ks[0].p].from, fe = ks.length && notes[ks[e].p].to, fl = OM.fall || 0;
+  const d0 = fl * (sp[0]?.[1] - sp[0]?.[0]), de = fl * (sp[e]?.[1] - sp[e]?.[0]);
   const h = xs.slice(1).map((x, k) => x - xs[k]), d = h.map((w, k) => (ys[k + 1] - ys[k]) / w);
   const m = xs.map((_, k) => k == 0 || k == e || d[k - 1] * d[k] <= 0 ? 0 :
     3 * (h[k - 1] + h[k]) / ((2 * h[k] + h[k - 1]) / d[k - 1] + (h[k] + 2 * h[k - 1]) / d[k]));
   return p => {
     if (own) p = pl(p);
+    if (f0 != null && d0 > 0 && p < sp[0][0] + d0) return f0 + (ys[0] - f0) * (1 - (1 - Math.max(0, (p - sp[0][0]) / d0)) ** 2);
+    if (fe != null && de > 0 && p > sp[e][1] - de) return ys[e] + (fe - ys[e]) * Math.min(1, (p - sp[e][1] + de) / de) ** 2;
     if (p <= xs[0]) return ys[0];
     if (p >= xs[e]) return ys[e];
     let k = 0;
@@ -249,7 +258,7 @@ const VOICE = {
   vbr: { hz: 5.8, cents: 45, db: 1.5 },  // vibrato: rate, depth each way, and the swell with it
   vowelDb: { A: 0, U: -2, M: -5 },        // the om's arc
   xfade: 0.08,                            // seconds from vowel to vowel
-  edges: [0.06, 0.25],                    // the om's onset and release
+  edges: [0.015, 0.25],                   // the om's onset and release: quick, so the A's instant on home is heard (Eugene 1-2; 0.06 until then)
   room: { sec: 2.2, wet: 0.2 },           // a small room: its fall to -60 dB, and how much of it
   style: {                                // each voice on the clean note: a flick up at its start (cents, s), an
     sng: {},                              // accent (dB, s), a droop (cents) and a sag (dB) over the note
