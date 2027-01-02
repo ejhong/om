@@ -186,6 +186,18 @@ const dot = (p, x, y, label) => { const b = document.createElement('button'); b.
   addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); go();
 })();
 
+// a link to a place in the essay: the first jump is measured in the stand-in font, so once the page's own is in, go there again, unless the reader has moved
+if (location.hash.length > 1 && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  const html = document.documentElement, e = document.getElementById(location.hash.slice(1));
+  let own = !e;
+  const go = () => { if (!own) e.scrollIntoView(); };
+  html.style.scrollBehavior = 'auto'; go();
+  for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, () => own = true, { once: true, passive: true });
+  document.fonts.addEventListener('loadingdone', go);
+  const end = () => document.fonts.ready.then(() => { go(); setTimeout(() => { go(); own = true; html.style.scrollBehavior = ''; }, 700); });
+  if (document.readyState === 'complete') end(); else addEventListener('load', end);
+}
+
 // ---- Dawn. The sun and its reflection share the original eight-section bend.
 (function () {
   const hero = $('#dawn'), cv = $('canvas', hero), arc = $('.od-arc', hero);

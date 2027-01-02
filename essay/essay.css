@@ -109,7 +109,7 @@ blockquote{margin:0}
 .kinds tbody th{white-space:nowrap}
 .kinds td:last-child{padding-right:0;width:35%}
 .ways{margin:14px 0 14px}
-#pattern{scroll-margin-top:96px}.yy{margin:18px 0 18px;font-size:15px;line-height:1.42;color:var(--soft)}.yy figcaption{max-width:31em;margin:10px auto 0;text-align:center}
+#pattern{scroll-margin-top:96px}#yinyang,#cloth{scroll-margin-top:24px}.yy{margin:18px 0 18px;font-size:15px;line-height:1.42;color:var(--soft)}.yy figcaption{max-width:31em;margin:10px auto 0;text-align:center}
 .coins svg{display:block;width:100%;max-width:350px}.coins text{font-family:var(--serif);text-anchor:middle;fill:var(--text)}.coins .t{font-size:15px;font-style:italic;text-anchor:start;fill:var(--soft)}
 .ways .ln{position:absolute;left:0;font-size:14.2px;line-height:1;font-style:italic;color:var(--soft);transform:translateY(-125%);white-space:nowrap}
 .ways .ln.h{color:var(--rub)}
