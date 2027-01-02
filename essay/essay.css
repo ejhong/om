@@ -129,7 +129,9 @@ blockquote{margin:0}
 .strings p span{display:block;font-size:14.2px;color:var(--soft);margin-top:2px}
 .strings canvas{width:100%;height:78px}
 .strings figcaption{margin-top:10px}
-.eight>div{display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
+.eight>div{display:grid;grid-template-columns:1fr 1fr;gap:18px 32px}
+.eight>div>div{display:grid;grid-template-columns:repeat(4,1fr);gap:7px 14px}
+.eight p{grid-column:1/-1;font-size:16px;line-height:1.2;font-style:italic;color:var(--ink);border-bottom:1px solid #d9cbb9;padding-bottom:5px;margin-bottom:2px}
 .eight>div a{text-decoration:none;font-size:17px;line-height:1.2;color:var(--ink)}
 .eight img{width:100%;margin-bottom:6px}
 .eight>div a i{display:block;font-size:14.2px;color:var(--soft)}
@@ -179,13 +181,14 @@ footer .cr{font-size:16px;color:var(--ink)}
   .voices>div{gap:18px}
   .cloth>div{aspect-ratio:1}
   .strings>div{grid-template-columns:1fr;gap:2px;margin-top:8px}
-  .eight>div{grid-template-columns:repeat(4,1fr);gap:18px 12px}
+  .eight>div{grid-template-columns:1fr}.eight>div>div{gap:7px 12px}
   .strings p span{display:inline;margin-left:8px}
   .strings canvas{height:66px}
   .plain{aspect-ratio:1.7}
   ol{margin-inline:0;padding-left:38px}
 }
 @media (max-width:560px){
+  .eight i span{display:block}
   .voices>div{flex-wrap:wrap}.voices a:has(img){flex-basis:calc(var(--a)*40%)}
   .by span{display:block;margin-left:0}
   .kinds,.kinds tbody{display:block}.kinds thead{display:none}

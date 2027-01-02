@@ -22,7 +22,7 @@ const bend = u => {
 };
 const line = (X, Y, a, b, n = 120) => Array.from({ length: n + 1 }, (_, i) => { const u = mix(a, b, i / n); return `${i ? 'L' : 'M'}${X(u).toFixed(1)} ${Y(bend(u)).toFixed(2)}`; }).join('');
 const SEC = 'AUMNNMUA', VOX = 3,  // the first three sections are heard
-  KIND = [['Adapt', 'smad'], ['Body', 'nndl'], ['Mind', 'grat'], ['Soul', 'meta']];
+  KIND = [['Adapt', 'smad'], ['Mind', 'grat'], ['Body', 'nndl'], ['Soul', 'meta']];
 // each note's style on the way out, and the OM to open with, its kind and its four notes: the model's own (om_presets.js, oms.js)
 const STY = OUT.map(s => ({ tlk: 'talk', ydl: 'yodel', rap: 'rap', sng: 'sing' })[s.voices[0]]), DEF = omRead(OMD)[0], ONE = KIND.findIndex(q => q[1] === DEF.t), BASE = DEF.c;
 const WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
