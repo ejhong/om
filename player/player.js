@@ -25,7 +25,7 @@ function spell(par,lv,ink){
     par.append('.',document.createElement('wbr'))
     for(let k=0;k<4;k++){
       const g=plain(par,r.w[k])
-      g.style.setProperty('--op-type',voxInk(ink[t],VOX(k).v,ink===DYE.night))
+      g.style.setProperty('--op-type',ink===DYE.night?voxInk(ink[t],VOX(k).v,true):ink[t])  // on paper the type's own ink, the palest shades too faint there
       Object.assign(g.dataset,{k,from:r.d,to:r.d+r.n})
     }
     if(r.n>1)par.append('x'+r.n)
@@ -471,7 +471,7 @@ function refresh(){
   iso('edit').hidden=!editor()
   const labels=editor()?['+A','−U','−M','+N','return']:['A','U','M','N','breathe in']
   all('.op-score-leg>span').forEach((el,j)=>{el.textContent=labels[j];if(j<4)voxColor(el,j)})
-  noteButtons.forEach((b,i)=>voxColor(b.firstChild,i))
+  noteButtons.forEach((b,i)=>voxColor(b.firstChild,i,false))  // on the paper's side whatever the seal's
   if(!editor())one('.op-score-leg>span:last-child').prepend(Object.assign(document.createElement('span'),{className:'op-turn',textContent:'turn inside out, '}))
   one('#op-full').hidden=!(editor()&&expanded)
   iso('time').value=duration
@@ -524,10 +524,11 @@ function glyph(cv,t,c,k){
   if(w<1)return
   petal(g,[w/2,h-w/2],[0,h],[w,h],c,t,{night:false,gap:0,...(k==null?{}:VOX(k))})
 }
-// A note's letter in its voice's shade, open if it's held back
-function voxColor(el,k){
-  const vx=VOX(k),c=voxInk(inks()[levels[0].t],vx.v,dark())
-  el.style.color=vx.hush?'transparent':c;el.style.webkitTextStroke=vx.hush?'.75px '+c:''
+// A note's letter in its voice's shade, open if it's held back; on paper edged in the darkest shade, so the palest still reads
+function voxColor(el,k,night=dark()){
+  const vx=VOX(k),ink=DYE[night?'night':'day'][levels[0].t],c=voxInk(ink,vx.v,night)
+  el.style.color=vx.hush?'transparent':c
+  el.style.webkitTextStroke=vx.hush?'.75px '+c:night?'':'.6px '+voxInk(ink,3,false)
 }
 const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 function texture(){
