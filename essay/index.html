@@ -140,6 +140,10 @@
   <div class="st"><svg role="img" aria-label="A yin-yang symbol with a line running through both of its dots. Along the line stand the eight notes of an OM: plus A sing, minus U rap, minus M yodel, plus N talk, then minus N, plus M, plus U, minus A. The pluses stand on white and the minuses on black. Breath out is written in the white half, breath in in the black half."></svg></div>
   <figcaption>White is a note as it is, and black is a note turned over. The open circles make no sound. Press the red dot to hear it.</figcaption>
 </figure>
+<a class="film-link" href="../films/#yin-and-yang">
+  <img loading="lazy" src="../films/yin-and-yang.jpg" width="160" height="90" alt="">
+  <span><small>Watch the film · 1 min 2 s</small>Yin and Yang</span>
+</a>
 <p>The order isn’t fixed, though. I believe singing first is optimal, and it’s the order to work toward, but the one that works best for you may be different. Starting with talking worked for me, for example, and then I realized I was on D. My home is C, and on C it works best to start with singing. So if another order works, you may not be on your home note. Some people’s OM may also be more complex, with several notes in each section that mix the four styles in other patterns. (That isn’t the same as putting smaller OMs inside, which comes later.) The right one is the one that works best for your body.</p>
 
 <h3>The bend</h3>
@@ -328,15 +332,15 @@
 
 <h2 id="code">The whole thing, in pseudocode</h2>
 <pre class="wide" id="src" tabindex="0"><code># The order to work toward. Yours may be different.
-def turn(row):                               # turned over like a page: last one first,
-    return [-x for x in reversed(row)]       # and each one showing its other side
+def turn(row):                               # like a page: last one first,
+    return [-x for x in reversed(row)]       # and every one turned over
 
 def yinyng(a, b, c, d):                      # four things, lightest to heaviest
     out = [+a, *turn([+b, +c]), +d]          # the middle two turned over
     return out + turn(out)                   # and then the whole row
 
-NOTES  = yinyng(sing, yodel, rap, talk)      # +A -U -M +N, then -N +M +U -A
-BASICS = yinyng(Adapt, Body, Mind, Soul)     # plus is vibrato, minus is straight
+NOTES  = yinyng(sing, yodel, rap, talk)      # +A -U -M +N -N +M +U -A
+BASICS = yinyng(Adapt, Body, Mind, Soul)     # + is vibrato, - is straight
 
 KINDS  = {"Adapt": (falsetto, plain),    "Mind": (modal, plain),
           "Body":  (falsetto, operatic), "Soul": (modal, operatic)}
