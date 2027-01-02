@@ -598,14 +598,14 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
 // ---- the eight slots: whole silent OMs held at once, each a sheet of one kind. Slot 1 is higher and to the right, slot 8 lower and to the left, as they're felt.
 // They fill from 1 to 8 as the air (the red dot) goes down. A press undoes one, on a slight breath out, and after a small breath in another OM is built there
 (function () {
-  const f = $('#held'), cv = $('canvas', f), g = cv.getContext('2d'), HOLD = OMS.slice(0, 8).map(o => o.om.replace('.', '').slice(0, 8)), NEXT = ['smad1357', 'nndl3461', 'meta2064', 'grat0246', 'smad2046', 'nndl0633', 'meta4620', 'grat6402'], TURN = [3, 5, 1, 6, 2, 7, 4, 0];
+  const f = $('#held'), cv = $('canvas', f), g = cv.getContext('2d'), HOLD = OMS.slice(0, 8).map(o => o.om.replace('.', '').slice(0, 8)), NEXT = ['smad1357', 'smad2046', 'meta2064', 'nndl3461', 'grat0246', 'meta4620', 'nndl0633', 'grat6402'], TURN = [3, 5, 1, 6, 2, 7, 4, 0];
   const W = 350, H = 432, Q = 154, S = Q - 9, R = Q * Math.SQRT1_2, TILT = .5, X = k => W - 32 - R - 14 * k, Y = k => 66 + 42 * k, MARGIN = '#8b8177', SHEET = {}, font = getComputedStyle(f).fontFamily;
   const slot = Array.from({ length: 8 }, () => ({ w: null, u: 1, out: 0, busy: false })), air = { k: -.35, up: 0 }, jobs = new Set(); let raf = 0, over = -1, nth = 0, tick = 0;
-  // one OM, all eight of its levels the same, printed on its own sheet; u, how much of it is built, from the big one in
+  // one OM, all eight of its levels the same, printed on its own sheet, a shade a letter as in the player; u, how much of it is built, from the big one in
   const print = (w, u) => {
-    const { seal, DYE, mix } = omSeal, z = 3, c = Object.assign(document.createElement('canvas'), { width: Q * z, height: Q * z }), x = c.getContext('2d'), t = w.slice(0, 4), lv = Array.from({ length: 8 }, () => ({ t, c: Array.from(w.slice(4), Number) }));
+    const { seal, DYE, mix, VOX } = omSeal, z = 3, c = Object.assign(document.createElement('canvas'), { width: Q * z, height: Q * z }), x = c.getContext('2d'), t = w.slice(0, 4), lv = Array.from({ length: 8 }, () => ({ t, c: Array.from(w.slice(4), Number) }));
     x.scale(z, z); x.fillStyle = mix(DYE.day.paper, DYE.day[t], .07); x.fillRect(0, 0, Q, Q); x.strokeStyle = mix(DYE.day.paper, DYE.day[t], .55); x.lineWidth = 1.1; x.strokeRect(.55, .55, Q - 1.1, Q - 1.1);
-    seal(x, Q / 2, Q / 2, S, lv, { gap: 1.1 }, u < 1 ? (k, d) => ({ open: ss(u * 11, d + k * .25, d + k * .25 + 2) }) : undefined); return c;
+    seal(x, Q / 2, Q / 2, S, lv, { gap: 1.1 }, (k, d) => ({ ...VOX(k), ...u < 1 && { open: ss(u * 11, d + k * .25, d + k * .25 + 2) } })); return c;
   };
   const sheet = s => s.u < 1 ? print(s.w, s.u) : SHEET[s.w] ||= print(s.w, 1);
   function draw() {

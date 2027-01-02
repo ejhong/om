@@ -122,7 +122,7 @@ const cloth = (() => {
 
 // Loaded as a module on the essay so the ink drawings can use the player's own glyphs.
 if (typeof document !== 'undefined') {
-  globalThis.omSeal = { seal, DYE, mix };  // for the essay's slots
+  globalThis.omSeal = { seal, DYE, mix, VOX };  // for the essay's slots
   document.dispatchEvent(new Event('omseal'));
   // Let the address define both the picture and the performance.
   for (const cv of document.querySelectorAll('canvas[data-mixed]')) {  // its words, the type once or on each level, as until 12-31
@@ -133,7 +133,9 @@ if (typeof document !== 'undefined') {
       t ??= m[1];
       return m[2] ? Array.from({ length: +(m[3] ?? 1) }, () => ({ t, c: Array.from(m[2], Number) })) : [];
     });
-    seal(cv.getContext('2d'), cv.width / 2, cv.height / 2, cv.width - 6, lv, { gap: 2.8 });
+    const g = cv.getContext('2d'), w = cv.width / 2;
+    g.scale(2, 2);  // two dots to a point, so its dashes are as heavy as the player's
+    seal(g, w / 2, w / 2, w - 3, lv, { gap: 1.4 }, k => VOX(k));
   }
   for (const cv of document.querySelectorAll('canvas[data-petal]')) {
     const g = cv.getContext('2d'), w = cv.width, h = cv.height;
