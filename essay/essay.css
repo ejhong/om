@@ -109,12 +109,14 @@ blockquote{margin:0}
 .kinds tbody th{white-space:nowrap}
 .kinds td:last-child{padding-right:0;width:35%}
 .ways{margin:14px 0 14px}
+.yy{margin:18px 0 18px;font-size:15px;line-height:1.42;color:var(--soft)}.yy figcaption{max-width:31em;margin:10px auto 0;text-align:center}
+.coins svg{display:block;width:100%;max-width:350px}.coins text{font-family:var(--serif);text-anchor:middle;fill:var(--text)}.coins .t{font-size:15px;font-style:italic;text-anchor:start;fill:var(--soft)}
 .ways .ln{position:absolute;left:0;font-size:14.2px;line-height:1;font-style:italic;color:var(--soft);transform:translateY(-125%);white-space:nowrap}
 .ways .ln.h{color:var(--rub)}
 .ways .lb{display:grid;grid-template-columns:repeat(4,1fr);font-size:14.6px;line-height:1.2;color:var(--soft);margin-top:4px}
-.ways svg,.bend svg{width:100%;overflow:visible}
+.ways svg,.bend svg,.yy svg{width:100%;overflow:visible}
 .bend .st .dot{margin:-8.5px 0 0 -8.5px}
-.bend text,.stay text{font:16px var(--serif);fill:var(--text)}
+.bend text,.stay text,.yy text{font:16px var(--serif);fill:var(--text)}
 .stay{margin-top:3px}
 .stay .c{font-size:14px;font-style:italic;fill:var(--soft)}
 .bag .st{aspect-ratio:350/270}
@@ -213,6 +215,7 @@ footer .cr{font-size:16px;color:var(--ink)}
 .od-arc text{fill:#fff0d2;font:italic clamp(17px,1.5vw,23px) var(--serif);text-shadow:0 1px 5px #161026,0 0 12px #140c1fcc}
 .od-arc .od-guide{filter:drop-shadow(0 1px 1.6px #29112888)}
 .od-arc .od-step{fill:#fff8df;filter:drop-shadow(0 0 6px #ffe3ae);paint-order:stroke;stroke:#fff0cc44;stroke-width:.6px}
+.od-arc .od-step text{fill:#fff8df}
 .od-arc .od-bead{filter:drop-shadow(0 0 7px #ffbe7e)}
 .od-sea .od-home{position:absolute;left:max(28px,5%);top:60%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;justify-content:center}
 .od-home .od-dot{width:24px;height:24px;margin:0;box-shadow:0 0 0 1px #fff0ccab,0 2px 19px #a1281570}

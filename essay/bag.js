@@ -56,7 +56,7 @@
   const LINE = Array.from({ length: 141 }, (_, i) => { const u = mix(.7, 4.45, i / 140); return [...pin((u - 2.5) * SX, bend(u) * SY), u]; });
   const MARK = [...'AUMN'].flatMap((c, i) => [[0, 0], [[-.02, .17], [-.13, .13], [0, .15], [.02, .15]][i]].map(([x, y], k) => {
     const p = pin((i - 1.5) * SX + x, BEND[i] * SY + y), [a, b, d, e] = step(...p), q = a * e - b * d;
-    return { u: i + 1, c: k && c, p, inv: [e / q, -b / q, -d / q, a / q] };
+    return { u: i + 1, c: k && SIGN[i] + c, p, inv: [e / q, -b / q, -d / q, a / q] };
   }));
 
   // ---- the hand: a right hand, palm up, fingertips at the origin, arm to the left. Each finger's joints, open then closed, and how thick

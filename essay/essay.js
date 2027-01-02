@@ -25,8 +25,17 @@ const SEC = 'AUMNNMUA', VOX = 3,  // the first three sections are heard
   KIND = [['Adapt', 'smad'], ['Mind', 'grat'], ['Body', 'nndl'], ['Soul', 'meta']];
 // each note's style on the way out, and the OM to open with, its kind and its four notes: the model's own (om_presets.js, oms.js)
 const STY = OUT.map(s => ({ tlk: 'talk', ydl: 'yodel', rap: 'rap', sng: 'sing' })[s.voices[0]]), DEF = omRead(OMD)[0], ONE = KIND.findIndex(q => q[1] === DEF.t), BASE = DEF.c;
+// the eight notes' signs, the model's own: + is a note as it is, − the same note turned over
+const SIGN = OM.steps.map(s => s.label[0] === '-' ? '−' : '+'), PLUS = SIGN.map(c => c === '+');
 const WAY = ['straight home', 'up the scale', 'up the key', 'up both'];
 const COL = ['#2f6787', '#55784f', '#c08a2a', '#7a4a78'], INK = '#2a2622', RED = '#c0321c', LINE = '#ddd4c6';
+
+// note k's letter in the middle of its place, its sign at its left
+function mark(p, k, x, y, st = '') {
+  const g = el(p, 'g'), t = el(g, 'text', { x, y, 'text-anchor': 'middle', style: st }, SEC[k]);
+  el(g, 'text', { x: x - t.getComputedTextLength() / 2 - parseFloat(getComputedStyle(t).fontSize) * .07, y, 'text-anchor': 'end', style: st }, SIGN[k]);
+  return g;
+}
 
 // an OM's notes in the order they sound: on the way out each level's note, big to small; on the way back, small to big.
 // kind and plan are every level's, or lists, a level each
@@ -313,7 +322,7 @@ void main(){
     }
     path = el(guide, 'path', { fill: 'none', stroke: '#fff2d0', 'stroke-width': 2.25, 'stroke-linecap': 'round' });
     // The turn begins as the N ends, and the breath in carries it the rest of the way.
-    ls = [...SEC.slice(0, 4), 'turn inside out, breathe in'].map((c, i) => el(guide, 'text', { x: x(i < 4 ? i + 1 : 4.62), y: baseline, 'text-anchor': i < 4 ? 'middle' : 'start' }, c));
+    ls = [0, 1, 2, 3].map(i => mark(guide, i, x(i + 1), baseline)).concat(el(guide, 'text', { x: x(4.62), y: baseline }, 'turn inside out, breathe in'));
     const from = x(4.62) + ls[4].getComputedTextLength() + 12, to = x(8.5) - 1, ay = baseline - (W > 720 ? 6.5 : 5);
     if (to - from > 24) el(guide, 'path', { class: 'od-breath', d: `M${from} ${ay}H${to}m-6 -4l6 4l-6 4`, fill: 'none', stroke: '#fff0d2', 'stroke-opacity': .5, 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     el(guide, 'text', { x: home.offsetLeft + 19, y: hy - 10 }, 'home');
@@ -487,9 +496,9 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
     el(s, 'path', { d: `M${bx} ${by}h${big ? 46 : 22}m-5 -3.5l5 3.5l-5 3.5`, fill: 'none', stroke: SOFT, 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     el(s, 'path', { d: line(X, Y, .5, 3.5), fill: 'none', stroke: INK, 'stroke-width': big ? 2.4 : 1.9, 'stroke-linecap': 'round' });
     el(s, 'path', { d: line(X, Y, 3.58, 8.5), fill: 'none', stroke: INK, 'stroke-width': big ? 2.1 : 1.7, 'stroke-linecap': 'round', 'stroke-dasharray': big ? '.1 7' : '.1 5' });
-    [...SEC].forEach((c, i) => {
+    SIGN.forEach((_, i) => {
       el(s, 'circle', { cx: X(i + 1), cy: Y(bend(i + 1)), r, fill: i >= VOX ? '#faf7f2' : INK, stroke: INK, 'stroke-width': big ? 1.9 : 1.5 });
-      el(s, 'text', { x: X(i + 1), y: ly, 'text-anchor': 'middle', style: `font-size:${fs}px;fill:${i >= VOX ? '#9c8f7e' : INK}` }, c);
+      mark(s, i, X(i + 1), ly, `font-size:${fs}px;fill:${i >= VOX ? '#9c8f7e' : INK}`);
     });
     const span = (a, b, y, t, ink) => {  // from note a to note b
       const x = X(a) - (big ? 14 : 8), z = X(b) + (big ? 14 : 8), d = big ? 5 : 4;
@@ -504,6 +513,48 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
   }
   draw(); new ResizeObserver(draw).observe(f);
   press(q, 0, off => sing({ kind: ONE, plan: [0, 0, 1, 0], T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); p.setAttribute('cy', Y(bend(u))); }, done: () => { off(); p.setAttribute('opacity', 0); } }));
+})();
+
+// ---- the yin-yang order: one OM along the line through both dots
+(function () {
+  const f = $('#yinyang .st'), s = $('svg', f), q = dot(f, '0', '0', 'Hear one OM go through the yin-yang'), W8 = '#fffdf7', by = ['sing', 'rap', 'yodel', 'talk'];
+  let X, p, ls, was = 0;
+  function draw() {
+    const W = f.clientWidth, big = W > 480;
+    if (!W || W === was) return;
+    was = W;
+    const R = big ? 172 : Math.min(152, W / 2 - 23), c = W / 2, m = 3, H = 2 * (R + m), y = R + m, st = R / 4, fs = st * .44, sm = Math.max(10.4, st * .29), it = 'font-style:italic;';
+    X = u => c - R + (u - .5) * st;
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.style.height = H + 'px'; s.replaceChildren();
+    // ink, a little uneven, as from a brush
+    const fl = el(s, 'filter', { id: 'ink', x: '-2%', y: '-2%', width: '104%', height: '104%', 'color-interpolation-filters': 'sRGB' });
+    el(fl, 'feTurbulence', { type: 'fractalNoise', baseFrequency: '.012 .05', numOctaves: 5, seed: 5, result: 'n' });
+    el(fl, 'feColorMatrix', { in: 'n', values: '0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .94  .36 0 0 0 -.135', result: 'g' });
+    el(fl, 'feComposite', { in: 'g', in2: 'SourceGraphic', operator: 'in', result: 'l' });
+    const mg = el(fl, 'feMerge'); el(mg, 'feMergeNode', { in: 'SourceGraphic' }); el(mg, 'feMergeNode', { in: 'l' });
+    const ink = { fill: INK, filter: 'url(#ink)' };
+    // white below and around the left dot, black above and around the right one; the line between them goes over and then under, as the bend does
+    el(s, 'circle', { cx: c, cy: y, r: R, fill: W8 });
+    el(s, 'path', { d: `M${c - R} ${y}A${R} ${R} 0 0 1 ${c + R} ${y}A${R / 2} ${R / 2} 0 0 1 ${c} ${y}A${R / 2} ${R / 2} 0 0 0 ${c - R} ${y}Z`, ...ink });
+    el(s, 'circle', { cx: c - R / 2, cy: y, r: st, ...ink }); el(s, 'circle', { cx: c + R / 2, cy: y, r: st, fill: W8 });
+    el(s, 'circle', { cx: c, cy: y, r: R, fill: 'none', stroke: INK, 'stroke-width': 1.5 });
+    const on = k => PLUS[k] ? INK : W8;
+    el(s, 'path', { d: `M0 ${y}H${c - R}M${c + R} ${y}H${W}`, stroke: INK, 'stroke-width': 1.3 });
+    for (let k = 0; k < 8; k++) el(s, 'path', { d: `M${c - R + k * st} ${y}h${st}`, stroke: on(k), 'stroke-width': 1.3 });
+    ls = [...SEC].map((ch, k) => {
+      const x = X(k + 1), in_ = [0, 1, -1, 0, 0, 1, -1, 0][k] * st * .045, g = el(s, 'g');  // a dot's two stand a little closer, clear of its rim
+      el(g, 'circle', { cx: x, cy: y, r: st * .085, fill: k < VOX ? on(k) : PLUS[k] ? W8 : INK, stroke: on(k), 'stroke-width': 1.5 });
+      el(g, 'text', { x: x + in_, y: y - st * .26, 'text-anchor': 'middle', style: `font-size:${fs}px;fill:${on(k)}` }, SIGN[k] + '\u200a' + ch);
+      el(g, 'text', { x: x + in_, y: y + st * .46, 'text-anchor': 'middle', style: `${it}font-size:${sm}px;fill:${on(k)}` }, by[Math.min(k, 7 - k)]);
+      return g;
+    });
+    el(s, 'text', { x: c - R * .12, y: y + R * .68, 'text-anchor': 'middle', style: `${it}font-size:${fs}px;fill:${INK}` }, 'breath out');
+    el(s, 'text', { x: c + R * .12, y: y - R * .62, 'text-anchor': 'middle', style: `${it}font-size:${fs}px;fill:${W8}` }, 'breath in');
+    p = el(s, 'circle', { r: big ? 8.5 : 7, fill: '#e59a35', stroke: '#fff6e2', 'stroke-width': 1.5, opacity: 0, cy: y });
+    q.style.left = '9px'; q.style.top = y + 'px';
+  }
+  draw(); new ResizeObserver(draw).observe(f); document.fonts.ready.then(() => { was = 0; draw(); });
+  press(q, 0, off => sing({ kind: ONE, plan: BASE, T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); ls.forEach((g, k) => g.style.opacity = Math.floor(u - .5) === k ? 1 : .45); }, done: () => { off(); p.setAttribute('opacity', 0); ls.forEach(g => g.style.opacity = 1); } }));
 })();
 
 // ---- the cloth of 4,096
