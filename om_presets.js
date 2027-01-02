@@ -249,5 +249,6 @@ const OM = {
     "uf.vbr": {"words": "tlk_opr.mdl.vbr.oct-2.key8.scl8", "midi": 60, "note": "C4"}
    }
   }
- }
+ },
+ "basic": {"smad.act": "vbr", "grat.act": "sld", "nndl.act": "sld", "meta.act": "vbr", "meta.mdn": "sld", "nndl.mdn": "vbr", "grat.mdn": "vbr", "smad.mdn": "sld"}
 };

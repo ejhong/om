@@ -2,17 +2,19 @@
 // A U M N as sung on the way out (the way back is each reversed): a note's way home, 0 straight, 2 up the scale, 4 up the key, 6 up
 // both, and 1 more with vibrato. smad.1177x8 is one eight deep. An om keeps to one type; eight slots hold eight, of any types.
 // Needs om_presets.js
-const OMS = [  // the oms known by name: add one here. VBR out, SLD in reverse (Eugene 1-1: vbr, fls, nrm first)
+const OMS = [  // the oms known by name: add one here. First the eight basic ones, as the notes' type lines list them (the notes of
+  // 1-1, 60cb321): out smad with vibrato, grat and nndl straight, meta with vibrato, the four that can be done active, eyes open; then
+  // back, each in the other tone, the four that want stillness, eyes closed (the four with vibrato first, then back straight, until then)
   { om: 'smad.1177x8', name: 'smad', note: 'adapt, with vibrato' },
-  { om: 'nndl.1177x8', name: 'nndl', note: 'body, with vibrato' },
-  { om: 'grat.1177x8', name: 'grat', note: 'mind, with vibrato' },
-  { om: 'meta.1177x8', name: 'meta', note: 'soul, with vibrato' },
-  { om: 'meta.0066x8', name: 'meta', note: 'soul' },
   { om: 'grat.0066x8', name: 'grat', note: 'mind' },
   { om: 'nndl.0066x8', name: 'nndl', note: 'body' },
+  { om: 'meta.1177x8', name: 'meta', note: 'soul, with vibrato' },
+  { om: 'meta.0066x8', name: 'meta', note: 'soul' },
+  { om: 'nndl.1177x8', name: 'nndl', note: 'body, with vibrato' },
+  { om: 'grat.1177x8', name: 'grat', note: 'mind, with vibrato' },
   { om: 'smad.0066x8', name: 'smad', note: 'adapt' }
 ];
-const OMD = OMS[4].om;  // the om everything opens with: the biggest type's, meta, straight (Eugene 1-1: "our one to default to everywhere"; with vibrato until later that day)
+const OMD = OMS[4].om;  // the om everything opens with: meta straight, the first of the still four (Eugene 1-1: "our one to default to everywhere", "it's deep love - the highest is love"; with vibrato until later that day)
 const FOR = {  // what each type is for: an om by one of these names is found
   smad: ['cold', 'heat', 'pain', 'releasing knots'],
   nndl: ['bowel', 'urinary', 'sinuses', 'sex'],
