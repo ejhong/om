@@ -5,7 +5,7 @@ const host=document.getElementById('om-sounding')
 const one=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s))
 const iso=s=>one('.op-'+s)
 const STYLE={sng:['Sing','singing'],ydl:['Yodel','yodeling'],rap:['Rap','rapping'],tlk:['Talk','talking']}  // each note's style, as the om sings it
-const tones=Object.keys(OM.types), names=['Adapt','Body','Mind','Soul'], letters='AUMN', manners=OUT.map(s=>STYLE[s.voices[0]][0]), ways=['Straight','Scale','Key','Both']
+const tones=Object.keys(OM.types), names=tones.map(t=>({smad:'Adapt',grat:'Mind',nndl:'Body',meta:'Soul'})[t]), letters='AUMN', manners=OUT.map(s=>STYLE[s.voices[0]][0]), ways=['Straight','Scale','Key','Both']
 const VOC={nrm:'plain',opr:'operatic',mdl:'modal',fls:'falsetto'}, kind=t=>OM.types[t].map(w=>VOC[w]), cap=s=>s[0].toUpperCase()+s.slice(1)
 const media=matchMedia('(prefers-reduced-motion: reduce)')
 const btn=(where,label)=>{
@@ -274,17 +274,19 @@ all('[data-mode]').forEach(b=>b.onclick=()=>{
   if(walking)release()
   mode=b.dataset.mode;refresh();remember()
 })
-// A type is a register and a quality: each register over its pair, each quality under its name. It sets every level.
+// A type is a quality and a register: the one the types pair by over its pair, the other under its name (the quality since the
+// canonical order, smad grat nndl meta, Eugene 1-1; the register before). It sets every level.
+const pairBy=+(OM.types[tones[0]][0]!==OM.types[tones[1]][0])
 for(let i=0;i<tones.length;){
-  const r=OM.types[tones[i]][1];let n=0
-  while(i<tones.length&&OM.types[tones[i]][1]===r)i++,n++
+  const r=OM.types[tones[i]][pairBy];let n=0
+  while(i<tones.length&&OM.types[tones[i]][pairBy]===r)i++,n++
   const p=plain(iso('families'),cap(VOC[r]));p.className='op-pair';p.setAttribute('aria-hidden','true');p.style.gridColumn='span '+n
 }
 const familyButtons=tones.map((t,i)=>{
-  const [q,r]=kind(t)
-  const b=btn(iso('families'),names[i]+', '+r+', '+q+' · '+t)
+  const w=kind(t),g=w[pairBy],u=w[1-pairBy]
+  const b=btn(iso('families'),names[i]+', '+g+', '+u+' · '+t)
   plain(b,names[i])
-  plain(b,cap(q),'em')
+  plain(b,cap(u),'em')
   plain(b,t,'small')
   b.style.setProperty('--op-ochre',mix(DYE.day[t],'#291e11',.28))
   b.onclick=()=>revise(()=>{for(const l of levels)l.t=t})

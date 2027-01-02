@@ -17,8 +17,8 @@ const OMS = [  // the oms known by name: add one here. First the eight basic one
 const OMD = OMS[4].om;  // the om everything opens with: meta straight, the first of the still four (Eugene 1-1: "our one to default to everywhere", "it's deep love - the highest is love"; with vibrato until later that day)
 const FOR = {  // what each type is for: an om by one of these names is found
   smad: ['cold', 'heat', 'pain', 'releasing knots'],
-  nndl: ['bowel', 'urinary', 'sinuses', 'sex'],
   grat: ['creativity', 'intuition', 'strategy', 'reacting'],
+  nndl: ['bowel', 'urinary', 'sinuses', 'sex'],
   meta: ['love', 'healing']
 };
 const DEEP = 8, OUT = OM.steps.slice(0, OM.steps.length / 2);  // an om's full depth, and its steps on the way out
