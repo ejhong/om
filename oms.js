@@ -1,5 +1,5 @@
 // The library, and how an om is written. An om's words are its type, then its levels, outermost first, four digits each, its notes
-// A U M N as sung on the way out (the way back is each reversed): a note's way home, 0 straight, 2 up the scale, 4 up the key, 6 up
+// A U M N as sung on the way out (the way back is each reversed): a note's path home, 0 straight, 2 up the scale, 4 up the key, 6 up
 // both, and 1 more with vibrato. smad.1177x8 is one eight deep. An om keeps to one type; eight slots hold eight, of any types.
 // Needs om_presets.js
 const OMS = [  // the oms known by name: add one here. First the eight basic ones, as the notes' type lines list them (the notes of

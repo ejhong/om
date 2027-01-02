@@ -1,7 +1,7 @@
 // An om's seal. Each level is a square half the area of the one around it, as its notes are half as long, and so turned an eighth; its
 // four corners are its notes, A U M N from the top left, clockwise. Eight levels turn all the way round, and the last leaves room for
 // a dot. A corner's petal is colored by its type, in a shade for its voice when asked, the lighter the voice the lighter, and a note
-// held back, never heard, drawn open and dashed; its shape is centered on its way home, the middle of its base straight, its left
+// held back, never heard, drawn open and dashed; its shape is centered on its path home, the middle of its base straight, its left
 // corner up the scale, its right up the key, its top up both, and stripes are vibrato
 const DYE = {
   day: { paper: '#faf7f2', smad: '#a93620', nndl: '#3d7a68', grat: '#2b5079', meta: '#bd8424', lit: '#f2a93b' },
