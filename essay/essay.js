@@ -448,7 +448,7 @@ $('#again').onclick = () => {
 // ---- four kinds
 $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, plan: [0, 1, 0, 1], T: 7.6, done: off })));
 
-// ---- four ways home, on one set of lines
+// ---- four ways home, on one set of lines, lightest to heaviest. The ink is the key, the floor under the voice: it comes up with a climb of the key, and stays down there under the scale
 (function () {
   const f = $('#ways .st'), s = $('svg', f), hy = 24, oc = 70, y = v => hy - v * oc / 12, name = ['straight there', 'up the scale', 'up the key', 'up both'];
   // ink wash: the grain of the paper, and an edge that isn't quite straight
@@ -462,18 +462,29 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
     el(s, 'line', { x1: 0, x2: 570, y1: y(v), y2: y(v), stroke: v ? LINE : RED, 'stroke-width': v ? 1 : 1.3 });
     const l = document.createElement('span'); l.className = v ? 'ln' : 'ln h'; l.textContent = ['home', 'the C below', 'two Cs below'][i]; l.style.top = `${y(v) / 176 * 100}%`; f.append(l);
   });
-  name.forEach((nm, w) => {
-    const st = climb(w), n = st.length, hv = st.filter(q => q[2]).length, a = w * 142.5 + 6, b = w * 142.5 + 114, x = i => n === 1 ? b : mix(a, b, i / (n - 1));
-    if (hv) {  // the heavy way is ground to climb
+  // a floor that doesn't rise: a line, and the wash under it, fading at both ends
+  const flat = (w, x0, x1, v, deep, join, soft = .13) => {
+    fade('f' + w, { x1: 0, y1: y(v), x2: 0, y2: y(v) + deep }, [[0, INK, .9], [.2, INK, .74], [.5, INK, .32], [.78, INK, .08], [1, INK, 0]]);
+    fade('e' + w, { x1: x0, y1: 0, x2: x1, y2: 0 }, [[0, '#fff', 0], [soft, '#fff', 1], [.84, '#fff', 1], [1, '#fff', 0]]);
+    el(el(df, 'mask', { id: 'h' + w, maskUnits: 'userSpaceOnUse', x: x0 - 4, y: 0, width: x1 - x0 + 8, height: 260 }), 'rect', { x: x0 - 4, y: 0, width: x1 - x0 + 8, height: 260, fill: `url(#e${w})` });
+    el(under, 'path', { d: `M${x0} ${y(v)}H${x1}V${y(v) + deep}H${x0}Z`, fill: `url(#f${w})`, mask: `url(#h${w})` });
+    if (v) el(s, 'path', { d: `M${x0 + (join ? 0 : 8)} ${y(v)}H${x1 - 8}`, fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-linecap': 'round' });
+  };
+  [0, 2, 1, 3].forEach((w, place) => {
+    const nm = name[w], st = climb(w), n = st.length, hv = st.filter(q => q[2]).length, a = place * 142.5 + 6, b = place * 142.5 + 114, x = i => n === 1 ? b : mix(a, b, i / (n - 1));
+    if (!w) flat(w, b - 70, b + 22, 0, 32, 0, .42);
+    if (w === 1) flat(w, a - 14, b + 18, -12, 34);
+    if (w === 3) flat(w, x(hv) + 1, b + 20, -12, 30, 1, .45);
+    if (hv) {  // a climb of the key is ground to climb
       const e = i => i < hv ? mix(x(i), x(i + 1), .5) : x(i) + (w === 3 ? 4 : 0), gx = x(hv) - x(0), gy = y(st[0][0]) - y(st[hv][0]), g = Math.hypot(gx, gy), mx = x(0) + gx / 2, my = y(st[0][0]) - gy / 2, dp = w === 3 ? 27 : 46;
       let d = '';
       for (let i = 0; i <= hv; i++) d += `V${y(st[i][0]).toFixed(1)}H${e(i).toFixed(1)}`;
       fade('w' + w, { x1: mx - gy / g * 8, y1: my - gx / g * 8, x2: mx + gy / g * dp, y2: my + gx / g * dp }, [[0, INK, .95], [.24, INK, .84], [.5, INK, .4], [.78, INK, .1], [1, INK, 0]]);
-      fade('v' + w, { x1: x(0) - 16, y1: 0, x2: x(hv) + 14, y2: 0 }, [[0, '#fff', 0], [.13, '#fff', 1], [.87, '#fff', 1], [1, '#fff', 0]]);
+      const end = x(hv) + (w === 3 ? 34 : 14); fade('v' + w, { x1: x(0) - 16, y1: 0, x2: end, y2: 0 }, [[0, '#fff', 0], [.13, '#fff', 1], [w === 3 ? .62 : .87, '#fff', 1], [1, '#fff', 0]]);
       el(el(df, 'mask', { id: 'm' + w, maskUnits: 'userSpaceOnUse', x: x(0) - 20, y: 0, width: 160, height: 260 }), 'rect', { x: x(0) - 20, y: 0, width: 160, height: 260, fill: `url(#v${w})` });
       fade('l' + w, { x1: 0, y1: 160, x2: 0, y2: 182 }, [[0, '#fff', 1], [1, '#fff', 0]]);
       el(el(df, 'mask', { id: 'n' + w, maskUnits: 'userSpaceOnUse', x: x(0) - 20, y: 0, width: 160, height: 260 }), 'rect', { x: x(0) - 20, y: 0, width: 160, height: 260, fill: `url(#l${w})` });
-      el(el(under, 'g', { mask: `url(#n${w})` }), 'path', { d: `M${x(0) - 16} ${y(st[0][0])}${d}H${x(hv) + 14}V${y(st[0][0]) + 70}H${x(0) - 16}Z`, fill: `url(#w${w})`, mask: `url(#m${w})` });
+      el(el(under, 'g', { mask: `url(#n${w})` }), 'path', { d: `M${x(0) - 16} ${y(st[0][0])}${d}H${end}V${y(st[0][0]) + 70}H${x(0) - 16}Z`, fill: `url(#w${w})`, mask: `url(#m${w})` });
       el(s, 'path', { d: `M${x(0) - 5} ${y(st[0][0])}${d}`, fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
     }
     if (n - 1 > hv) {
@@ -569,10 +580,52 @@ $$('.kinds .dot').forEach(b => press(b, 0, off => sing({ kind: +b.dataset.k, pla
   press(q, 0, off => sing({ kind: ONE, plan: BASE, T: 9.5, on: u => { p.setAttribute('opacity', 1); p.setAttribute('cx', X(u)); ls.forEach((g, k) => g.style.opacity = Math.floor(u - .5) === k ? 1 : .45); }, done: () => { off(); p.setAttribute('opacity', 0); ls.forEach(g => g.style.opacity = 1); } }));
 })();
 
+// ---- the square: the four ways home at its corners, home in the middle, and one OM down its sides. Every note stands across home from itself, turned over
+(function () {
+  const f = $('#square .st'), s = $('svg', f), q = dot(f, '0', '0', 'Hear one OM come home from the corners of the square'), W8 = '#fffdf7', SOFT = '#685b4c';
+  const by = ['sing', 'rap', 'yodel', 'talk'], coin = [.94, 1.113, 1, 1.273];  // a dime, a nickel, a penny, a quarter
+  let at, p, ls, was = 0;
+  function draw() {
+    const W = f.clientWidth, big = W > 480;
+    if (!W || W === was) return;
+    was = W;
+    const r = big ? 24.5 : 20, h = big ? 124 : Math.min(104, W / 2 - 44), top = big ? 48 : 41, gap = big ? 3 : 2, fs = big ? 19 : 15.8, sm = big ? 12.4 : 10.4, lb = big ? 17 : 14.6, lt = big ? 15 : 12.8, it = 'font-style:italic;';
+    const R = k => r * coin[Math.min(k, 7 - k)], c = W / 2, a = top + R(0), u = a + R(0) + R(1) + gap, n = top + R(3), m = n + R(3) + R(2) + gap, side = top + 2.16 * r + gap / 2, y = side + h, H = 2 * y;
+    at = [[-h, a - y], [-h, u - y], [-h, y - m], [-h, y - n], [h, n - y], [h, m - y], [h, y - u], [h, y - a]].map(([x, z]) => [c + x, y + z]);
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.style.height = H + 'px'; s.replaceChildren();
+    const text = (x, y, t, size, fill, anchor = 'middle', g = s) => el(g, 'text', { x, y, 'text-anchor': anchor, style: `${it}font-size:${size}px;fill:${fill}` }, t);
+    el(s, 'rect', { x: c - h, y: side, width: 2 * h, height: 2 * h, fill: 'none', stroke: '#cdbfaa', 'stroke-width': 1.2 });
+    for (let k = 0; k < 4; k++) el(s, 'path', { d: `M${at[k]}L${at[7 - k]}`, stroke: INK, 'stroke-width': 1.1, opacity: .62 });
+    [['straight', -h, top - 9], ['up the key', h, top - 9], ['up the scale', h, H - top + 9 + lb * .68], ['up both', -h, H - top + 9 + lb * .68]].forEach(([t, x, y]) => text(c + x, y, t, lb, '#a92a17'));
+    text(c - h, top - 9 - lb * 1.02, 'lightest', lt, SOFT); text(c - h, H - top + 9 + lb * 1.66, 'heaviest', lt, SOFT);
+    text(c - h + (big ? 13 : 9), y + sm * .36, 'the way out', lt, SOFT, 'start'); text(c + h - (big ? 13 : 9), y + sm * .36, 'the way back', lt, SOFT, 'end');
+    at.forEach(([x, z], k) => el(s, 'circle', { cx: x, cy: z, r: R(k), fill: '#faf7f2' }));  // so that no line shows through a coin that's dimmed
+    ls = [...SEC].map((ch, k) => {
+      const [x, z] = at[k], g = el(s, 'g'), ink = PLUS[k] ? INK : W8;
+      if (!PLUS[k]) {  // it has crossed: an arrowhead where its line comes in
+        const d = Math.hypot(c - x, y - z), [ux, uy] = [(c - x) / d, (y - z) / d], e = R(k) + 3.5, l = big ? 7.5 : 6, w = l * .62, X = x + ux * e, Y = z + uy * e;
+        el(g, 'path', { d: `M${X + ux * l - uy * w} ${Y + uy * l + ux * w}L${X} ${Y}L${X + ux * l + uy * w} ${Y + uy * l - ux * w}`, fill: 'none', stroke: '#a92a17', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      }
+      el(g, 'circle', { cx: x, cy: z, r: R(k), fill: PLUS[k] ? W8 : INK, stroke: INK, 'stroke-width': 1.4 });
+      el(g, 'text', { x, y: z + fs * .1, 'text-anchor': 'middle', style: `font-size:${fs}px;fill:${ink}` }, SIGN[k] + '\u200a' + ch);
+      text(x, z + fs * .1 + sm * 1.05, by[Math.min(k, 7 - k)], sm, ink, 'middle', g);
+      return g;
+    });
+    text(c, y - (big ? 25 : 21), 'home', lt, '#a92a17');
+    p = el(s, 'circle', { r: big ? 8.5 : 7, fill: '#e59a35', stroke: '#fff6e2', 'stroke-width': 1.5, opacity: 0 });
+    q.style.left = c + 'px'; q.style.top = y + 'px'; at.home = [c, y]; at.R = R;
+  }
+  draw(); new ResizeObserver(draw).observe(f); document.fonts.ready.then(() => { was = 0; draw(); });
+  press(q, 0, off => sing({ kind: ONE, plan: BASE, T: 9.5, on: u => {
+    const k = clamp(Math.floor(u - .5), 0, 7), t = clamp((u - .5 - k) * 1.25), e = t * t * (3 - 2 * t), [x, z] = at[k], [c, y] = at.home;
+    p.setAttribute('opacity', 1); p.setAttribute('cx', mix(x, c, e)); p.setAttribute('cy', mix(z, y, e)); ls.forEach((g, i) => g.style.opacity = i === k ? 1 : .4);
+  }, done: () => { off(); p.setAttribute('opacity', 0); ls.forEach(g => g.style.opacity = 1); } }));
+})();
+
 // ---- the cloth of 4,096
-// a tile for one style's choice: which corner it turns on is the way home; solid is straight, waves are vibrato
+// a tile for one style's choice: the corner it turns on is its way home, the corners of the square, clockwise from the top left straight, key, scale, both; solid is straight, waves are vibrato
 function tile(g, x, y, s, c, ink) {
-  const w = c >> 1, vx = x + (w === 1 || w === 2 ? s : 0), vy = y + (w > 1 ? s : 0), a = [0, Math.PI / 2, Math.PI, -Math.PI / 2][w];
+  const w = [0, 2, 1, 3][c >> 1], vx = x + (w === 1 || w === 2 ? s : 0), vy = y + (w > 1 ? s : 0), a = [0, Math.PI / 2, Math.PI, -Math.PI / 2][w];
   if (c & 1) for (const r of [.96, .66, .36]) { g.beginPath(); g.arc(vx, vy, s * r - s * .07, a, a + Math.PI / 2); g.lineWidth = s * .13; g.strokeStyle = ink; g.stroke(); }
   else { g.beginPath(); g.moveTo(vx, vy); g.arc(vx, vy, s * .97, a, a + Math.PI / 2); g.closePath(); g.fillStyle = ink; g.fill(); }
 }
@@ -703,6 +756,6 @@ press(dot($('#mixed .st'), '50%', '50%', 'Hear an OM with seven more inside it')
 // ---- the pseudocode
 (function () {
   const c = $('#src code'), e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|not|True|False)\b|\b(KINDS|STYLES|WAYS|TONES|SLOTS|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
+  c.innerHTML = e(c.textContent).replace(/(#.*$)|("""[\s\S]*?"""|"[^"\n]*")|\b(def|for|in|if|elif|else|return|while|not|True|False)\b|\b(NOTES|PATHS|BASICS|KINDS|STYLES|WAYS|TONES|DEPTH|SLOTS|SOUNDS)\b/gm, (m, a, b, k, n) => a ? `<span class="cm">${a}</span>` : b ? `<span class="st">${b}</span>` : k ? `<span class="kw">${k}</span>` : `<span class="nm">${n}</span>`);
 })();
 addEventListener('pagehide', hush);

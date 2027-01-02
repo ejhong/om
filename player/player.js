@@ -322,16 +322,17 @@ const noteButtons=Array.from(letters,(l,i)=>{
 // Each demonstration follows the essay's tempo. Only a single construction key
 // uses these slowed steps. The OM itself is still one unmodified engine score.
 let guideFrame=0,walking=null
+const byWeight=[0,2,1,3]  // straight, key, scale, both, lightest to heaviest: the lower it sits, the heavier
 function climbGuide(way){
   let length=0
-  const steps=omClimb(way).map(([pitch,seconds,heavy])=>{
-    const step={time:length,pitch,seconds,heavy}
+  const steps=omClimb(way).map(([pitch,seconds,key])=>{
+    const step={time:length,pitch,seconds,key}
     length+=seconds
     return step
   })
   function position(t){
     const i=Math.max(0,steps.findLastIndex(s=>s.time<=t)),s=steps[i]
-    return [i,clamp((t-s.time)/(s.heavy?.05:.016))]
+    return [i,clamp((t-s.time)/(s.key?.05:.016))]
   }
   return {way,steps,length,position,pitch(t){
     const [i,q]=position(t),prev=steps[Math.max(0,i-1)].pitch
@@ -367,10 +368,10 @@ function drawWalk(){
     g.strokeStyle=semis?'#c9bba690':rgba(ink,.52);g.lineWidth=.75
     g.beginPath();g.moveTo(0,y(semis));g.lineTo(w,y(semis));g.stroke()
   }
-  for(let i=0;i<4;i++){
+  byWeight.forEach((i,place)=>{
     const p=walking?.guide.way===i?walking:null,guide=p?.guide||climbGuide(i)
     const steps=guide.steps,last=steps.length-1
-    const x=j=>(i+(last?.13+.74*j/last:.5))*w/4
+    const x=j=>(place+(last?.13+.74*j/last:.5))*w/4
     const now=p?p.clock.now()-p.clock.start:0
     const [at,q]=guide.position(now)
     const tint=i===selectedWay?ink:'#514236'
@@ -379,21 +380,24 @@ function drawWalk(){
       g.beginPath();g.moveTo(x(0),y(steps[0].pitch))
       for(let j=1;j<=end;j++){
         const m=(x(j-1)+x(j))/2,v=y(steps[j].pitch)
-        if(steps[j-1].heavy){g.lineTo(m,y(steps[j-1].pitch));g.lineTo(m,v);g.lineTo(x(j),v)}
+        if(steps[j-1].key){g.lineTo(m,y(steps[j-1].pitch));g.lineTo(m,v);g.lineTo(x(j),v)}
         else g.quadraticCurveTo(m,v-5,x(j),v)
       }
       g.stroke()
     }
-    const heavy=steps.findIndex(s=>!s.heavy)
-    if(heavy>0){
-      const gradient=g.createLinearGradient(x(0),y(steps[0].pitch),x(0)+(x(heavy)-x(0))*.38,y(steps[0].pitch)+22)
-      gradient.addColorStop(0,rgba(tint,.45));gradient.addColorStop(1,rgba(tint,0))
-      line(heavy,'transparent',1)
-      g.lineTo(x(heavy),h);g.lineTo(x(0),h);g.closePath()
-      g.fillStyle=gradient;g.fill()
+    // the floor under the voice is the key: it comes up with a climb of its own, and stays level under the scale
+    const top=steps.findIndex(s=>!s.key),from=x(0)-w*(last?.012:.07),to=x(last)+w*(last?.02:.045),floor=()=>{
+      g.beginPath();g.moveTo(from,y(steps[0].pitch))
+      for(let j=1;j<=top;j++){const m=(x(j-1)+x(j))/2;g.lineTo(m,y(steps[j-1].pitch));g.lineTo(m,y(steps[j].pitch))}
+      g.lineTo(to,y(steps[top].pitch))
     }
+    g.save();floor();g.lineTo(to+40,y(steps[top].pitch));g.lineTo(to+40,h+60);g.lineTo(from-40,h+60);g.lineTo(from-40,y(steps[0].pitch));g.closePath();g.clip()
+    const S=g.getTransform().a  // only the shadow of a broad line, its ends soft
+    g.shadowColor=rgba(tint,.62);g.shadowBlur=23*S;g.shadowOffsetX=5000*S;g.lineWidth=17;g.lineJoin='round';g.strokeStyle='#000';g.translate(-5000,0);floor();g.stroke()
+    g.restore()
+    if(i%2){g.strokeStyle=rgba(tint,p?.3:.77);g.lineWidth=1.2;g.beginPath();g.moveTo(x(top),y(-12));g.lineTo(to,y(-12));g.stroke()}
     line(last,rgba(tint,p?.3:.77),1.2)
-    for(let j=heavy;j<last;j++)bead(g,x(j),y(steps[j].pitch),1.6,tint)
+    for(let j=top;j<last;j++)bead(g,x(j),y(steps[j].pitch),1.6,tint)
     bead(g,x(last),y(0),3.4,tint)
     if(p){
       line(media.matches?last:at,ink,1.9)
@@ -401,10 +405,10 @@ function drawWalk(){
       const dx=media.matches?x(last):x(j)+(x(at)-x(j))*q,dy=media.matches?y(0):y(guide.pitch(now))
       bead(g,dx,dy,5.3,ink,6);bead(g,dx,dy,2.7,'#ffebba')
     }
-  }
+  })
 }
 const pathButtons=Array.from({length:8},(_,j)=>{
-  const i=j%4,vib=j>=4
+  const i=byWeight[j%4],vib=j>=4
   const b=btn(iso('ways'),ways[i]+(vib?' with vibrato':', steady'))
   const cv=plain(b,'','canvas')
   cv.setAttribute('aria-hidden','true')
@@ -500,9 +504,9 @@ function refresh(){
     const way=uniform(l=>l.c[focus]>>1),vib=uniform(l=>l.c[focus]&1)
     iso('way-label').textContent=focus===3?'N · silent '+STYLE[OUT[3].voices[0]][1]:'Path of '+letters[focus]
     iso('vibrato').checked=vib===1;iso('vibrato').indeterminate=vib==null
-    pathButtons.forEach((b,i)=>{
-      const digit=i%4*2+(i>=4?1:0)
-      pressed(b,i%4===way&&vib===Number(i>=4))
+    pathButtons.forEach((b,j)=>{
+      const i=byWeight[j%4],digit=i*2+Number(j>=4)
+      pressed(b,i===way&&vib===Number(j>=4))
       glyph(b.firstChild,ty,digit,focus)
     })
     drawWalk()
