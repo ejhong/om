@@ -471,7 +471,7 @@ function refresh(){
   host.classList.toggle('op-compose',editor())
   all('[data-mode]').forEach(b=>pressed(b,mode===b.dataset.mode))
   iso('edit').hidden=!editor()
-  const labels=editor()?['+A','−U','−M','+N','return']:['A','U','M','N','breathe in']
+  const labels=['+A','−U','−M','+N',editor()?'return':'breathe in']  // the yin-yang order's signs, in Listen too (Eugene 1-2)
   all('.op-score-leg>span').forEach((el,j)=>{el.textContent=labels[j];if(j<4)voxColor(el,j)})
   noteButtons.forEach((b,i)=>voxColor(b.firstChild,i,false))  // on the paper's side whatever the seal's
   if(!editor())one('.op-score-leg>span:last-child').prepend(Object.assign(document.createElement('span'),{className:'op-turn',textContent:'turn inside out, '}))
