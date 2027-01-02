@@ -170,7 +170,7 @@
 
 <h3>The square</h3>
 <p>The circle gives you the order and the bend. A square gives you the ways home.</p>
-<p>Put the four ways on its corners, lightest to heaviest around it, with home in the middle. Light goes with light, so each style has a corner of its own. Now turn a note over, like a coin. It comes home from the corner across.</p>
+<p>Put the four ways on its corners, lightest to heaviest around it, with home in the middle. Light goes with light, so each style has a corner of its own. Now turn a note over, like a coin. It comes home from the corner across, and its vibrato flips, on to off or off to on.</p>
 <figure class="yy sq" id="square">
   <div class="st"><svg role="img" aria-label="A square with home, a red dot, in the middle and a way home at each corner: straight at the top left, up the key at the top right, up the scale at the bottom right, up both at the bottom left. Two notes stand at each corner. Down the left side, the way out: plus A sing and minus U rap at straight, minus M yodel and plus N talk at both. Down the right side, the way back: minus N talk and plus M yodel at the key, plus U rap and minus A sing at the scale. A line runs from each note through home to the same note turned over."></svg></div>
   <figcaption>White is a note in its own corner. Black has crossed to the one across. Press home to hear it.</figcaption>
@@ -368,7 +368,7 @@ BASICS = yinyng(Adapt, Body, Mind, Soul)     # + is vibrato, - is straight
 KINDS  = {"Adapt": (falsetto, plain),    "Mind": (modal, plain),
           "Body":  (falsetto, operatic), "Soul": (modal, operatic)}
 STYLES = [sing, rap, yodel, talk]
-TONES  = [straight, vibrato]
+TONES  = vibrato, straight = +1, -1          # minus flips the vibrato
 
 DEPTH  = 8                                   # OMs inside OMs, eight levels in all
 SLOTS  = range(1, 9)                         # and eight slots, each for a whole OM
