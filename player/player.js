@@ -25,7 +25,7 @@ function spell(par,lv,ink){
     par.append('.',document.createElement('wbr'))
     for(let k=0;k<4;k++){
       const g=plain(par,r.w[k])
-      g.style.setProperty('--op-type',ink[t])
+      g.style.setProperty('--op-type',voxInk(ink[t],VOX(k).v,ink===DYE.night))
       Object.assign(g.dataset,{k,from:r.d,to:r.d+r.n})
     }
     if(r.n>1)par.append('x'+r.n)
@@ -458,7 +458,7 @@ function diagram(){
     const d=Math.floor(i/4),k=i%4,l=levels[d],digit=l.c[k]
     b.setAttribute('aria-label','Level '+(d+1)+', '+letters[k]+', '+ways[digit>>1]+(digit&1?' with vibrato':''))
     pressed(b,focus===k&&(scope===d||scope===-1))
-    glyph(b.firstChild,l.t,digit)
+    glyph(b.firstChild,l.t,digit,k)
   })
   const note=ns[focus*levels.length+Math.max(0,scope)]
   iso('exact').textContent=scope<0&&uniform(l=>l.t+l.c[focus])==null?'Different paths across levels':note.words+' · '+(note.silent||quiet()?'silent':note.frequency.toFixed(2)+' Hz')
@@ -470,7 +470,8 @@ function refresh(){
   all('[data-mode]').forEach(b=>pressed(b,mode===b.dataset.mode))
   iso('edit').hidden=!editor()
   const labels=editor()?['+A','−U','−M','+N','return']:['A','U','M','N','breathe in']
-  all('.op-score-leg>span').forEach((el,j)=>{el.textContent=labels[j]})
+  all('.op-score-leg>span').forEach((el,j)=>{el.textContent=labels[j];if(j<4)voxColor(el,j)})
+  noteButtons.forEach((b,i)=>voxColor(b.firstChild,i))
   if(!editor())one('.op-score-leg>span:last-child').prepend(Object.assign(document.createElement('span'),{className:'op-turn',textContent:'turn inside out, '}))
   one('#op-full').hidden=!(editor()&&expanded)
   iso('time').value=duration
@@ -500,7 +501,7 @@ function refresh(){
     pathButtons.forEach((b,i)=>{
       const digit=i%4*2+(i>=4?1:0)
       pressed(b,i%4===way&&vib===Number(i>=4))
-      glyph(b.firstChild,ty,digit)
+      glyph(b.firstChild,ty,digit,focus)
     })
     drawWalk()
     iso('undo').disabled=!draft.length
@@ -518,10 +519,15 @@ function surface(cv){
   g.clearRect(0,0,w,h)
   return [g,w,h,dpr]
 }
-function glyph(cv,t,c){
+function glyph(cv,t,c,k){
   const [g,w,h]=surface(cv)
   if(w<1)return
-  petal(g,[w/2,h-w/2],[0,h],[w,h],c,t,{night:false,gap:0})
+  petal(g,[w/2,h-w/2],[0,h],[w,h],c,t,{night:false,gap:0,...(k==null?{}:VOX(k))})
+}
+// A note's letter in its voice's shade, open if it's held back
+function voxColor(el,k){
+  const vx=VOX(k),c=voxInk(inks()[levels[0].t],vx.v,dark())
+  el.style.color=vx.hush?'transparent':c;el.style.webkitTextStroke=vx.hush?'.75px '+c:''
 }
 const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 function texture(){
@@ -616,7 +622,7 @@ function drawMandala(){
       if(t>=0&&t<times[a])continue
       const lit=t<0?0:completed&&silent ? .21 : Math.max(power(a,27),power(b,27)*.76)
       const hot=t<0&&editor()&&focus===k&&(scope===-1||scope===d)
-      const c=level.c[k],chosen=corner(m,m,S,k,d)
+      const c=level.c[k],chosen=corner(m,m,S,k,d),vx=VOX(k)
       const glow=hot?.73:clamp(lit+.08)
       const flip=t>=times[b],progress=clamp((t-times[b])/(times[b+1]-times[b]))
       const opening=t<0?1:clamp((t-times[a])/Math.min(.23/duration,.7*(times[a+1]-times[a])))
@@ -625,11 +631,11 @@ function drawMandala(){
       const ph=media.matches||!active?0:clamp((t-times[flip?b:a])/(times[(flip?b:a)+1]-times[flip?b:a]))*Math.ceil(duration*VOICE.vbr.hz*(times[a+1]-times[a]))
       g.save()
       g.globalAlpha=completed&&silent?1:t>=0?(t>=times[b+1]?.44:1):editor()&&!hot&&scope>=0&&scope!==d ? .55 : 1
-      petal(g,...chosen,digit,level.t,{night:dark(),open:amount,lit:glow,gap:w*.0021,ph})
+      petal(g,...chosen,digit,level.t,{night:dark(),open:amount,lit:glow,gap:w*.0021,ph,...vx})
       if(lit>.1||hot){
         g.globalAlpha=hot?.95:.8*lit
-        g.shadowColor=hot?sun:inks()[level.t];g.shadowBlur=10
-        petal(g,...chosen,digit,level.t,{night:dark(),open:amount,lit:glow,gap:w*.0021,ph})
+        g.shadowColor=hot?sun:voxInk(inks()[level.t],vx.v,dark());g.shadowBlur=10
+        petal(g,...chosen,digit,level.t,{night:dark(),open:amount,lit:glow,gap:w*.0021,ph,...vx})
       }
       g.restore()
     }
@@ -678,7 +684,7 @@ function drawCurve(){
       g.rotate(rot)
       g.globalAlpha=note.silent?.66:1
       const a=[-r,0],z=[r,0]
-      petal(g,[0,b?r:-r],b?z:a,b?a:z,b?c^3:c,note.type,{night,gap:0,lit:night?.4:0})
+      petal(g,[0,b?r:-r],b?z:a,b?a:z,b?c^3:c,note.type,{night,gap:0,lit:night?.4:0,...VOX(k)})
       g.restore()
     })
   }
@@ -808,7 +814,7 @@ function drawShelf(){
     const [g,w]=surface(cv)
     const lv=omRead(cv.dataset.om)
     glowAt(g,w/2,w/2,w*.54,[[0,rgba(DYE.night[lv[0].t],.19)],[1,rgba(DYE.night[lv[0].t],0)]])
-    seal(g,w/2,w/2,w-2,lv,{night:true,gap:.55})
+    seal(g,w/2,w/2,w-2,lv,{night:true,gap:.55},k=>VOX(k))
     bead(g,w/2,w/2,2.2,'#ffe9ba',9)
   }
 }
